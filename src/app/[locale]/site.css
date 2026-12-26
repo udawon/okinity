@@ -355,6 +355,64 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   }
 }
 
+/* 바다소리 — 메뉴 밖, 첫 화면 왼쪽 아래에 작게. 내려가면 켰을 때만 동그라미로 남는다 */
+.sea-sound {
+  position: fixed;
+  z-index: 30;
+  left: var(--pad);
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  background: rgb(4 34 72 / 0.34);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  transition: opacity 0.25s, background-color 0.2s, color 0.2s;
+}
+.sea-sound svg {
+  width: 21px;
+  height: 21px;
+}
+.sea-sound:hover {
+  background: rgb(4 34 72 / 0.7);
+}
+.sea-sound[aria-pressed='true'] {
+  background: var(--fin);
+  color: var(--rub);
+}
+.sea-sound[aria-pressed='true'] path {
+  animation: swell 2.4s ease-in-out infinite;
+}
+.sea-sound path:nth-child(2) {
+  animation-delay: -0.8s !important;
+}
+.sea-sound path:nth-child(3) {
+  animation-delay: -1.6s !important;
+}
+@keyframes swell {
+  50% {
+    transform: translateX(-2px);
+    opacity: 0.45;
+  }
+}
+.sea-sound[data-small] {
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+}
+.sea-sound[data-small] span {
+  display: none;
+}
+.sea-sound[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* ── 손님 사진: 가라앉는 길에 만나는 장면 ─────────────── */
 .moments {
   position: relative;
@@ -1798,6 +1856,11 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
     font-size: 16.5px;
     min-height: 56px;
   }
+  /* 휴대폰은 첫 화면 버튼 두 개 바로 위(투어 화면의 예약 바와도 겹치지 않는 높이) */
+  .sea-sound {
+    left: 20px;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+  }
   .film {
     background: linear-gradient(#022a66, #024a93 30%, #0270bb 62%, #0287cc 78%, #0568a8);
   }
@@ -2054,6 +2117,7 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   }
   .site-bar,
   .belt li,
+  .sea-sound path,
   .film,
   .pics img,
   .moments img,

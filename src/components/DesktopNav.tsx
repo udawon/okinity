@@ -117,7 +117,7 @@ export default function DesktopNav() {
   const locale = useLocale();
   return (
     <nav className="hidden xl:block" aria-label="주요 메뉴">
-      <ul className="flex items-center gap-x-[18px] text-[16px] tracking-tight text-white 2xl:gap-x-7">
+      <ul className="flex items-center gap-x-[22px] text-[16px] tracking-tight text-white min-[1400px]:gap-x-8 2xl:gap-x-[38px]">
         {navForLocale(locale).map((item) => (
           <Fragment key={item.key}>
             {item.children ? (

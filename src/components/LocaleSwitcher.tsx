@@ -115,7 +115,7 @@ function CompactSwitcher({
         aria-controls={menuId}
         disabled={isPending}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-key px-3 text-[15px] font-extrabold text-white transition-colors hover:bg-white hover:text-rub disabled:opacity-50"
+        className="flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[15px] font-extrabold text-white transition-colors hover:bg-white hover:text-rub disabled:opacity-50"
       >
         <GlobeIcon className="h-4 w-4" />
         {SHORT[current]}

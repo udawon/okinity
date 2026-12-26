@@ -8,6 +8,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BookButton from '@/components/BookButton';
 import Sea from '@/components/sea/Sea';
+import SeaSoundButton from '@/components/sea/SeaSoundButton';
 import VisitBeacon from '@/components/VisitBeacon';
 import '../globals.css';
 import './site.css';
@@ -73,6 +74,7 @@ export default async function LocaleLayout({
           <main>{children}</main>
           <Footer />
           <BookButton />
+          <SeaSoundButton />
           <VisitBeacon />
         </NextIntlClientProvider>
       </body>

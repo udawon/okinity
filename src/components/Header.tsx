@@ -7,7 +7,6 @@ import LocaleSwitcher from './LocaleSwitcher';
 import MobileNav from './MobileNav';
 import DesktopNav from './DesktopNav';
 import HeaderShell from './HeaderShell';
-import BreathButton from './sea/BreathButton';
 
 export default async function Header({ locale }: { locale: Locale }) {
   const t = await getTranslations('nav');
@@ -30,9 +29,8 @@ export default async function Header({ locale }: { locale: Locale }) {
         {/* 데스크탑 내비 (카테고리 드롭다운). 항목은 nowrap·shrink-0로 줄바꿈 방지. */}
         <DesktopNav />
 
-        <BreathButton className="xl:ml-3" />
         {/* 데스크탑은 폭 절약을 위해 컴팩트(글로브 드롭다운) 언어전환기 */}
-        <div className="hidden xl:block">
+        <div className="hidden xl:ml-4 xl:block">
           <LocaleSwitcher current={locale} variant="compact" />
         </div>
         <Link

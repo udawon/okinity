@@ -2,19 +2,31 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { usePathname } from '@/i18n/routing';
 
-/** 켜고 끌 때 숨소리가 툭 끊기지 않게 크기를 천천히 바꾸는 시간 */
-const FADE_MS = 700;
+/** 켜고 끌 때 소리가 툭 끊기지 않게 크기를 천천히 바꾸는 시간 */
+const FADE_MS = 900;
 
 /**
- * 물속 숨소리 — 포뇨강사의 다이빙 영상에서 뽑은 실제 호흡기 소리.
+ * 바다소리 — 잔잔한 파도 소리. 메뉴 자리를 차지하지 않게 화면 왼쪽 아래에 따로 둔다.
+ * 꺼져 있을 때는 홈 첫 화면에서만 보이고, 켜면 어디서든 끌 수 있게 작은 동그라미로 따라다닌다.
  * 처음에는 꺼져 있고, 누르기 전에는 소리 파일을 내려받지도 않는다. 다른 탭으로 가면 쉰다.
  */
-export default function BreathButton({ className = '' }: { className?: string }) {
+export default function SeaSoundButton() {
   const t = useTranslations('nav');
+  const pathname = usePathname();
   const audio = useRef<HTMLAudioElement | null>(null);
   const timer = useRef(0);
   const [on, setOn] = useState(false);
+  const [atTop, setAtTop] = useState(pathname === '/');
+
+  useEffect(() => {
+    const hero = document.querySelector('.hero');
+    if (!hero) return setAtTop(false);
+    const io = new IntersectionObserver(([e]) => setAtTop(e.intersectionRatio > 0.7), { threshold: [0.7] });
+    io.observe(hero);
+    return () => io.disconnect();
+  }, [pathname]);
 
   const fade = (to: number, done?: () => void) => {
     const el = audio.current;
@@ -39,14 +51,14 @@ export default function BreathButton({ className = '' }: { className?: string })
       return;
     }
     if (!audio.current) {
-      audio.current = new Audio('/sea/breath.m4a');
+      audio.current = new Audio('/sea/waves.m4a');
       audio.current.loop = true;
       audio.current.volume = 0;
     }
     try {
       await audio.current.play();
       setOn(true);
-      fade(1);
+      fade(0.7); // 은은하게
     } catch {
       setOn(false); // 소리 재생이 막힌 기기 — 켜진 것처럼 보이지 않게
     }
@@ -70,21 +82,25 @@ export default function BreathButton({ className = '' }: { className?: string })
     []
   );
 
+  const hidden = !atTop && !on;
   return (
     <button
       type="button"
       onClick={toggle}
       aria-pressed={on}
-      className={`inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[15px] font-extrabold tracking-tight transition-colors ${
-        on ? 'bg-fin text-rub' : 'bg-key text-white hover:bg-white hover:text-rub'
-      } ${className}`}
+      aria-label={t('seaSound')}
+      aria-hidden={hidden || undefined}
+      tabIndex={hidden ? -1 : undefined}
+      className="sea-sound"
+      data-small={!atTop || undefined}
+      data-hidden={hidden || undefined}
     >
-      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-        <circle cx="8" cy="15.5" r="4.5" />
-        <circle cx="16.5" cy="9" r="3" />
-        <circle cx="10.5" cy="4.5" r="1.7" />
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+        <path d="M2 8.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" />
+        <path d="M2 13c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" />
+        <path d="M2 17.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" />
       </svg>
-      {t('breath')}
+      <span>{t('seaSound')}</span>
     </button>
   );
 }
