@@ -462,27 +462,6 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   line-height: 1.65;
   text-wrap: pretty;
 }
-/* 첫 화면의 인생샷 안내 — 누르면 사진으로 */
-.hero .shots {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  margin-top: 12px;
-  font-weight: 800;
-  font-size: clamp(16px, 1.25vw, 19px);
-  letter-spacing: -0.02em;
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 6px;
-  text-decoration-color: var(--fin);
-}
-.hero .shots svg {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  color: var(--fin);
-}
 .belt .shot-tag {
   margin-top: 10px;
   font-weight: 800;

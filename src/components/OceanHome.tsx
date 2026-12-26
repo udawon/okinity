@@ -63,14 +63,12 @@ function Hero({
   text,
   extra,
   hide,
-  media,
-  free
+  media
 }: {
   text?: HomeMedia['heroText'];
   extra?: HomeContent['heroExtra'];
   hide?: HomeMedia['heroHide'];
   media?: HomeMedia['hero'];
-  free: FreePhotos;
 }) {
   const t = useTranslations('ocean');
   const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -101,15 +99,6 @@ function Hero({
               </span>
             ))}
           </p>
-        )}
-        {free && (
-          <a href="#moments" className="shots">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
-              <path d="M8.5 6.5 10 4h4l1.5 2.5H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.5Z" />
-              <circle cx="12" cy="13" r="3.8" />
-            </svg>
-            {t('heroShots', { tours: free.tours, n: free.count })}
-          </a>
         )}
         {!hide?.badges && <p className="mt-3 text-[16px] font-extrabold">{badges.join('  ·  ')}</p>}
       </div>
@@ -365,7 +354,6 @@ export default function OceanHome({
         extra={content?.heroExtra}
         hide={media?.heroHide}
         media={media?.hero}
-        free={free}
       />
       <Moments free={free} />
       <Tours copy={content?.tours} images={media?.tours} briefs={briefs} />
