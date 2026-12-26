@@ -355,7 +355,7 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   }
 }
 
-/* 바다소리 — 메뉴 밖, 첫 화면 왼쪽 아래에 작게. 내려가면 켰을 때만 동그라미로 남는다 */
+/* 바닷소리 — 메뉴 밖, 첫 화면 왼쪽 아래에 작게. 내려가면 켰을 때만 동그라미로 남는다 */
 .sea-sound {
   position: fixed;
   z-index: 30;
