@@ -85,7 +85,7 @@ export default async function HomePage({
   // 투어별 선택 옵션 — /reserve 와 같은 규칙(홈에서 예약해도 일반/프라이빗 등을 고르게).
   const tourDocs = tourDocsIn(overrides, locale);
   const tourOptions = reserveOptionsFor(tourDocs);
-  // 투어 줄에 보일 가격·시간·나이 — 어드민 투어 상세에서 그대로(lib/tour-brief). 고치면 바로 반영된다.
+  // 투어 카드에 보일 시간·무료 사진 — 어드민 투어 상세에서 그대로(lib/tour-brief). 고치면 바로 반영된다.
   const briefs = Object.fromEntries(
     TOUR_CATALOG.map(({ slug }) => {
       const doc = tourDocs(slug);

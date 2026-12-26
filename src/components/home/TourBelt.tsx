@@ -12,6 +12,8 @@ export type BeltRow = {
   imageAlt: string;
   /** 대표 소요 시간 글(없으면 빈 값) */
   duration: string;
+  /** 무료 사진 안내(없으면 빈 값) */
+  photos: string;
   tours: { slug: string; name: string }[];
 };
 
@@ -47,6 +49,7 @@ export default function TourBelt({ rows }: { rows: BeltRow[] }) {
               <div>
                 <p className="tag">{r.tagline}</p>
                 <p className="desc">{r.desc}</p>
+                {r.photos && <p className="shot-tag">{r.photos}</p>}
                 <div className="links">
                   {r.tours.map((t) => (
                     <Link key={t.slug} href={`/tours/${t.slug}`}>

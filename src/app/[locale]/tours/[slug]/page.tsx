@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { freePhotoCount } from '@/lib/tour-brief';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/routing';
@@ -156,6 +157,7 @@ export default async function TourDetailPage({
     const r = extractAgeRange(detail.body);
     return r ? t('ageRange', r) : '';
   })();
+  const photoCount = freePhotoCount(base.included); // 무료 수중사진 — 인생샷을 찾는 손님에게
   const facts: TourFact[] = showDetail
     ? ([
         detail.duration && { label: t('factDuration'), value: detail.duration },
@@ -164,7 +166,8 @@ export default async function TourDetailPage({
           label: t('factStart'),
           value: times.length ? times.join(' · ') : detail.startNote
         },
-        detail.people && { label: t('factPeople'), value: detail.people }
+        detail.people && { label: t('factPeople'), value: detail.people },
+        photoCount && { label: t('factPhotos'), value: t('photoCount', { n: photoCount }) }
       ].filter(Boolean) as TourFact[])
     : [];
 

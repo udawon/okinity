@@ -422,17 +422,77 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   grid-area: 2 / 1 / 3 / 8;
   align-self: end;
 }
-.pair {
-  grid-area: 3 / 1 / 4 / 6;
+/* 세로 사진 네 장 — 휴대폰에서는 옆으로 넘겨 본다 */
+.stories {
+  grid-area: 3 / 1 / 4 / 13;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
 }
-.sunrays {
-  grid-area: 3 / 6 / 4 / 13;
-  align-self: end;
+.stories .m:nth-child(even) {
+  margin-top: 64px;
+}
+.stories button {
+  aspect-ratio: 9 / 14;
+}
+.stories .pair img {
+  object-position: 47% 50%;
+}
+.promise {
+  grid-area: 4 / 1 / 5 / 13;
+  padding-top: 12px;
+}
+.promise dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 30px clamp(28px, 4vw, 72px);
+  margin-bottom: 30px;
+}
+.promise dt {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(25px, 2.1vw, 33px);
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+}
+.promise dd {
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+/* 첫 화면의 인생샷 안내 — 누르면 사진으로 */
+.hero .shots {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-top: 12px;
+  font-weight: 800;
+  font-size: clamp(16px, 1.25vw, 19px);
+  letter-spacing: -0.02em;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--fin);
+}
+.hero .shots svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--fin);
+}
+.belt .shot-tag {
+  margin-top: 10px;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--fin);
 }
 /* 푸른동굴은 화면 끝에서 끝까지, 위아래를 물에 녹여 바닷속 장면처럼 */
 .cave-two {
   position: relative;
-  grid-area: 4 / 1 / 5 / 13;
+  grid-area: 5 / 1 / 6 / 13;
   margin: 0 calc(var(--pad) * -1);
 }
 .moments .cave-two button {
@@ -451,7 +511,7 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .moments .m:not(.cave-two) {
+    .moments > :is(.m:not(.cave-two), .stories) {
       animation: rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
@@ -983,6 +1043,7 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   margin-top: 22px;
   border-radius: 14px;
   overflow: hidden;
+  flex-wrap: wrap;
 }
 .facts > div {
   flex: 1 1 auto;
@@ -1784,7 +1845,7 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
     padding: 0 6px 4px;
   }
   .moments h2 {
-    font-size: 9.6vw;
+    font-size: 8.3vw;
   }
   .moments .say p {
     margin-top: 12px;
@@ -1792,8 +1853,8 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   }
   .turtle-below,
   .fish-around,
-  .pair,
-  .sunrays,
+  .stories,
+  .promise,
   .cave-two {
     grid-area: auto / 1 / auto / -1;
   }
@@ -1804,20 +1865,38 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
     margin-left: 9vw;
     margin-right: -14px;
   }
-  .pair {
-    margin-right: 9vw;
-    margin-left: -14px;
-  }
-  .sunrays {
-    margin-left: 9vw;
-    margin-right: -14px;
-  }
-  .fish-around figcaption,
-  .sunrays figcaption {
+  .fish-around figcaption {
     padding-right: 14px;
   }
-  .pair figcaption {
-    padding-left: 20px;
+  .stories {
+    display: flex;
+    gap: 10px;
+    margin: 6px -14px 0;
+    padding: 0 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 14px;
+    scrollbar-width: none;
+  }
+  .stories .m,
+  .stories .m:nth-child(even) {
+    flex: 0 0 66vw;
+    margin-top: 0;
+    scroll-snap-align: start;
+  }
+  .moments .stories button {
+    box-shadow: none; /* 옆으로 넘기는 칸이 그림자를 잘라 띠처럼 보인다 */
+  }
+  .promise {
+    padding: 4px 6px 0;
+  }
+  .promise dl {
+    gap: 24px;
+    margin-bottom: 22px;
+  }
+  .promise dd {
+    margin-top: 5px;
+    font-size: 16px;
   }
   .cave-two {
     margin: 0 -14px;

@@ -15,7 +15,7 @@ import LogRow from './LogRow';
 import ReservePlanner from './ReservePlanner';
 import PhotoWall from './PhotoWall';
 import HeroFilm from './home/HeroFilm';
-import Moments from './home/Moments';
+import Moments, { type FreePhotos } from './home/Moments';
 import TourBelt, { type BeltRow } from './home/TourBelt';
 import VoiceText from './home/VoiceText';
 import { ACTIVITIES, ASSURANCES, GALLERY, HERO_DEFAULTS } from './ocean-home-data';
@@ -63,12 +63,14 @@ function Hero({
   text,
   extra,
   hide,
-  media
+  media,
+  free
 }: {
   text?: HomeMedia['heroText'];
   extra?: HomeContent['heroExtra'];
   hide?: HomeMedia['heroHide'];
   media?: HomeMedia['hero'];
+  free: FreePhotos;
 }) {
   const t = useTranslations('ocean');
   const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -99,6 +101,15 @@ function Hero({
               </span>
             ))}
           </p>
+        )}
+        {free && (
+          <a href="#moments" className="shots">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
+              <path d="M8.5 6.5 10 4h4l1.5 2.5H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.5Z" />
+              <circle cx="12" cy="13" r="3.8" />
+            </svg>
+            {t('heroShots', { tours: free.tours, n: free.count })}
+          </a>
         )}
         {!hide?.badges && <p className="mt-3 text-[16px] font-extrabold">{badges.join('  ·  ')}</p>}
       </div>
@@ -140,6 +151,7 @@ function Tours({
       desc: c?.desc?.trim() || t(`desc.${a.id}`),
       image: images?.[a.id]?.trim() || a.image,
       imageAlt: t('cardAlt', { name }),
+      photos: sum.photos ? t('tourPhotos', { n: sum.photos }) : '',
       duration: sum.duration ? (sum.durationFrom ? tDetail('bookFrom', { price: sum.duration }) : sum.duration) : '',
       tours: a.tours.map((x) => ({
         slug: x.slug,
@@ -330,13 +342,22 @@ export default function OceanHome({
   schedule: ScheduleData;
   media?: HomeMedia;
   content?: HomeContent;
-  /** 투어별 시간 요약(slug → 요약) — 어드민 투어 상세에서 뽑은 값. 가격은 홈에 보이지 않는다 */
+  /** 투어별 시간·무료 사진 요약(slug → 요약) — 어드민 투어 상세에서 뽑은 값. 가격은 홈에 싣지 않는다 */
   briefs: Record<string, TourBrief>;
   googleReviews?: GoogleReviewsData | null;
   tourTimes?: Record<string, string[]>;
   tourOptions?: Record<string, ReserveOption[]>;
 }) {
   const t = useTranslations('ocean');
+  const tNav = useTranslations('nav');
+  // 무료 수중사진이 들어 있는 투어 묶음 — 어드민 포함 사항에 적힌 만큼만 말한다
+  const withPhotos = ACTIVITIES.map((a) => ({
+    name: content?.tours?.cards?.[a.id]?.title?.trim() || tNav(a.id),
+    count: categoryBrief(a.tours.map((x) => briefs[x.slug]).filter(Boolean)).photos
+  })).filter((a): a is { name: string; count: number } => a.count != null);
+  const free: FreePhotos = withPhotos.length
+    ? { count: Math.min(...withPhotos.map((a) => a.count)), tours: withPhotos.map((a) => a.name).join(' · ') }
+    : null;
   return (
     <>
       <Hero
@@ -344,8 +365,9 @@ export default function OceanHome({
         extra={content?.heroExtra}
         hide={media?.heroHide}
         media={media?.hero}
+        free={free}
       />
-      <Moments />
+      <Moments free={free} />
       <Tours copy={content?.tours} images={media?.tours} briefs={briefs} />
       <section className="open-sea" data-open-sea aria-hidden />
       <Assurance data={content?.assurances} />
