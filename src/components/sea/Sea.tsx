@@ -68,6 +68,7 @@ export default function Sea() {
     let video: HTMLVideoElement | null = null;
     let videoOwn = false;
     let offMedia = () => {};
+    let sink = () => {};
     const fish = calm ? null : createFish(fishCanvas);
 
     let y = window.scrollY;
@@ -166,7 +167,13 @@ export default function Sea() {
       poster = await loadImage('/sea/surface.webp').catch(() => null);
       if (stop || !poster) return;
       sea = createSeaRenderer(water, poster);
-      if (!sea) return;
+      if (!sea) {
+        const root = water.parentElement!;
+        sink = () => root.style.setProperty('--sink', String(Math.min(1, window.scrollY / window.innerHeight)));
+        sink();
+        window.addEventListener('scroll', sink, { passive: true });
+        return;
+      }
       base = pose();
       sea.draw({ time: 0, ...base, sway: 0 });
       water.dataset.ready = '1';
@@ -215,6 +222,7 @@ export default function Sea() {
       offMedia();
       water.removeEventListener('webglcontextlost', onLost);
       video?.pause();
+      window.removeEventListener('scroll', sink);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('touchend', onTouchEnd);

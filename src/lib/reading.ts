@@ -25,3 +25,14 @@ export function splitReading(value: string): ReadingPart[] {
   text(value.slice(at));
   return parts;
 }
+
+/**
+ * 가격 칸에 문장이 통째로 들어 있으면("1인 24,000엔~(2인이상), … 추가 1회 +5,000엔") 첫 금액만 크게,
+ * 원래 문장은 작은 글씨로 함께 보인다. 짧은 값과 금액이 없는 값은 그대로 둔다.
+ */
+export function priceHeadline(value: string): { head: string; full: string | null } {
+  const v = value.trim();
+  if (v.length <= 20) return { head: v, full: null };
+  const m = /(?:1인\s*)?(?:¥\s?)?\d{1,3}(?:,\d{3})+(?:\s?[~〜～–-]\s?¥?\d{1,3}(?:,\d{3})+)?\s?(?:엔|円|yen)?(?:부터|[~〜～]|から)?/i.exec(v);
+  return m ? { head: m[0].trim(), full: v } : { head: v, full: null };
+}

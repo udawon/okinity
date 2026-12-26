@@ -46,6 +46,10 @@ h3 {
 body:lang(ko) {
   word-break: keep-all;
 }
+/* 어드민이 띄어쓰기 없는 긴 글·주소를 넣어도 화면 밖으로 넘치지 않게 */
+main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
+  overflow-wrap: anywhere;
+}
 :focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
@@ -62,13 +66,14 @@ body:lang(ko) {
 }
 /* 첫 화면은 그림이 바로 보이게 — 바다 그리기가 준비되면 그 위에 덮인다 */
 .sea-bg.sea-top {
-  background: #1a5f86;
+  background: linear-gradient(#1a5f86, #0b4672);
 }
 .sea-bg.sea-top::before {
   content: '';
   position: absolute;
   inset: 0;
   background: url(/sea/surface.webp) center / cover;
+  opacity: calc(1 - var(--sink, 0)); /* 바다를 그리지 못하는 기기: 내려가면 사진이 옅어지고 물색만 남는다 */
   transform: translate(max(9.6vw, 17.1vh), -5.5%) scale(-1.14, 1.14);
   mask-image: linear-gradient(to left, #0000, #000 14%);
 }
@@ -84,6 +89,13 @@ body:lang(ko) {
   inset: 0;
   width: 100%;
   height: 100%;
+}
+/* 글이 먼저인 화면(홈이 아닌 곳)은 바다를 한 겹 가라앉혀 글씨가 또렷하게 */
+.sea-bg:not(.sea-top)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(1 26 58 / 0.62), rgb(1 26 58 / 0.4) 45%, rgb(1 26 58 / 0.1) 90%);
 }
 .sea-water {
   opacity: 0;
@@ -109,6 +121,12 @@ body:lang(ko) {
 }
 .num small.pre {
   margin: 0 0.3em 0 0;
+}
+
+/* 물 위 글씨의 그림자가 버튼 글씨까지 번지지 않게 */
+.go,
+.more {
+  text-shadow: none;
 }
 
 /* ── 버튼 ─────────────────────────────────────────── */
@@ -219,17 +237,30 @@ body:lang(ko) {
   overflow-x: clip;
 }
 .open-sea {
+  overflow-x: clip;
   min-height: 94svh;
   padding: 0 var(--pad);
   display: flex;
   align-items: center;
+}
+/* 밝은 물 위의 제목 — 글씨 둘레의 물만 살짝 깊게 */
+.open-sea.on-water > div {
+  position: relative;
+}
+.open-sea.on-water > div::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -110px -90px;
+  background: radial-gradient(closest-side, rgb(2 44 88 / 0.62), rgb(2 44 88 / 0.36) 55%, rgb(2 44 88 / 0));
+  pointer-events: none;
 }
 .open-sea.long {
   min-height: 116svh;
 }
 
 .on-water {
-  text-shadow: 0 2px 28px rgb(0 22 48 / 0.55);
+  text-shadow: 0 1px 5px rgb(0 28 60 / 0.4), 0 2px 28px rgb(0 28 60 / 0.6);
 }
 .head {
   display: flex;
@@ -246,6 +277,7 @@ body:lang(ko) {
   white-space: pre-line;
 }
 .head p {
+  text-wrap: pretty;
   font-size: 17px;
   line-height: 1.55;
   margin-top: 8px;
@@ -269,9 +301,10 @@ body:lang(ko) {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: 30svh 0 auto;
-  height: 70svh;
-  background: linear-gradient(rgb(2 34 66 / 0), rgb(2 34 66 / 0.62) 62%, rgb(2 34 66 / 0));
+  inset: 14svh 0 auto;
+  height: 86svh;
+  background: linear-gradient(rgb(2 34 66 / 0), rgb(2 34 66 / 0.5) 34%, rgb(2 34 66 / 0.62) 66%, rgb(2 34 66 / 0));
+  mask-image: linear-gradient(90deg, #000 38%, #0000 82%); /* 오른쪽 수면은 밝은 그대로 */
   pointer-events: none;
 }
 .hero h1 {
@@ -466,20 +499,19 @@ body:lang(ko) {
 
 /* ── 홈의 나머지 구역 ─────────────────────────────── */
 .why {
+  display: grid;
   grid-template-columns: 1fr 1fr;
-}
-.why .cell {
-  padding: 26px 28px 28px;
+  gap: 52px clamp(36px, 6vw, 110px);
+  padding-top: 14px;
 }
 .why h3 {
   font-weight: 800;
-  font-size: clamp(23px, 2.1vw, 31px);
+  font-size: clamp(26px, 2.5vw, 38px);
   line-height: 1.2;
 }
 .why p {
-  color: #d3dde1;
-  font-size: 17px;
-  line-height: 1.6;
+  font-size: 18px;
+  line-height: 1.65;
   margin-top: 10px;
   white-space: pre-line;
 }
@@ -564,7 +596,9 @@ body:lang(ko) {
   outline-offset: -4px;
 }
 .voices {
-  grid-template-columns: 0.62fr 1fr 1fr 1fr;
+  display: grid;
+  grid-template-columns: 0.72fr 1fr 1fr 1fr;
+  gap: 40px clamp(28px, 3.4vw, 60px);
 }
 .voices.plain {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
@@ -596,7 +630,7 @@ body:lang(ko) {
 .voices .q {
   white-space: pre-line;
   overflow-wrap: anywhere;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.6;
 }
 .voices .q.cut {
@@ -814,6 +848,7 @@ body:lang(ko) {
   white-space: pre-wrap;
 }
 .body-text {
+  overflow-wrap: anywhere;
   font-size: 17px;
   line-height: 1.85;
   max-width: 46em;
@@ -873,6 +908,7 @@ body:lang(ko) {
   grid-column: 1 / -1;
 }
 .rows > * {
+  overflow-wrap: anywhere;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -888,6 +924,11 @@ body:lang(ko) {
 }
 .rows .k {
   color: #dbe4e8;
+}
+.rows .k,
+.rows .v,
+.callout > span {
+  min-width: 0;
 }
 .rows .v {
   font-weight: 800;
@@ -921,6 +962,7 @@ body:lang(ko) {
   margin-top: 4px;
 }
 .callout {
+  overflow-wrap: anywhere;
   display: flex;
   gap: 14px;
   padding: 18px 22px;
@@ -1073,6 +1115,12 @@ body:lang(ko) {
   font-size: 21px;
   line-height: 1.4;
 }
+.price .full {
+  display: block;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.5;
+}
 .chips {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
@@ -1186,7 +1234,7 @@ body:lang(ko) {
     margin-top: 6px;
   }
   .book-bar .num {
-    font-size: 36px;
+    font-size: 34px;
   }
   .book-bar .num.long {
     font-size: 24px;
@@ -1205,8 +1253,8 @@ body:lang(ko) {
   }
   .book-bar .go {
     min-height: 56px;
-    padding: 0 22px;
-    font-size: 18px;
+    padding: 0 18px;
+    font-size: 17px;
     flex: none;
   }
 }
@@ -1222,7 +1270,8 @@ body:lang(ko) {
     font-size: 12vw;
   }
   .page h1 {
-    font-size: 9.7vw;
+    text-wrap: pretty;
+    font-size: 9vw;
   }
   .tour .lead,
   .page .lead {
@@ -1388,7 +1437,8 @@ body:lang(ko) {
 .turns .log h3 {
   font-size: 18px;
 }
-.strengths {
+.why.strengths {
+  padding-inline: 0;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
 }
 .who-card {
@@ -1505,8 +1555,12 @@ body:lang(ko) {
   position: absolute;
   inset: 0 0 -46px;
   z-index: -1;
-  background: linear-gradient(rgb(1 24 48 / 0.72), rgb(1 24 48 / 0));
+  background: linear-gradient(rgb(1 24 48 / 0.78), rgb(1 24 48 / 0.6) 45%, rgb(1 24 48 / 0));
   pointer-events: none;
+}
+/* 글 읽는 화면은 바다가 이미 가라앉아 있다 — 제목 위로 그늘이 지지 않게 뺀다 */
+.sea-bg:not(.sea-top) ~ .site-bar::before {
+  display: none;
 }
 .site-bar[data-hidden='1'] {
   transform: translateY(-100%);
@@ -1548,6 +1602,9 @@ body:lang(ko) {
   }
   .hero {
     padding-bottom: 22px;
+  }
+  .hero::before {
+    mask-image: none;
   }
   .hero h1 {
     font-size: 17.2vw;
@@ -1652,12 +1709,19 @@ body:lang(ko) {
   }
   .why {
     grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+    padding: 6px 6px 0;
   }
-  .why .cell {
-    padding: 20px 18px 22px;
+  .why h3 {
+    font-size: 25px;
   }
   .why p {
-    font-size: 16px;
+    font-size: 17px;
+    margin-top: 7px;
+  }
+  .voices {
+    padding: 0 6px;
+    gap: 42px;
   }
   .log a {
     grid-template-columns: 112px minmax(0, 1fr);

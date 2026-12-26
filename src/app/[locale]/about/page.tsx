@@ -80,9 +80,9 @@ export default async function AboutPage({
 
       {/* 핵심 강점 */}
       {about.strengths.length > 0 && (
-        <div className="face why strengths mt-12" data-panel>
+        <div className="why strengths on-water mt-14">
           {about.strengths.map((s, i) => (
-            <div key={i} className="cell">
+            <div key={i}>
               <h3>{s.title}</h3>
               <p>{s.desc}</p>
             </div>

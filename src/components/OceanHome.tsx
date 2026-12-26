@@ -1,3 +1,5 @@
+'use client';
+
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
@@ -25,7 +27,11 @@ import { ACTIVITIES, ASSURANCES, GALLERY, HERO_DEFAULTS } from './ocean-home-dat
  * 바다는 components/sea 가 레이아웃에서 한 번만 그린다. 여기서는 그 위에 놓일 것만 놓는다.
  *  - data-open-sea : 판이 없는 바다. 물고기가 지나가고 위쪽 띠가 숨는다.
  *  - data-sea-floor: 바닥에 닿는 구역(예약). 이 구역이 올라올 때 바닥이 떠오른다.
- *  - data-hide-book: 예약 버튼이 이미 보이는 곳 — 떠 있는 예약 버튼을 비킨다.
+ *  - data-hide-book: 예약 버튼이 이미 보이거나 가격을 읽는 곳 — 떠 있는 예약 버튼을 비킨다.
+ *
+ * 'use client'인 까닭: 서버 컴포넌트로 두면 구역이 조각($L…)으로 나뉘어 늦게 도착하는데,
+ * 그 조각을 바로 품은 <div>에서 React 19.2가 화면을 두 번 맞추다 드물게 #418을 낸다
+ * (replaySuspendedUnitOfWork). 한 덩어리로 내려보내면 생기지 않는다.
  */
 
 type ScheduleData = {
@@ -195,7 +201,7 @@ function Tours({
           {!isSwipeHint(intro) && <p className="mt-4 whitespace-pre-line text-[18px] leading-relaxed">{intro}</p>}
         </div>
       </section>
-      <section id="activities" className="zone scroll-mt-0">
+      <section id="activities" className="zone scroll-mt-0" data-hide-book>
         <TourBelt rows={rows} />
       </section>
     </>
@@ -219,15 +225,14 @@ function Assurance({ data }: { data?: HomeAssurances }) {
   return (
     <section className="zone">
       <Head title={data?.sectionTitle?.trim() || t('assuranceTitle')} />
-      <div className="unit" data-panel>
-        <div className="face why">
-          {ASSURANCES.map((a, i) => (
-            <div key={a.title} className="cell">
-              <h3>{data?.items?.[i]?.title?.trim() || t(`assurance${i + 1}Title`)}</h3>
-              <p>{data?.items?.[i]?.desc?.trim() || t(`assurance${i + 1}Desc`)}</p>
-            </div>
-          ))}
-        </div>
+      {/* 누를 것이 없는 글이라 판 없이 물 위에 바로 놓는다 */}
+      <div className="why on-water">
+        {ASSURANCES.map((a, i) => (
+          <div key={a.title}>
+            <h3>{data?.items?.[i]?.title?.trim() || t(`assurance${i + 1}Title`)}</h3>
+            <p>{data?.items?.[i]?.desc?.trim() || t(`assurance${i + 1}Desc`)}</p>
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -247,14 +252,15 @@ function Blog({ posts }: { posts: BlogPost[] }) {
           </Link>
         }
       />
-      <div className="unit" data-panel>
-        <div className="face log">
-          {posts.slice(0, 3).map((p) => (
+      {posts.length ? (
+        <div className="face log posts" data-panel>
+          {posts.map((p) => (
             <LogRow key={p.id} post={p} />
           ))}
-          {!posts.length && <p className="cell text-[17px] text-fog">{t('blogEmpty')}</p>}
         </div>
-      </div>
+      ) : (
+        <p className="on-water text-[17px]">{t('blogEmpty')}</p>
+      )}
     </section>
   );
 }
@@ -288,12 +294,12 @@ function Voices({ data, google }: { data?: HomeTestimonials; google?: GoogleRevi
   return (
     <section className="zone">
       <Head title={title} />
-      <div className="unit" data-panel>
+      <div className="on-water">
         {google && reviews.length > 0 ? (
-          <div className="face voices">
-            <div className="cell score">
+          <div className="voices">
+            <div className="score">
               <div>
-                <p className="text-[16px] text-fog">{t('googleReviewCount', { count: google.count })}</p>
+                <p className="text-[17px]">{t('googleReviewCount', { count: google.count })}</p>
                 <div className="num">{google.rating.toFixed(1)}</div>
               </div>
               {google.placeUri && (
@@ -303,7 +309,7 @@ function Voices({ data, google }: { data?: HomeTestimonials; google?: GoogleRevi
               )}
             </div>
             {reviews.map((r, i) => (
-              <figure key={i} className="cell r">
+              <figure key={i} className="r">
                 <Stars n={r.rating} />
                 <VoiceText text={r.text} />
                 <figcaption className="who">
@@ -320,9 +326,9 @@ function Voices({ data, google }: { data?: HomeTestimonials; google?: GoogleRevi
             ))}
           </div>
         ) : (
-          <div className="face voices plain">
+          <div className="voices plain">
             {own.map((it, i) => (
-              <figure key={i} className="cell r">
+              <figure key={i} className="r">
                 <VoiceText text={it.quote} />
                 <figcaption className="who">
                   <b>

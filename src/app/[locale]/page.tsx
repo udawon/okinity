@@ -11,7 +11,7 @@ import { getSiteContentMap, tourDocsIn, CONTENT_KEYS } from '@/lib/site-content'
 import { isTourPublished, resolveTourDetail, reserveOptionsFor, TOUR_CATALOG, TOUR_NAME_NAV_KEY } from '@/lib/tour';
 import { tourBrief } from '@/lib/tour-brief';
 import { parseTourTimes } from '@/lib/tour-times';
-import { parseBlogItems, publishedSorted, BLOG_CAROUSEL_LIMIT } from '@/lib/blog';
+import { coverOf, parseBlogItems, publishedSorted, HOME_BLOG_LIMIT } from '@/lib/blog';
 import {
   HOME_CONTENT_KEYS,
   parseHomeTestimonials,
@@ -58,10 +58,10 @@ export default async function HomePage({
   // 블로그("오늘의 오키니티") — 공개글 최신순. 한국어 콘텐츠 전용이라 EN/JA 홈에서는 섹션 숨김.
   const posts =
     locale === 'ko'
-      ? publishedSorted(parseBlogItems(overrides[CONTENT_KEYS.blog]?.items)).slice(
-          0,
-          BLOG_CAROUSEL_LIMIT
-        )
+      ? publishedSorted(parseBlogItems(overrides[CONTENT_KEYS.blog]?.items))
+          .slice(0, HOME_BLOG_LIMIT)
+          // 홈은 표지·날짜·제목만 쓴다 — 본문은 내려보내지 않는다.
+          .map((p) => ({ ...p, thumbnail: coverOf(p), blocks: [] }))
       : [];
 
   // 일정표 — 어드민이 지정한 일정/휴무만(확정 예약은 공개 일정표에 연동하지 않음).

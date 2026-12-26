@@ -108,8 +108,9 @@ export function createSeaRenderer(canvas: HTMLCanvasElement, poster: TexImageSou
       gl.uniform1f(u.own, own);
       gl.uniform1f(u.still, still);
       gl.uniform1f(u.sway, f.sway);
-      // 세로 화면(휴대폰)은 수면 영상을 옆으로 돌려 화면 가득 또렷하게 쓴다(올려다볼 때는 위아래가 없다)
-      gl.uniform1f(u.rot, w < h ? 1 : 0);
+      // 세로 화면(휴대폰)은 수면 영상을 옆으로 돌려 화면 가득 또렷하게 쓴다(올려다볼 때는 위아래가 없다).
+      // 어드민이 올린 사진·영상은 위아래가 있으니 돌리지 않는다.
+      gl.uniform1f(u.rot, w < h && !own ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   };

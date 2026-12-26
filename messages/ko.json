@@ -147,10 +147,6 @@
     "badge3": "한국어 가이드 동행",
     "activitiesTitle": "네 가지 방법으로 만나는 바다",
     "activitiesIntro": "깊이 잠수하든, 자격증을 따든, 손맛을 즐기든, 수면을 떠다니든 — 옆으로 넘기며 골라보세요.",
-    "toursLabel": "투어 구성",
-    "carouselRegion": "투어 카테고리",
-    "prevTour": "이전 투어",
-    "nextTour": "다음 투어",
     "cardAlt": "{name} 투어 이미지",
     "tagline": {
       "snorkeling": "온 가족이 함께, 수면 위 산호 정원",
@@ -184,7 +180,6 @@
     "googleReviewCount": "후기 {count}개",
     "googleSeeAll": "Google에서 모두 보기",
     "googleFilterNote": "Google 지도 후기 중 별점 {min}점 이상의 후기를 표시합니다.",
-    "ratingAria": "별점 5점 만점에 5점",
     "reserveTitle": "일정을 확인하고 예약하세요",
     "reserveIntro": "예약 가능한 날짜를 확인한 뒤 문의해 주세요. 카카오톡 채널을 친구추가하시면 맞춤 일정과 견적을 카카오톡으로 안내해 드립니다.",
     "readMore": "더 보기",
@@ -195,7 +190,6 @@
     "metaDescription": "원하는 날짜를 선택해 바로 예약 문의를 보내세요.",
     "heading": "예약",
     "intro": "달력에서 원하는 날짜를 선택해 바로 예약 문의를 보내세요. 예약 불가 날짜를 제외하면 모두 가능합니다.",
-    "addBook": "+ 예약",
     "prevMonth": "이전 달",
     "nextMonth": "다음 달",
     "legendHint": "· 예약 불가 날짜를 제외한 날짜를 누르면 예약 문의를 시작할 수 있어요",
@@ -412,7 +406,6 @@
   "notice": {
     "title": "공지사항",
     "intro": "오키니티의 새 소식과 안내를 전해드립니다.",
-    "empty": "등록된 공지가 없습니다.",
-    "back": "← 공지사항"
+    "empty": "등록된 공지가 없습니다."
   }
 }

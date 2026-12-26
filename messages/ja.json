@@ -147,10 +147,6 @@
     "badge3": "日本語対応ガイド",
     "activitiesTitle": "海に出会う4つの方法",
     "activitiesIntro": "深く潜るのも、ライセンスを取るのも、釣りを楽しむのも、水面を漂うのも — 横にスワイプして選んでください。",
-    "toursLabel": "ツアー構成",
-    "carouselRegion": "ツアーカテゴリー",
-    "prevTour": "前のツアー",
-    "nextTour": "次のツアー",
     "cardAlt": "{name} ツアー画像",
     "tagline": {
       "snorkeling": "家族みんなで、水面のサンゴガーデン",
@@ -184,7 +180,6 @@
     "googleReviewCount": "クチコミ{count}件",
     "googleSeeAll": "Googleですべて見る",
     "googleFilterNote": "Googleマップのクチコミのうち、評価{min}以上のものを表示しています。",
-    "ratingAria": "5点満点中5点",
     "reserveTitle": "スケジュールを確認して予約",
     "reserveIntro": "予約可能な日程をご確認のうえお問い合わせください。カカオトークチャンネルを友だち追加すると、プランとお見積もりをカカオトークでお送りします。",
     "readMore": "もっと見る",
@@ -195,7 +190,6 @@
     "metaDescription": "ご希望の日付を選んですぐに予約をお問い合わせください。",
     "heading": "予約",
     "intro": "カレンダーでご希望の日付を選んですぐに予約をお問い合わせください。予約不可の日を除くすべての日付が可能です。",
-    "addBook": "+ 予約",
     "prevMonth": "前の月",
     "nextMonth": "次の月",
     "legendHint": "· 予約不可の日を除く日付を押すと予約のお問い合わせを始められます",
@@ -412,7 +406,6 @@
   "notice": {
     "title": "お知らせ",
     "intro": "OKINITYからの最新のお知らせをお届けします。",
-    "empty": "お知らせはまだありません。",
-    "back": "← お知らせ"
+    "empty": "お知らせはまだありません。"
   }
 }

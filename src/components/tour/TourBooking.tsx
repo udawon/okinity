@@ -24,6 +24,7 @@ import {
   type TourOption
 } from '@/lib/tour-options';
 import Reading from '@/components/Reading';
+import { priceHeadline } from '@/lib/reading';
 import Icon from './icons';
 
 /**
@@ -142,9 +143,15 @@ function reserveHref(
   return `/reserve?${q.toString()}`;
 }
 
-/** 금액은 숫자를 크게 — "가격 문의"처럼 숫자가 없는 값은 굵은 글씨로 나온다(Reading). */
-function PriceText({ value }: { value: string }) {
-  return <Reading value={value} className={value.length > 14 ? 'long' : ''} />;
+/** 금액은 숫자를 크게 — 긴 문장이면 첫 금액만 크게 하고 문장은 아래에(brief 면 생략). 숫자가 없는 값은 굵은 글씨. */
+function PriceText({ value, brief = false }: { value: string; brief?: boolean }) {
+  const { head, full } = priceHeadline(value);
+  return (
+    <>
+      <Reading value={head} className={head.length > 14 ? 'long' : ''} />
+      {full && !brief && <span className="full">{full}</span>}
+    </>
+  );
 }
 
 /** 오른쪽(휴대폰은 본문 끝) 예약 카드 — 다이브 컴퓨터 한 대. */
@@ -291,7 +298,7 @@ export function MobileBookBar({ info }: { info: BookingInfo }) {
       <div className="min-w-0 flex-1">
         <div className="truncate text-[14px] text-fog">{v.label}</div>
         <div className="price">
-          <PriceText value={v.main || t('bookInquiry')} />
+          <PriceText value={v.main || t('bookInquiry')} brief />
         </div>
       </div>
       <Link href={reserveHref(info, { cls, option, people }, v.calculable)} className="go">

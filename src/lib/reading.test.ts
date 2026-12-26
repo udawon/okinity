@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { splitReading } from './reading';
+import { priceHeadline, splitReading } from './reading';
 
 describe('splitReading — 숫자만 크게 보이게 나누기', () => {
   it.each([
@@ -32,5 +32,20 @@ describe('splitReading — 숫자만 크게 보이게 나누기', () => {
       { kind: 'num', value: '¥8,000' },
       { kind: 'text', value: 'per person (2 people)' }
     ]);
+  });
+});
+
+describe('priceHeadline — 긴 가격 문장에서 첫 금액만 크게', () => {
+  it.each([
+    ['1인 24,000엔~(2인이상), 2인이상 참가 가능. 추가 1회 다이빙 +5,000엔', '1인 24,000엔~'],
+    ['¥105,000 (includes boarding fee for boat diving on day 3)', '¥105,000'],
+    ['85,000円（3日目のボートダイビング乗船料込み）', '85,000円'],
+    ['미들 클래스 130,000~150,000 엔 (4시간 기준 · 배 1척)', '130,000~150,000 엔']
+  ])('%s', (value, head) => {
+    expect(priceHeadline(value)).toEqual({ head, full: value });
+  });
+  it('짧은 값과 금액이 없는 문장은 그대로', () => {
+    expect(priceHeadline('130,000~150,000 엔')).toEqual({ head: '130,000~150,000 엔', full: null });
+    expect(priceHeadline('인원과 일정에 따라 달라 상담 후 안내드립니다')).toEqual({ head: '인원과 일정에 따라 달라 상담 후 안내드립니다', full: null });
   });
 });

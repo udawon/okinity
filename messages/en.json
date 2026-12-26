@@ -147,10 +147,6 @@
     "badge3": "Guidance in your language",
     "activitiesTitle": "Four ways to meet the sea",
     "activitiesIntro": "Dive deep, get certified, feel the catch, or float on the surface — swipe to choose.",
-    "toursLabel": "Tours",
-    "carouselRegion": "Tour categories",
-    "prevTour": "Previous tour",
-    "nextTour": "Next tour",
     "cardAlt": "{name} tour image",
     "tagline": {
       "snorkeling": "For the whole family, a coral garden at the surface",
@@ -184,7 +180,6 @@
     "googleReviewCount": "{count} reviews",
     "googleSeeAll": "See all on Google",
     "googleFilterNote": "Showing Google Maps reviews rated {min} stars or higher.",
-    "ratingAria": "Rated 5 out of 5",
     "reserveTitle": "Check the schedule and book",
     "reserveIntro": "Check available dates and send an inquiry. Add our KakaoTalk channel to receive your tailored plan and quote via KakaoTalk.",
     "readMore": "Read more",
@@ -195,7 +190,6 @@
     "metaDescription": "Pick a date and send your booking inquiry right away.",
     "heading": "Reservation",
     "intro": "Pick a date on the calendar and send your booking inquiry right away. Every date except unavailable days is open.",
-    "addBook": "+ Book",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
     "legendHint": "· Tap any date except unavailable days to start a booking inquiry",
@@ -412,7 +406,6 @@
   "notice": {
     "title": "Notices",
     "intro": "Latest news and announcements from OKINITY.",
-    "empty": "No notices yet.",
-    "back": "← Notices"
+    "empty": "No notices yet."
   }
 }

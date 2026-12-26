@@ -203,6 +203,10 @@ export function createFish(canvas: HTMLCanvasElement) {
     c.globalAlpha = 1;
   };
 
+  // 나타나고 사라지는 동안에는 여기 한 번 그린 뒤 통째로 흐리게 옮긴다(조각이 겹친 자리가 세로줄로 보이지 않게)
+  const scratch = document.createElement('canvas');
+  const sx = scratch.getContext('2d')!;
+
   const drawFish = (f: Fish, t: number, dt: number) => {
     const image = dye(f.name, f.tint, f.name === 'turtle' ? 0.2 : 0.7 - f.near * 0.5);
     if (!image) return;
@@ -226,6 +230,15 @@ export function createFish(canvas: HTMLCanvasElement) {
     const h = (f.width * image.height) / image.width;
     const dash = 1 + Math.min(2, Math.hypot(f.pushX, f.pushY) / 60);
     f.phase += dt * dash * (5.5 + f.speed * 0.045);
+    const fading = f.opacity < 0.99;
+    const g = fading ? sx : c;
+    const boxW = f.width * 1.1;
+    const boxH = h * 1.2;
+    if (fading) {
+      scratch.width = Math.ceil(boxW * D); // 크기를 다시 넣으면 비워진다
+      scratch.height = Math.ceil(boxH * D);
+      sx.setTransform(D, 0, 0, D, (boxW / 2) * D, (boxH / 2) * D);
+    }
     let x = f.width / 2;
     for (let j = N - 1; j >= 0; j--) {
       const u = 1 - j / N;
@@ -233,8 +246,9 @@ export function createFish(canvas: HTMLCanvasElement) {
       const dw = (f.width / N) * Math.cos(1.05 * Math.pow(u, 1.7) * wave);
       const k = 1 + 0.05 * u * wave;
       x -= dw;
-      c.drawImage(image, j * sw, 0, sw, image.height, x - 0.4, (-h / 2) * k, dw + 0.8, h * k);
+      g.drawImage(image, j * sw, 0, sw, image.height, x - 0.4, (-h / 2) * k, dw + 0.8, h * k);
     }
+    if (fading) c.drawImage(scratch, -boxW / 2, -boxH / 2, boxW, boxH);
     c.restore();
   };
 
