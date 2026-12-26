@@ -6,7 +6,6 @@ import { Link } from '@/i18n/routing';
 import { TOUR_NAME_NAV_KEY } from '@/lib/tour';
 import { categoryBrief, type TourBrief } from '@/lib/tour-brief';
 import type { BlogPost } from '@/lib/blog';
-import { formatYen } from '@/lib/money';
 import type { HomeTestimonials, HomeAssurances, HomeTourCopy } from '@/lib/home-content';
 import { isSwipeHint } from '@/lib/home-content';
 import type { ScheduleItem } from '@/lib/content';
@@ -15,15 +14,15 @@ import type { ReserveOption } from '@/lib/tour-options';
 import LogRow from './LogRow';
 import ReservePlanner from './ReservePlanner';
 import PhotoWall from './PhotoWall';
-import Reading from './Reading';
-import SeaSurface from './sea/SeaSurface';
+import HeroFilm from './home/HeroFilm';
+import Moments from './home/Moments';
 import TourBelt, { type BeltRow } from './home/TourBelt';
 import VoiceText from './home/VoiceText';
 import { ACTIVITIES, ASSURANCES, GALLERY, HERO_DEFAULTS } from './ocean-home-data';
 
 /**
  * 홈 — 하나로 이어지는 바다(2026-12).
- * 순서: 첫 화면 → 투어 다섯 줄 → 안심 → 블로그 → 갤러리 → 후기 → 예약.
+ * 순서: 첫 화면(거북이) → 손님 사진 → 투어 다섯 가지 → 안심 → 블로그 → 갤러리 → 후기 → 예약.
  * 바다는 components/sea 가 레이아웃에서 한 번만 그린다. 여기서는 그 위에 놓일 것만 놓는다.
  *  - data-open-sea : 판이 없는 바다. 물고기가 지나가고 위쪽 띠가 숨는다.
  *  - data-sea-floor: 바닥에 닿는 구역(예약). 이 구역이 올라올 때 바닥이 떠오른다.
@@ -60,39 +59,18 @@ export type HomeContent = {
   testimonials?: HomeTestimonials;
 };
 
-/** 투어 요약(가격·시간·나이) → 화면 글 */
-function useBriefText(locale: string) {
-  const t = useTranslations('tourDetail');
-  const price = (b: { price: number | null; from: boolean }) =>
-    b.price == null
-      ? t('bookInquiry')
-      : b.from
-        ? t('bookFrom', { price: formatYen(b.price, locale) })
-        : formatYen(b.price, locale);
-  const age = (b: TourBrief) => {
-    const two = /(\d{1,2})\D+(\d{1,2})/.exec(b.age);
-    const range = two ? { min: Number(two[1]), max: Number(two[2]) } : b.ageRange;
-    return range ? t('ageRange', range) : b.age;
-  };
-  return { t, price, age };
-}
-
 function Hero({
   text,
   extra,
   hide,
-  brief,
-  locale
+  media
 }: {
   text?: HomeMedia['heroText'];
   extra?: HomeContent['heroExtra'];
   hide?: HomeMedia['heroHide'];
-  brief?: TourBrief;
-  locale: string;
+  media?: HomeMedia['hero'];
 }) {
   const t = useTranslations('ocean');
-  const tNav = useTranslations('nav');
-  const b = useBriefText(locale);
   const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean);
   const title = lines(text?.title?.trim() || `${t('heroTitle1')}\n${t('heroTitle2')}`);
   const subtitle = lines(text?.subtitle?.trim() || `${t('heroSubtitle1')}\n${t('heroSubtitle2')}`);
@@ -100,53 +78,37 @@ function Hero({
   const eyebrow = text?.eyebrow?.trim();
   const showEyebrow = !hide?.eyebrow && !!eyebrow && eyebrow !== HERO_DEFAULTS.eyebrow;
   const badges = extra?.badges?.length ? extra.badges : [t('badge1'), t('badge2'), t('badge3')];
-  const readings = brief
-    ? [
-        brief.price != null && { label: tNav('snorkeling'), value: b.price(brief) },
-        brief.duration && { label: b.t('factDuration'), value: brief.duration },
-        b.age(brief) && { label: b.t('factAge'), value: b.age(brief) }
-      ].filter((x): x is { label: string; value: string } => !!x)
-    : [];
 
   return (
-    <section className="hero on-water relative" data-open-sea data-hide-book>
-      {showEyebrow && <p className="mb-3 text-[17px] font-extrabold">{eyebrow}</p>}
-      <h1>
-        {title.map((line, i) => (
-          <span key={i} className="block">
-            {line}
-          </span>
-        ))}
-      </h1>
-      {!hide?.subtitle && (
-        <p className="lead">
-          {subtitle.map((line, i) => (
+    <section className="hero on-water" data-open-sea data-hide-book>
+      <HeroFilm media={media ?? null} />
+      <div className="words">
+        {showEyebrow && <p className="mb-3 text-[17px] font-extrabold">{eyebrow}</p>}
+        <h1>
+          {title.map((line, i) => (
             <span key={i} className="block">
               {line}
             </span>
           ))}
-        </p>
-      )}
-      {!hide?.badges && <p className="mt-3 text-[16px] font-extrabold">{badges.join('  ·  ')}</p>}
-      <div className="row">
-        <div className="btns">
-          <Link href="/reserve" className="go">
-            {extra?.ctaReserve?.trim() || t('ctaReserve')}
-          </Link>
-          <a href="#activities" className="go go-alt">
-            {extra?.ctaExplore?.trim() || t('ctaExplore')}
-          </a>
-        </div>
-        {readings.length > 0 && (
-          <Link href={`/tours/${brief!.slug}`} className="read group">
-            {readings.map((r) => (
-              <span key={r.label} className="block">
-                <span className="lbl">{r.label}</span>
-                <Reading value={r.value} />
+        </h1>
+        {!hide?.subtitle && (
+          <p className="lead">
+            {subtitle.map((line, i) => (
+              <span key={i} className="block">
+                {line}
               </span>
             ))}
-          </Link>
+          </p>
         )}
+        {!hide?.badges && <p className="mt-3 text-[16px] font-extrabold">{badges.join('  ·  ')}</p>}
+      </div>
+      <div className="btns">
+        <Link href="/reserve" className="go">
+          {extra?.ctaReserve?.trim() || t('ctaReserve')}
+        </Link>
+        <a href="#activities" className="go go-alt">
+          {extra?.ctaExplore?.trim() || t('ctaExplore')}
+        </a>
       </div>
     </section>
   );
@@ -155,17 +117,15 @@ function Hero({
 function Tours({
   copy,
   images,
-  briefs,
-  locale
+  briefs
 }: {
   copy?: HomeTourCopy;
   images?: Record<string, string>;
   briefs: Record<string, TourBrief>;
-  locale: string;
 }) {
   const t = useTranslations('ocean');
   const tNav = useTranslations('nav');
-  const b = useBriefText(locale);
+  const tDetail = useTranslations('tourDetail');
   const intro = copy?.sectionIntro?.trim() || t('activitiesIntro');
 
   const rows: BeltRow[] = ACTIVITIES.map((a) => {
@@ -180,31 +140,23 @@ function Tours({
       desc: c?.desc?.trim() || t(`desc.${a.id}`),
       image: images?.[a.id]?.trim() || a.image,
       imageAlt: t('cardAlt', { name }),
-      price: b.price(sum),
-      duration: sum.duration ? (sum.durationFrom ? b.t('bookFrom', { price: sum.duration }) : sum.duration) : '',
+      duration: sum.duration ? (sum.durationFrom ? tDetail('bookFrom', { price: sum.duration }) : sum.duration) : '',
       tours: a.tours.map((x) => ({
         slug: x.slug,
-        name: TOUR_NAME_NAV_KEY[x.slug] ? tNav(TOUR_NAME_NAV_KEY[x.slug]) : x.name,
-        price: b.price(briefs[x.slug] ?? { price: null, from: false })
+        name: TOUR_NAME_NAV_KEY[x.slug] ? tNav(TOUR_NAME_NAV_KEY[x.slug]) : x.name
       }))
     };
   });
 
   return (
-    <>
-      <section className="open-sea on-water" data-open-sea>
-        <div>
-          <h2 className="whitespace-pre-line text-[clamp(38px,6vw,94px)] font-black leading-[1.1] max-[860px]:text-[9.2vw]">
-            {(copy?.sectionTitle?.trim() || t('activitiesTitle')).replace(/ +\n/g, '\n')}
-          </h2>
-          {/* "옆으로 넘겨서…"는 예전 카드 방식 안내라 새 화면에서는 보이지 않게 한다 */}
-          {!isSwipeHint(intro) && <p className="mt-4 whitespace-pre-line text-[18px] leading-relaxed">{intro}</p>}
-        </div>
-      </section>
-      <section id="activities" className="zone scroll-mt-0" data-hide-book>
-        <TourBelt rows={rows} />
-      </section>
-    </>
+    <section id="activities" className="zone scroll-mt-0" data-hide-book>
+      <Head
+        title={(copy?.sectionTitle?.trim() || t('activitiesTitle')).replace(/ +\n/g, '\n')}
+        // "옆으로 넘겨서…"는 예전 카드 방식 안내라 새 화면에서는 보이지 않게 한다
+        intro={isSwipeHint(intro) ? undefined : intro}
+      />
+      <TourBelt rows={rows} />
+    </section>
   );
 }
 
@@ -378,7 +330,7 @@ export default function OceanHome({
   schedule: ScheduleData;
   media?: HomeMedia;
   content?: HomeContent;
-  /** 투어별 가격·시간·나이 요약(slug → 요약) — 어드민 투어 상세에서 뽑은 값 */
+  /** 투어별 시간 요약(slug → 요약) — 어드민 투어 상세에서 뽑은 값. 가격은 홈에 보이지 않는다 */
   briefs: Record<string, TourBrief>;
   googleReviews?: GoogleReviewsData | null;
   tourTimes?: Record<string, string[]>;
@@ -387,15 +339,14 @@ export default function OceanHome({
   const t = useTranslations('ocean');
   return (
     <>
-      <SeaSurface media={media?.hero ?? null} />
       <Hero
         text={media?.heroText}
         extra={content?.heroExtra}
         hide={media?.heroHide}
-        brief={briefs['blue-cave-snorkeling']}
-        locale={locale}
+        media={media?.hero}
       />
-      <Tours copy={content?.tours} images={media?.tours} briefs={briefs} locale={locale} />
+      <Moments />
+      <Tours copy={content?.tours} images={media?.tours} briefs={briefs} />
       <section className="open-sea" data-open-sea aria-hidden />
       <Assurance data={content?.assurances} />
       {/* 블로그는 한국어 콘텐츠 전용 — 글이 없으면(EN/JA 홈 포함) 구역 자체를 숨긴다. ko는 빈 상태 노출 유지. */}

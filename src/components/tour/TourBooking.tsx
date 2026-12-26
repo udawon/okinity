@@ -143,13 +143,13 @@ function reserveHref(
   return `/reserve?${q.toString()}`;
 }
 
-/** 금액은 숫자를 크게 — 긴 문장이면 첫 금액만 크게 하고 문장은 아래에(brief 면 생략). 숫자가 없는 값은 굵은 글씨. */
-function PriceText({ value, brief = false }: { value: string; brief?: boolean }) {
+/** 금액 한 줄 — 긴 문장이면 첫 금액만 먼저 보이고 문장은 아래에. 숫자가 없는 값은 굵은 글씨. */
+function PriceText({ value }: { value: string }) {
   const { head, full } = priceHeadline(value);
   return (
     <>
       <Reading value={head} className={head.length > 14 ? 'long' : ''} />
-      {full && !brief && <span className="full">{full}</span>}
+      {full && <span className="full">{full}</span>}
     </>
   );
 }
@@ -168,26 +168,6 @@ export function BookingCard({ info }: { info: BookingInfo }) {
     <div data-panel>
       <div className="unit">
         <div className="face meter">
-          <div className="cell">
-            <div className="field-label">{v.label}</div>
-            <div className="price">
-              <PriceText value={v.main || t('bookInquiry')} />
-            </div>
-            {v.from != null && v.krw(v.from) && (
-              <div className="mt-2.5 text-[14px] text-fog">
-                {t('krwApprox', { krw: v.krw(v.from)!, rate: info.rate!.toFixed(2) })}
-              </div>
-            )}
-            {v.pricing.priceMode === 'perPerson' && v.pricing.priceSolo != null && (
-              <div className="mt-3 flex items-end justify-between text-[16px]">
-                <span>{t('bookSolo')}</span>
-                <span className="text-[28px]">
-                  <Reading value={formatYen(v.pricing.priceSolo, v.locale)} />
-                </span>
-              </div>
-            )}
-          </div>
-
           {info.options.length > 0 && (
             <fieldset className="cell">
               <legend className="sr-only">{t('optionTitle')}</legend>
@@ -255,22 +235,37 @@ export function BookingCard({ info }: { info: BookingInfo }) {
                   </button>
                 </div>
               </div>
-              <div className="text-right">
-                <span className="field-label">{t('bookTotal')}</span>
-                {over ? (
-                  <span className="mt-2 block text-[15px] font-extrabold leading-snug">{t('bookOverMax', { max: v.max! })}</span>
-                ) : (
-                  <span className="total">
-                    <Reading value={v.total != null ? formatYen(v.total, v.locale) : '—'} />
-                  </span>
-                )}
-                {v.total != null && v.krw(v.total) && (
-                  <span className="mt-1.5 block text-[14px] text-fog">{t('krwTotal', { krw: v.krw(v.total)! })}</span>
-                )}
-              </div>
+              {over && <p className="self-end text-right text-[15px] font-extrabold leading-snug">{t('bookOverMax', { max: v.max! })}</p>}
               {option && <OptionPeopleNote option={option} />}
             </div>
           )}
+
+          {/* 요금은 고르고 난 다음에 차분하게 — 앞세우지 않는다(2026-12-26 원님 결정) */}
+          <div className="cell fare">
+            <span className="field-label">{v.label}</span>
+            <div className="price">
+              <PriceText value={v.main || t('bookInquiry')} />
+            </div>
+            {v.pricing.priceMode === 'perPerson' && v.pricing.priceSolo != null && (
+              <>
+                <span className="field-label">{t('bookSolo')}</span>
+                <div className="price">
+                  <Reading value={formatYen(v.pricing.priceSolo, v.locale)} />
+                </div>
+              </>
+            )}
+            {v.total != null && people > 1 && (
+              <>
+                <span className="field-label">{t('bookTotal')}</span>
+                <div className="price">
+                  <Reading value={formatYen(v.total, v.locale)} />
+                </div>
+              </>
+            )}
+            {v.from != null && v.krw(v.total ?? v.from) && (
+              <p className="krw">{t('krwApprox', { krw: v.krw(v.total ?? v.from)!, rate: info.rate!.toFixed(2) })}</p>
+            )}
+          </div>
 
           <Link href={reserveHref(info, { cls, option, people }, v.calculable)} className="go go-flat">
             {t('bookCta')}
@@ -288,19 +283,18 @@ export function BookingCard({ info }: { info: BookingInfo }) {
   );
 }
 
-/** 휴대폰 하단 고정 바 — 요금 + 예약 버튼. 본문을 가리지 않도록 페이지가 하단 여백을 둔다. */
+/** 휴대폰 하단 고정 바 — 물어보기와 예약 버튼만. 요금은 늘 떠 있는 자리에 두지 않는다. */
 export function MobileBookBar({ info }: { info: BookingInfo }) {
   const t = useTranslations('tourDetail');
   const { cls, option, people } = useBooking();
   const v = usePriceView(info);
   return (
     <div className="book-bar" data-panel>
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-[14px] text-fog">{v.label}</div>
-        <div className="price">
-          <PriceText value={v.main || t('bookInquiry')} brief />
-        </div>
-      </div>
+      {info.kakaoUrl && (
+        <a href={info.kakaoUrl} target="_blank" rel="noreferrer" className="ask" aria-label={t('bookKakao')}>
+          <Icon name="chat" className="h-6 w-6 fill-[#fee500] text-[#fee500]" />
+        </a>
+      )}
       <Link href={reserveHref(info, { cls, option, people }, v.calculable)} className="go">
         {t('mobileCta')}
       </Link>

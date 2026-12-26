@@ -5,7 +5,6 @@ import { usePathname } from '@/i18n/routing';
 import { floorHorizon, seaPose, waterZone } from '@/lib/sea-depth';
 import { createFish } from './fish';
 import { createSeaRenderer, type SeaRenderer } from './renderer';
-import { onSurfaceMedia, type SurfaceMedia } from './surface-store';
 
 const loadImage = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
@@ -22,18 +21,14 @@ function lightLoad(): boolean {
   return !!c?.saveData || /(^|-)2g$/.test(c?.effectiveType ?? '');
 }
 
-/** 기본 수면 영상이 시작하는 자리(초). 영상은 끝과 처음이 이어져 있어 어디서 시작해도 된다. */
-const START = 4;
-
-function makeVideo(sources: string[]): HTMLVideoElement {
+function makeVideo(): HTMLVideoElement {
   const video = document.createElement('video');
-  Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'auto', crossOrigin: 'anonymous' });
+  Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'auto' });
   video.setAttribute('muted', '');
   video.setAttribute('playsinline', '');
   const av1 = video.canPlayType('video/mp4; codecs="av01.0.05M.08"') === 'probably';
-  video.src = sources.length > 1 && !av1 ? sources[1] : sources[0];
-  // 기본 영상은 수영하는 사람이 제목 옆에 있는 장면부터 — 먼저 보이는 사진(surface.webp)도 같은 순간이다
-  if (sources.length > 1) video.currentTime = START;
+  video.src = av1 ? '/sea/surface-av1.mp4' : '/sea/surface.mp4';
+  video.currentTime = 4; // 먼저 보이는 사진(surface.webp)과 같은 순간
   return video;
 }
 
@@ -46,14 +41,12 @@ export default function Sea() {
   const pathname = usePathname();
   const path = useRef(pathname);
   const jump = useRef(false);
-  const surface = useRef(() => {});
   const waterRef = useRef<HTMLCanvasElement>(null);
   const fishRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     if (path.current !== pathname) jump.current = true;
     path.current = pathname;
-    surface.current(); // 다른 화면에서 홈으로 오면 그때 영상을 받는다
   }, [pathname]);
 
   useEffect(() => {
@@ -66,9 +59,6 @@ export default function Sea() {
     let sea: SeaRenderer | null = null;
     let poster: HTMLImageElement | null = null;
     let video: HTMLVideoElement | null = null;
-    let videoOwn = false;
-    let offMedia = () => {};
-    let sink = () => {};
     const fish = calm ? null : createFish(fishCanvas);
 
     let y = window.scrollY;
@@ -121,7 +111,7 @@ export default function Sea() {
       // 가만히 볼 때는 1초에 30번이면 충분하다(휴대폰 배터리)
       if (sea && (Math.abs(dy) > 0.2 || ms - drawn > 30)) {
         drawn = ms;
-        if (video && video.readyState > 1 && !video.paused) sea.setSurface(video, videoOwn);
+        if (video && video.readyState > 1 && !video.paused) sea.setSurface(video);
         sea.draw({ time: ms / 1000, depth: base.depth, height: base.height, pitch: base.pitch, floor: base.floor, sway: calm ? 0 : 1 });
       }
       if (fish) {
@@ -130,32 +120,15 @@ export default function Sea() {
       }
     };
 
-    // 수면 그림 고르기 — 홈은 실제 영상, 글이 먼저인 나머지 화면은 같은 바다의 사진 한 장(물결은 셰이더가 흔든다).
-    // 홈에서 이미 받은 영상은 다른 화면에서도 그대로 이어 쓴다.
-    let own: SurfaceMedia = null;
-    let shown = 'still';
-    const pickSurface = async () => {
-      if (!sea || !poster) return;
-      const film = shown === 'film' || (path.current === '/' && !lightLoad());
-      const next = own?.url ?? (film ? 'film' : 'still');
-      if (next === shown) return;
-      shown = next;
-      video?.pause();
-      video = null;
-      if (own?.type === 'image') {
-        const image = await loadImage(own.url).catch(() => null);
-        if (image && !stop && shown === next) sea?.setSurface(image, true);
-        return;
-      }
-      if (next === 'still') {
-        sea.setSurface(poster, false);
-        return;
-      }
-      videoOwn = !!own;
-      video = makeVideo(own ? [own.url] : ['/sea/surface-av1.mp4', '/sea/surface.mp4']);
+    // 수면은 사진 한 장(물결은 셰이더가 흔든다)으로 시작하고, 홈에서 내려가기 시작하면 같은 순간의 실제 영상으로
+    // 이어진다. 첫 화면은 거북이 영상(home/HeroFilm)이 덮고 있어 그전에는 받을 필요가 없다.
+    const wake = () => {
+      if (video || !sea || path.current !== '/' || lightLoad() || calm) return;
+      if (document.readyState !== 'complete' || window.scrollY < window.innerHeight * 0.12) return;
+      video = makeVideo();
       video.play().catch(() => {});
     };
-    surface.current = () => void pickSurface();
+    window.addEventListener('scroll', wake, { passive: true });
 
     // 휴대폰이 그림 기억 공간을 거둬 가면 뒤에 깔린 CSS 바다로 돌아간다
     const onLost = () => {
@@ -167,26 +140,12 @@ export default function Sea() {
       poster = await loadImage('/sea/surface.webp').catch(() => null);
       if (stop || !poster) return;
       sea = createSeaRenderer(water, poster);
-      if (!sea) {
-        const root = water.parentElement!;
-        sink = () => root.style.setProperty('--sink', String(Math.min(1, window.scrollY / window.innerHeight)));
-        sink();
-        window.addEventListener('scroll', sink, { passive: true });
-        return;
-      }
+      if (!sea) return;
       base = pose();
       sea.draw({ time: 0, ...base, sway: 0 });
       water.dataset.ready = '1';
       water.addEventListener('webglcontextlost', onLost, { once: true });
       loadImage('/sea/floor.webp').then((f) => !stop && sea?.setFloor(f)).catch(() => {});
-      // 글과 사진이 먼저 뜬 다음 영상을 받는다
-      const begin = () => !stop && 
-        (offMedia = onSurfaceMedia((m) => {
-          own = m;
-          void pickSurface();
-        }));
-      if (document.readyState === 'complete') begin();
-      else window.addEventListener('load', begin, { once: true });
     };
     void start();
     raf = requestAnimationFrame(tick);
@@ -211,18 +170,16 @@ export default function Sea() {
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown, { passive: true });
     window.addEventListener('touchend', onTouchEnd, { passive: true });
-    window.addEventListener('touchstart', nudge, { passive: true, once: true });
+    window.addEventListener('touchstart', nudge, { passive: true });
     document.addEventListener('pointerleave', away);
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('resize', onResize);
     return () => {
       stop = true;
-      surface.current = () => {};
       cancelAnimationFrame(raf);
-      offMedia();
       water.removeEventListener('webglcontextlost', onLost);
       video?.pause();
-      window.removeEventListener('scroll', sink);
+      window.removeEventListener('scroll', wake);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('touchend', onTouchEnd);

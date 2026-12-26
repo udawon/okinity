@@ -79,7 +79,7 @@ export default function MobileNav({ current }: { current: Locale }) {
         aria-label="메뉴"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-key text-white"
+        className="flex h-11 w-11 items-center justify-center rounded-full bg-key text-white"
       >
         <MenuIcon open={open} />
       </button>

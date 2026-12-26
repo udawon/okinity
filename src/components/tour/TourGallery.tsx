@@ -49,7 +49,7 @@ export default function TourGallery({ images, alt }: { images: string[]; alt: st
         <button
           type="button"
           onClick={() => setOpen(0)}
-          className="group mt-[5px] block w-full overflow-hidden rounded-[14px]"
+          className="group mt-5 block w-full overflow-hidden rounded-[8px]"
           aria-label={t('galleryOpen')}
         >
           <div className="h-[62vw] sm:h-[380px] lg:h-[min(58svh,480px)]">{img(0)}</div>
@@ -71,10 +71,10 @@ export default function TourGallery({ images, alt }: { images: string[]; alt: st
   return (
     <>
       {/* 모바일·태블릿: 좌우 스와이프 */}
-      <div className="relative mt-[5px] lg:hidden" data-panel>
+      <div className="relative mt-5 lg:hidden" data-panel>
         <div
           ref={trackRef}
-          className="flex snap-x snap-mandatory overflow-x-auto rounded-[14px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory overflow-x-auto rounded-[8px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {images.map((_, i) => (
             <button
@@ -94,7 +94,7 @@ export default function TourGallery({ images, alt }: { images: string[]; alt: st
       </div>
 
       {/* 데스크톱: 모자이크 */}
-      <div className="relative mt-[5px] hidden h-[min(58svh,480px)] grid-cols-4 grid-rows-2 gap-[5px] overflow-hidden rounded-[14px] lg:grid"
+      <div className="relative mt-6 hidden h-[min(66svh,560px)] grid-cols-4 grid-rows-2 gap-[6px] overflow-hidden rounded-[8px] lg:grid"
         data-panel
      >
         {cells.map((_, i) => (

@@ -75,7 +75,7 @@ export default function BreathButton({ className = '' }: { className?: string })
       type="button"
       onClick={toggle}
       aria-pressed={on}
-      className={`inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[10px] px-3 text-[15px] font-extrabold tracking-tight transition-colors ${
+      className={`inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[15px] font-extrabold tracking-tight transition-colors ${
         on ? 'bg-fin text-rub' : 'bg-key text-white hover:bg-white hover:text-rub'
       } ${className}`}
     >

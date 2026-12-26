@@ -231,9 +231,9 @@ export default async function TourDetailPage({
               {showDetail && detail.summary && <p className="lead">{detail.summary}</p>}
             </header>
 
-            <TourFacts facts={facts} />
-
             {showDetail && images.length > 0 && <TourGallery images={images} alt={tourName} />}
+
+            <TourFacts facts={facts} />
 
             {toc.length >= 2 && (
               <TourSectionNav items={[{ id: 'overview', label: t('tocOverview') }, ...toc]} label={t('tocLabel')} />

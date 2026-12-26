@@ -1,6 +1,6 @@
 /**
  * 바다 한 장면을 그리는 셰이더(WebGL2).
- *  - 수면(T): 포뇨강사가 물속에서 올려다보고 찍은 실제 영상. 머리 위에 펼친 넓은 천장으로 두고,
+ *  - 수면(T): 포뇨강사가 물속에서 올려다보고 찍은 실제 영상(첫 화면의 거북이 영상이 물에 녹으면 그 위로 보인다). 머리 위에 펼친 넓은 천장으로 두고,
  *    카메라가 내려가면 원근으로 멀어지며 물이 빛을 먹는 만큼 푸르고 어두워진다.
  *  - 바닥(B): 같은 바다의 실제 바닥 사진. 마지막 구역에서 아래로부터 떠오른다.
  * 영상을 갈아 끼우는 곳이 없다. 바뀌는 것은 카메라 자리(d·h·pitch)뿐이다.
@@ -11,14 +11,14 @@ in vec2 a;out vec2 q;void main(){q=a;gl_Position=vec4(a,0.,1.);}`;
 export const FRAGMENT = `#version 300 es
 precision highp float;
 in vec2 q;out vec4 o;
-uniform sampler2D T,P,B;uniform vec2 R;uniform float t,d,h,pitch,floorY,hasB,rot,own,still,sway;
+uniform sampler2D T,P,B;uniform vec2 R;uniform float t,d,h,pitch,floorY,hasB,rot,still,sway;
 const float F=1.7320508;
 // 물이 빛을 먹는 정도 — 붉은빛부터 사라진다
 const vec3 K=vec3(.30,.098,.070);
 float hash(vec2 p){vec3 r=fract(vec3(p.xyx)*.1031);r+=dot(r,r.yzx+33.33);return fract((r.x+r.y)*r.z);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 vec3 water(float d,float up){
-  vec3 a=vec3(.10,.38,.52),b=vec3(.020,.245,.42),c=vec3(.012,.140,.32),e=vec3(.008,.085,.225),g=vec3(.006,.060,.165);
+  vec3 a=vec3(.020,.400,.680),b=vec3(.008,.290,.560),c=vec3(.006,.170,.410),e=vec3(.005,.098,.275),g=vec3(.004,.062,.185);
   vec3 m=d<.14?mix(a,b,d/.14):d<.42?mix(b,c,(d-.14)/.28):d<.74?mix(c,e,(d-.42)/.32):mix(e,g,(d-.74)/.26);
   return m*mix(.36,1.5,smoothstep(-.9,1.,up));
 }
@@ -32,11 +32,9 @@ vec3 ripple(vec2 p,float lod){
   return s*1.5;
 }
 vec3 surf(vec2 p,float lod,float asp){
-  // 첫 화면 구도: 수영하는 사람이 제목에 가리지 않게 넓은 화면은 좌우를 뒤집고, 조금 당겨 위로 올린다.
-  // 바다가 그려지기 전에 보이는 사진(site.css .sea-top::before)도 같은 구도로 맞춰 둔다
-  float sc=max(1.,rot>.5?asp/.5625:asp/1.7778)*(own>.5?1.02:1.14);
-  vec2 x=vec2(p.x,-p.y-(own>.5?0.:.11))/sc;
-  if(rot>.5)x=vec2(-x.y,x.x);else if(own<.5)x.x=-x.x+.30;
+  float sc=max(1.,rot>.5?asp/.5625:asp/1.7778)*1.14;
+  vec2 x=vec2(p.x,-p.y-.11)/sc;
+  if(rot>.5)x=vec2(-x.y,x.x);else x.x=-x.x+.30;
   vec2 u=.5+x/vec2(3.5556,2.),v=clamp(u,.10,.90);
   vec2 e=smoothstep(vec2(-.02),vec2(.16),min(u,1.-u));float in_=e.x*e.y;
   float far=smoothstep(.02,.42,length(u-v));
@@ -57,6 +55,7 @@ void main(){
     float L=h/r.y;vec2 p=r.xz*L;
     float lod=clamp(log2(L/F)-.2,0.,5.);
     vec3 w=surf(p,lod,asp);
+    w=mix(w,w*w*vec3(.30,1.15,1.55)+vec3(.0,.17,.33),.62); // 흐린 날의 회색 기운을 맑은 파랑으로
     float g=smoothstep(2.2,7.,L);
     // 멀어질수록 잔물결의 밝은 곳만 빛으로 남는다
     float lum=dot(w,vec3(.25,.5,.25));

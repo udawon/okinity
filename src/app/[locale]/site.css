@@ -1,27 +1,28 @@
 /* 손님 화면 전용 모양 — 2026-12 "하나로 이어지는 바다".
    [locale] 레이아웃에서만 불러온다. 어드민은 이 파일의 영향을 받지 않는다.
-   원칙: 바다가 먼저. 검은 판은 읽고 누를 곳에만. 노랑은 고르고 누르는 것에만.
-         언제나 가장 또렷한 것은 가격·시간·예약 버튼. */
+   원칙: 바다와 사진이 먼저. 판은 읽고 누를 곳에만. 노랑은 고르고 누르는 것에만.
+         바다 위 제목은 명조(고운바탕), 누르고 고르는 곳은 고딕(페이퍼로지).
+         가격은 홈에 적지 않고 투어 상세·예약에서만 차분하게(2026-12-26 원님 결정). */
 
 @font-face{font-family:Paperlogy;font-weight:500;font-display:swap;src:url(/fonts/paperlogy-500.woff2) format('woff2')}
 @font-face{font-family:Paperlogy;font-weight:800;font-display:swap;src:url(/fonts/paperlogy-800.woff2) format('woff2')}
-@font-face{font-family:Paperlogy;font-weight:900;font-display:swap;src:url(/fonts/paperlogy-900.woff2) format('woff2')}
 /* 잘 쓰지 않는 한글 음절(어드민이 새로 쓴 글 대비) — 위 글꼴에 없는 글자가 나올 때만 내려받는다 */
 @font-face{font-family:PaperlogyMore;font-weight:500;font-display:swap;src:url(/fonts/paperlogy-500-x.woff2) format('woff2');unicode-range:U+AC00-D7A3}
 @font-face{font-family:PaperlogyMore;font-weight:800;font-display:swap;src:url(/fonts/paperlogy-800-x.woff2) format('woff2');unicode-range:U+AC00-D7A3}
-@font-face{font-family:PaperlogyMore;font-weight:900;font-display:swap;src:url(/fonts/paperlogy-900-x.woff2) format('woff2');unicode-range:U+AC00-D7A3}
+@font-face{font-family:'Gowun Batang';font-weight:700;font-display:swap;src:url(/fonts/gowun-batang-700.woff2) format('woff2')}
+@font-face{font-family:GowunMore;font-weight:700;font-display:swap;src:url(/fonts/gowun-batang-700-x.woff2) format('woff2');unicode-range:U+AC00-D7A3}
 @font-face{font-family:Dial;font-weight:600;font-display:swap;src:url(/fonts/barlow-condensed-600.woff2) format('woff2')}
 @font-face{font-family:Dial;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-700.woff2) format('woff2')}
 
 :root {
   --font-sans: Paperlogy, PaperlogyMore, 'Hiragino Sans', 'Noto Sans JP', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
-  --font-serif: var(--font-sans);
-  --rub: #0b0e10;
-  --rub2: #171c1f;
-  --key: #262e32;
+  --font-serif: 'Gowun Batang', GowunMore, 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Apple SD Gothic Neo', serif;
+  --rub: #06182b;
+  --rub2: #0d2540;
+  --key: #1a3a5c;
   --fin: #ffdf1b;
   --fin-deep: #a98f00;
-  --fog: #b8c6cc;
+  --fog: #bcd0e0;
   --bar: 72px;
   /* 좌우 여백 — 아주 넓은 화면에서도 위쪽 띠·본문·하단의 왼쪽 끝이 같은 자리 */
   --pad: max(clamp(18px, 4vw, 64px), (100vw - 1760px) / 2);
@@ -64,25 +65,9 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   overflow: hidden;
   background: linear-gradient(#0f5c8a, #093a68 45%, #04203f);
 }
-/* 첫 화면은 그림이 바로 보이게 — 바다 그리기가 준비되면 그 위에 덮인다 */
+/* 첫 화면은 거북이 영상(.film)이 덮는다. 바다를 그리기 전에는 같은 물색만 */
 .sea-bg.sea-top {
-  background: linear-gradient(#1a5f86, #0b4672);
-}
-.sea-bg.sea-top::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url(/sea/surface.webp) center / cover;
-  opacity: calc(1 - var(--sink, 0)); /* 바다를 그리지 못하는 기기: 내려가면 사진이 옅어지고 물색만 남는다 */
-  transform: translate(max(9.6vw, 17.1vh), -5.5%) scale(-1.14, 1.14);
-  mask-image: linear-gradient(to left, #0000, #000 14%);
-}
-@media (orientation: portrait) {
-  .sea-bg.sea-top::before {
-    background-image: url(/sea/surface-tall.webp);
-    transform: translateY(-5.5%) scale(1.14);
-    mask-image: none;
-  }
+  background: linear-gradient(#0a4f94, #0b5fa6 60%, #0a4a86);
 }
 .sea-bg canvas {
   position: absolute;
@@ -135,42 +120,39 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 60px;
-  padding: 0 30px;
-  border-radius: 12px;
+  min-height: 58px;
+  padding: 0 32px;
+  border-radius: 999px;
   background: var(--fin);
   color: var(--rub);
   font-weight: 800;
-  font-size: 19px;
+  font-size: 18px;
   letter-spacing: -0.02em;
   text-align: center;
-  box-shadow: 0 6px 0 var(--fin-deep);
-  transition: transform 0.12s, box-shadow 0.12s, background-color 0.12s;
+  box-shadow: 0 10px 30px rgb(0 24 60 / 0.32);
+  transition: transform 0.16s, background-color 0.16s, color 0.16s;
 }
 .go:hover {
-  transform: translateY(2px);
-  box-shadow: 0 4px 0 var(--fin-deep);
+  transform: translateY(-2px);
+  background: #fff;
 }
 .go:active {
-  transform: translateY(6px);
-  box-shadow: 0 0 0 var(--fin-deep);
+  transform: none;
 }
 .go:disabled {
   background: var(--key);
-  color: #93a1a7;
+  color: #93a9bd;
   box-shadow: none;
   transform: none;
 }
 .go-alt {
-  background: var(--rub);
+  background: rgb(4 34 72 / 0.42);
   color: #fff;
-  box-shadow: 0 6px 0 #000;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.75);
 }
 .go-alt:hover {
-  box-shadow: 0 4px 0 #000;
-}
-.go-alt:active {
-  box-shadow: 0 0 0 #000;
+  background: #fff;
+  color: var(--rub);
 }
 /* 판 안에 꽉 차게 박힌 버튼 */
 .go-flat {
@@ -193,8 +175,9 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   gap: 8px;
   min-height: 50px;
   padding: 0 22px;
-  border-radius: 10px;
-  background: var(--rub);
+  border-radius: 999px;
+  background: rgb(4 34 72 / 0.5);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
   color: #fff;
   font-weight: 800;
   font-size: 16px;
@@ -209,10 +192,10 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 /* ── 장비 판: 고무 테두리 + 안쪽 칸 ──────────────────── */
 .unit {
   position: relative;
-  background: #050708;
-  border-radius: 30px;
-  padding: 11px;
-  box-shadow: inset 0 2px 0 #46525a, inset 0 -2px 0 #1b2226, 0 24px 60px #0007;
+  background: #04121f;
+  border-radius: 26px;
+  padding: 8px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09), 0 24px 60px rgb(0 16 40 / 0.45);
 }
 .face {
   display: grid;
@@ -238,25 +221,13 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 }
 .open-sea {
   overflow-x: clip;
-  min-height: 94svh;
+  min-height: 56svh;
   padding: 0 var(--pad);
   display: flex;
   align-items: center;
 }
-/* 밝은 물 위의 제목 — 글씨 둘레의 물만 살짝 깊게 */
-.open-sea.on-water > div {
-  position: relative;
-}
-.open-sea.on-water > div::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -110px -90px;
-  background: radial-gradient(closest-side, rgb(2 44 88 / 0.62), rgb(2 44 88 / 0.36) 55%, rgb(2 44 88 / 0));
-  pointer-events: none;
-}
 .open-sea.long {
-  min-height: 116svh;
+  min-height: 64svh;
 }
 
 .on-water {
@@ -271,9 +242,10 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 }
 .head h2,
 .title {
-  font-weight: 800;
-  font-size: clamp(34px, 3.9vw, 58px);
-  line-height: 1.12;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(34px, 3.5vw, 54px);
+  line-height: 1.28;
   white-space: pre-line;
 }
 .head p {
@@ -287,214 +259,347 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   flex: none;
 }
 
-/* ── 첫 화면 ──────────────────────────────────────── */
+/* ── 첫 화면: 거북이가 맞이하는 맑은 바다 ─────────────── */
 .hero {
+  position: relative;
+  isolation: isolate;
   min-height: 100svh;
   margin-top: calc(var(--bar) * -1);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: calc(var(--bar) + 20px) var(--pad) clamp(24px, 4.4vh, 44px);
-}
-/* 글씨 뒤만 깊은 물색으로 가라앉힌다(화면 전체를 덮지 않는다) */
-.hero::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 14svh 0 auto;
-  height: 86svh;
-  background: linear-gradient(rgb(2 34 66 / 0), rgb(2 34 66 / 0.5) 34%, rgb(2 34 66 / 0.62) 66%, rgb(2 34 66 / 0));
-  mask-image: linear-gradient(90deg, #000 38%, #0000 82%); /* 오른쪽 수면은 밝은 그대로 */
-  pointer-events: none;
+  justify-content: center;
+  gap: clamp(24px, 4.4vh, 40px);
+  padding: calc(var(--bar) + 10px) var(--pad) clamp(24px, 6vh, 64px);
 }
 .hero h1 {
-  font-weight: 900;
-  font-size: clamp(54px, min(8.4vw, 17.6svh), 148px);
-  line-height: 1.02;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(46px, min(4.9vw, 10.4svh), 92px);
+  line-height: 1.24;
   letter-spacing: -0.035em;
-  margin-left: -0.03em;
 }
 .hero .lead {
-  font-size: clamp(17px, 1.4vw, 21px);
-  line-height: 1.5;
+  font-size: clamp(16px, 1.25vw, 20px);
+  line-height: 1.7;
   margin-top: clamp(14px, 2.4vh, 22px);
-}
-.hero .row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 30px;
-  margin-top: clamp(20px, 3.6vh, 36px);
 }
 .hero .btns {
   display: flex;
   gap: 12px;
 }
-.read {
-  display: flex;
-  gap: 4px;
-  border-radius: 12px;
+/* 영상은 화면보다 길게 깔고 아래쪽을 물에 녹인다 — 내려가면 그대로 아래 바다가 된다 */
+.film {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 128svh;
   overflow: hidden;
-  text-shadow: none;
+  background: linear-gradient(#023070, #02509c 26%, #0369b4 55%, #0278c2);
+  mask-image: linear-gradient(#000 58%, #0000);
+  pointer-events: none;
 }
-.read > * {
-  background: var(--rub);
-  padding: 14px 20px 15px;
-  min-width: 122px;
-  transition: background-color 0.15s, color 0.15s;
+.film .shot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: max(100vw, 178svh);
+  aspect-ratio: 16 / 9;
+  transform: translateX(11%) scaleX(-1); /* 거북이가 제목 쪽으로 헤엄쳐 오게 좌우를 뒤집는다 */
+  mask-image: linear-gradient(to left, #0000, #000 24%);
 }
-.read .lbl {
-  display: block;
-  font-size: 15px;
-  color: var(--fog);
-  margin-bottom: 12px;
-  line-height: 1.2;
-  white-space: nowrap;
+.film :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.read .num {
-  font-size: 38px;
+.film video {
+  opacity: 0;
+  transition: opacity 0.7s linear;
 }
-.read .num small {
-  font-size: 14px;
+.film video[data-on] {
+  opacity: 1;
 }
-.read:hover > * {
-  background: var(--fin);
-  color: var(--rub);
+/* 어드민이 올린 사진·영상은 뒤집지 않고 화면 가득 */
+.film.own .shot {
+  inset: 0;
+  width: auto;
+  height: 100svh;
+  aspect-ratio: auto;
+  transform: none;
+  mask-image: linear-gradient(#000 78%, #0000);
 }
-.read:hover .lbl {
-  color: var(--rub);
+/* 제목 뒤 물색만 살짝 깊게 */
+.film::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(1 34 82 / 0.5), rgb(1 34 82 / 0.22) 34%, rgb(1 34 82 / 0) 56%);
+}
+@supports (animation-timeline: scroll()) {
+  /* 내려가는 동안 거북이는 천천히 위로 멀어지며 물빛에 잠긴다 */
+  .film {
+    animation: film-away linear both;
+    animation-timeline: scroll();
+    animation-range: 0 118svh;
+  }
+}
+@keyframes film-away {
+  45% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(26svh);
+    opacity: 0;
+  }
 }
 
-/* ── 투어 다섯 줄 ─────────────────────────────────── */
-.belt {
+/* ── 손님 사진: 가라앉는 길에 만나는 장면 ─────────────── */
+.moments {
+  position: relative;
   display: grid;
-  gap: 5px;
-  width: min(100%, 1080px);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(40px, 7vh, 76px) 28px;
+  padding: 18svh var(--pad) 0;
+  overflow-x: clip;
+}
+.moments .say {
+  grid-area: 1 / 1 / 2 / 7;
+  align-self: end;
+  padding-bottom: 12px;
+}
+.moments h2 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(38px, 4.2vw, 68px);
+  line-height: 1.28;
+  white-space: pre-line;
+}
+.moments .say p {
+  margin-top: 18px;
+  font-size: 18px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.moments .m button {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 30px 70px rgb(0 20 54 / 0.42);
+}
+.moments .m img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+.moments .m button:hover img {
+  transform: scale(1.025);
+}
+.moments figcaption a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+.moments figcaption a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.turtle-below {
+  grid-area: 1 / 8 / 3 / 13;
+}
+.turtle-below button {
+  aspect-ratio: 4 / 5.2;
+}
+.turtle-below img {
+  object-position: 50% 40%;
+}
+.fish-around {
+  grid-area: 2 / 1 / 3 / 8;
+  align-self: end;
+}
+.pair {
+  grid-area: 3 / 1 / 4 / 6;
+}
+.sunrays {
+  grid-area: 3 / 6 / 4 / 13;
+  align-self: end;
+}
+/* 푸른동굴은 화면 끝에서 끝까지, 위아래를 물에 녹여 바닷속 장면처럼 */
+.cave-two {
+  position: relative;
+  grid-area: 4 / 1 / 5 / 13;
+  margin: 0 calc(var(--pad) * -1);
+}
+.moments .cave-two button {
+  height: min(104svh, 62vw);
+  border-radius: 0;
+  box-shadow: none;
+  mask-image: linear-gradient(#0000, #000 20%, #000 74%, #0000);
+}
+.moments .cave-two button:hover img {
+  transform: none;
+}
+.cave-two figcaption {
+  position: absolute;
+  right: var(--pad);
+  bottom: 24%;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .moments .m:not(.cave-two) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(70px);
+  }
+}
+
+/* ── 투어 다섯 가지: 사진이 먼저 ─────────────────────── */
+.belt {
+  display: flex;
+  gap: 8px;
+  height: clamp(440px, 72svh, 640px);
+  margin-top: 30px;
 }
 .belt li {
-  background: var(--rub);
-  border-radius: 14px;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: 8px;
   overflow: hidden;
+  background: var(--rub2);
   scroll-margin-top: calc(var(--bar) + 16px);
-  transition: background-color 0.18s, color 0.18s;
+  transition: flex-grow 0.55s cubic-bezier(0.25, 0.7, 0.2, 1);
+}
+.belt .on {
+  flex-grow: 4.6;
+}
+.belt .pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.belt li::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(2 22 48 / 0) 40%, rgb(2 22 48 / 0.74));
+  pointer-events: none;
+  transition: background-color 0.3s;
+}
+.belt .on::after {
+  background: linear-gradient(rgb(2 22 48 / 0) 22%, rgb(2 22 48 / 0.62) 58%, rgb(2 22 48 / 0.86));
+}
+.belt li:not(.on):hover::after {
+  background-color: rgb(255 255 255 / 0.08);
+}
+.belt h3 {
+  position: static;
 }
 .belt .bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 24px;
+  position: relative;
+  z-index: 1;
+  display: block;
   width: 100%;
-  padding: 15px 26px;
+  padding: 20px 16px;
   text-align: left;
 }
+/* 접힌 사진은 어디를 눌러도 펼쳐진다 */
+.belt li:not(.on) .bar::before {
+  content: '';
+  position: absolute;
+  inset: -640px 0 0;
+}
 .belt .bar b {
-  font-weight: 800;
-  font-size: clamp(25px, 2.4vw, 35px);
-  letter-spacing: -0.03em;
-  line-height: 1.15;
+  display: block;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(18px, 1.32vw, 24px);
+  letter-spacing: -0.04em;
+  line-height: 1.3;
+  transition: font-size 0.3s;
+}
+.belt .on .bar {
+  padding: 0 34px;
+}
+.belt .on .bar b {
+  font-size: clamp(30px, 2.8vw, 44px);
 }
 .belt .bar .t {
-  font-size: 16px;
-  color: var(--fog);
-  margin-left: 12px;
-}
-.belt .bar .num {
-  font-size: 46px;
-}
-.belt .bar .num small {
-  font-size: 16px;
-}
-.belt .ask {
-  font: 800 21px/38px var(--font-sans);
-  letter-spacing: -0.02em;
+  display: block;
+  margin-top: 3px;
+  font: 500 15px/1.4 var(--font-sans);
 }
 .belt .fold {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.3s ease-out;
 }
 .belt .fold > div {
   overflow: hidden;
   visibility: hidden;
-  transition: visibility 0.3s;
-}
-.belt .in {
-  display: grid;
-  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
-  gap: 24px;
-  padding: 2px 26px 24px;
-}
-.belt .pic {
-  width: 100%;
-  height: 100%;
-  min-height: 200px;
-  max-height: 330px;
-  object-fit: cover;
-  border-radius: 10px;
-  background: #0003;
-}
-.belt .tag {
-  font-weight: 800;
-  font-size: 20px;
-  letter-spacing: -0.02em;
-  line-height: 1.35;
-}
-.belt .desc {
-  font-size: 16px;
-  line-height: 1.58;
-  margin-top: 6px;
-  white-space: pre-line;
-}
-.belt .links {
-  display: grid;
-  gap: 5px;
-  margin-top: 16px;
-}
-.belt .links a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 52px;
-  padding: 8px 16px;
-  border-radius: 8px;
-  background: var(--rub);
-  color: #fff;
-  font-weight: 800;
-  font-size: 17px;
-  letter-spacing: -0.03em;
-  line-height: 1.25;
-  transition: background-color 0.15s, color 0.15s;
-}
-.belt .links a:hover {
-  background: #fff;
-  color: var(--rub);
-}
-.belt .links .num {
-  font-size: 28px;
-}
-.belt .links .num small {
-  font-size: 13px;
-}
-.belt .links .ask {
-  font-size: 16px;
-  line-height: 1;
-}
-.belt .on {
-  background: var(--fin);
-  color: var(--rub);
-}
-.belt .on .bar .t {
-  color: var(--rub);
+  opacity: 0;
 }
 .belt .on .fold {
   grid-template-rows: 1fr;
 }
 .belt .on .fold > div {
   visibility: visible;
+  opacity: 1;
+  padding: 12px 34px 30px;
+  transition: opacity 0.4s 0.25s;
 }
-.belt li:not(.on) .bar:hover {
-  background: var(--key);
+.belt .tag {
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  line-height: 1.45;
+}
+.belt .desc {
+  max-width: 40em;
+  font-size: 16px;
+  line-height: 1.65;
+  margin-top: 4px;
+  white-space: pre-line;
+}
+.belt .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.belt .links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--rub);
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+  transition: background-color 0.15s;
+}
+.belt .links a:hover {
+  background: var(--fin);
 }
 
 /* ── 홈의 나머지 구역 ─────────────────────────────── */
@@ -505,9 +610,10 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   padding-top: 14px;
 }
 .why h3 {
-  font-weight: 800;
-  font-size: clamp(26px, 2.5vw, 38px);
-  line-height: 1.2;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(25px, 2.1vw, 33px);
+  line-height: 1.3;
 }
 .why p {
   font-size: 18px;
@@ -558,39 +664,55 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 .pics {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
-  border-radius: 20px;
-  overflow: hidden;
+  gap: 8px;
 }
 .pics button,
 .pics a {
   display: block;
   overflow: hidden;
+  border-radius: 6px;
   background: var(--key);
 }
 .pics img {
   width: 100%;
-  height: min(32svh, 290px);
+  height: 100%;
+  min-height: min(38svh, 320px);
   object-fit: cover;
-  transition: filter 0.2s;
+  transition: transform 0.9s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+/* 홈처럼 여덟 장이면 첫 장을 크게 */
+.pics:not(.captions):has(> :nth-child(8):last-child) > :first-child {
+  grid-area: span 2 / span 2;
+}
+.pics:not(.captions):has(> :nth-child(8):last-child) > :nth-child(6) {
+  grid-column: span 2;
 }
 .pics.captions {
   grid-template-columns: repeat(3, 1fr);
 }
+.pics.captions {
+  gap: 20px 12px;
+}
+.pics.captions button {
+  background: none;
+  border-radius: 0;
+}
 .pics.captions img {
   height: auto;
+  min-height: 0;
   aspect-ratio: 4 / 3;
+  border-radius: 6px;
 }
 .pics .cap {
   display: block;
-  padding: 12px 16px 14px;
-  background: var(--rub);
-  font-size: 16px;
+  padding: 10px 2px 4px;
+  font-size: 15px;
   text-align: left;
+  text-shadow: 0 1px 5px rgb(0 28 60 / 0.5);
 }
 .pics button:hover img,
 .pics a:hover img {
-  filter: brightness(1.16);
+  transform: scale(1.03);
 }
 .pics :focus-visible {
   outline-offset: -4px;
@@ -704,7 +826,7 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   transition: background-color 0.12s, color 0.12s;
 }
 .cal-days button.day:hover {
-  background: #3d4a51;
+  background: #264c74;
 }
 .cal-days .day.past {
   opacity: 0.5;
@@ -809,9 +931,10 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 .tour h1,
 .page h1 {
   text-wrap: balance;
-  font-weight: 900;
-  font-size: clamp(42px, 5.2vw, 82px);
-  line-height: 1.08;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(38px, 4.1vw, 66px);
+  line-height: 1.26;
   letter-spacing: -0.035em;
   margin-left: -0.02em;
 }
@@ -822,9 +945,10 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   margin-top: 8px;
 }
 .tour-h {
-  font-weight: 800;
-  font-size: clamp(27px, 2.7vw, 40px);
-  line-height: 1.2;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(26px, 2.4vw, 36px);
+  line-height: 1.3;
   margin: 68px 0 18px;
   scroll-margin-top: calc(var(--bar) + 18px);
 }
@@ -1020,13 +1144,14 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 .rules .callout.warn {
   background: #f1f5f6;
 }
-/* 고르는 카드(옵션·낚시 클래스) — 고른 것은 통째로 노랑 */
+/* 고르는 카드(옵션·낚시 클래스) — 고른 것은 노란 테두리와 표시 */
 .picks {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
   gap: 5px;
 }
 .picks > button {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1041,8 +1166,33 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   background: var(--key);
 }
 .picks > button[aria-checked='true'] {
+  background: var(--rub2);
+}
+.picks > button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  pointer-events: none;
+}
+.picks > button[aria-checked='true']::after {
+  box-shadow: inset 0 0 0 2.5px var(--fin);
+}
+.picks > button[aria-checked='true']::before {
+  content: '✓';
+  position: absolute;
+  z-index: 1;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   background: var(--fin);
   color: var(--rub);
+  font: 800 16px/1 system-ui, sans-serif;
 }
 .picks img {
   width: calc(100% + 48px);
@@ -1058,21 +1208,20 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   line-height: 1.25;
 }
 .picks .price {
-  margin-top: 16px;
+  margin-top: 8px;
+  color: var(--fog);
 }
 .picks .num {
-  font-size: 50px;
+  font-size: 23px;
 }
 .picks .num.long {
-  font-size: 32px;
   white-space: normal;
 }
 .picks .num small {
-  font-size: 16px;
+  font-size: 15px;
 }
 .picks .ask {
-  font-weight: 800;
-  font-size: 20px;
+  font-size: 17px;
 }
 .picks .rule {
   font-weight: 800;
@@ -1090,35 +1239,41 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 .meter .cell {
   padding: 13px 18px 14px;
 }
-.meter .price {
-  margin-top: 11px;
+/* 요금 — 읽히되 앞서지 않게 */
+.meter .fare {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 9px 16px;
 }
-.meter .price .num {
-  font-size: 74px;
+.fare .price {
+  text-align: right;
 }
-.meter .price .num.long {
-  font-size: 40px;
+.fare .num {
+  font-size: 24px;
+}
+.fare .num.long {
   white-space: normal;
-  line-height: 1.05;
 }
-.meter .price .num small {
-  font-size: 20px;
+.fare .num small {
+  font-size: 15px;
 }
-.meter .price .ask {
-  display: block;
+.fare .ask {
   font-weight: 800;
-  font-size: 30px;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-}
-.meter .price .ask.long {
-  font-size: 21px;
+  font-size: 17px;
   line-height: 1.4;
+}
+.fare .krw {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--fog);
+  text-align: right;
 }
 .price .full {
   display: block;
-  margin-top: 12px;
-  font-size: 16px;
+  margin-top: 8px;
+  font-size: 15px;
   line-height: 1.5;
 }
 .chips {
@@ -1138,7 +1293,7 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   transition: background-color 0.15s, color 0.15s;
 }
 .chips button:hover {
-  background: #3d4a51;
+  background: #264c74;
 }
 .chips button[aria-pressed='true'] {
   background: var(--fin);
@@ -1166,7 +1321,7 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   transition: background-color 0.15s;
 }
 .stepper button:hover {
-  background: #3d4a51;
+  background: #264c74;
 }
 .stepper button:disabled {
   opacity: 0.35;
@@ -1178,11 +1333,6 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 }
 .stepper output small {
   font-size: 15px;
-}
-.meter .total {
-  display: block;
-  margin-top: 13px;
-  font-size: 40px;
 }
 .meter .go-flat {
   min-height: 66px;
@@ -1226,36 +1376,23 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
     z-index: 40;
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 12px 14px calc(16px + env(safe-area-inset-bottom)) 18px;
+    gap: 10px;
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
     background: var(--rub);
   }
-  .book-bar .price {
-    margin-top: 6px;
-  }
-  .book-bar .num {
-    font-size: 34px;
-  }
-  .book-bar .num.long {
-    font-size: 24px;
-  }
-  .book-bar .num small {
-    font-size: 14px;
-  }
   .book-bar .ask {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-weight: 800;
-    font-size: 21px;
-    line-height: 1.3;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--key);
   }
   .book-bar .go {
     min-height: 56px;
-    padding: 0 18px;
-    font-size: 17px;
-    flex: none;
+    font-size: 18px;
+    flex: 1;
   }
 }
 @media (max-width: 640px) {
@@ -1267,7 +1404,7 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
     padding: 18px 14px 64px;
   }
   .tour h1 {
-    font-size: 12vw;
+    font-size: 9.6vw;
   }
   .page h1 {
     text-wrap: pretty;
@@ -1340,40 +1477,56 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   .rules .in {
     padding: 2px 12px 18px;
   }
-  .meter .price .num {
-    font-size: 68px;
-  }
 }
 
 /* ── 블로그·공지·소개 ─────────────────────────────── */
 .posts {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.log.posts {
+  gap: 34px 24px;
+  border-radius: 0;
+  overflow: visible;
+}
 .log.posts a {
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   align-items: start;
-  gap: 0 20px;
+  gap: 0 18px;
   height: 100%;
-  padding: 0 20px 20px;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  text-shadow: 0 1px 5px rgb(0 28 60 / 0.4), 0 2px 28px rgb(0 28 60 / 0.6);
+}
+.log.posts a:hover {
+  color: inherit;
+}
+.log.posts a:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.log.posts a:hover .c {
+  color: var(--fog);
 }
 .log.posts .thumb {
   grid-column: 1 / -1;
-  width: calc(100% + 40px);
+  width: 100%;
   max-width: none;
   height: auto;
-  aspect-ratio: 16 / 10;
-  margin: 0 -20px 18px;
+  aspect-ratio: 4 / 3;
+  margin: 0 0 18px;
+  border-radius: 6px;
 }
 .log.posts .num {
-  font-size: 46px;
+  font-size: 34px;
 }
 .log.posts .num small {
   display: block;
-  margin: 9px 0 0;
+  margin: 8px 0 0;
 }
 .log.posts .tx h3 {
-  font-size: 20px;
+  font-size: 19px;
 }
 .log.notes a {
   grid-template-columns: 230px minmax(0, 1fr);
@@ -1406,9 +1559,10 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 }
 .tour-card h2 {
   margin-top: 6px;
-  font-weight: 800;
-  font-size: clamp(27px, 2.7vw, 40px);
-  line-height: 1.2;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(26px, 2.4vw, 36px);
+  line-height: 1.3;
 }
 .turns {
   display: grid;
@@ -1455,9 +1609,10 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   border-radius: 20px;
 }
 .who-card h2 {
-  font-weight: 900;
-  font-size: clamp(34px, 3.9vw, 58px);
-  line-height: 1.12;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(33px, 3.5vw, 54px);
+  line-height: 1.28;
 }
 .certs {
   display: flex;
@@ -1477,27 +1632,17 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
     grid-template-columns: minmax(0, 1fr);
   }
   .log.posts a {
-    grid-template-columns: 124px minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    gap: 4px 16px;
-    padding: 0 14px 0 0;
+    gap: 0 14px;
   }
   .log.posts .thumb {
-    grid-column: auto;
-    width: 124px;
-    height: 100%;
-    aspect-ratio: auto;
-    margin: 0;
+    height: auto;
+    min-height: 0;
+    grid-row: auto;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 14px;
   }
   .log.posts .num {
-    font-size: 34px;
-  }
-  .log.posts .num small {
-    display: inline;
-    margin: 0 0 0 0.18em;
-  }
-  .log.posts .tx h3 {
-    font-size: 18px;
+    align-self: start;
   }
   .log.notes a {
     grid-template-columns: minmax(0, 1fr);
@@ -1555,7 +1700,7 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   position: absolute;
   inset: 0 0 -46px;
   z-index: -1;
-  background: linear-gradient(rgb(1 24 48 / 0.78), rgb(1 24 48 / 0.6) 45%, rgb(1 24 48 / 0));
+  background: linear-gradient(rgb(1 30 74 / 0.62), rgb(1 30 74 / 0.42) 48%, rgb(1 30 74 / 0));
   pointer-events: none;
 }
 /* 글 읽는 화면은 바다가 이미 가라앉아 있다 — 제목 위로 그늘이 지지 않게 뺀다 */
@@ -1567,17 +1712,6 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 }
 
 @media (max-width: 1100px) {
-  .read > * {
-    min-width: 0;
-    padding: 13px 14px;
-  }
-  .read .num {
-    font-size: 30px;
-  }
-  .hero .row {
-    flex-direction: column;
-    align-items: stretch;
-  }
   .voices {
     grid-template-columns: 1fr;
   }
@@ -1600,50 +1734,107 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   :root {
     --bar: 60px;
   }
+  /* 휴대폰: 제목 아래로 거북이가 온전히 보이고, 버튼은 맨 아래에 */
   .hero {
-    padding-bottom: 22px;
-  }
-  .hero::before {
-    mask-image: none;
+    justify-content: space-between;
+    padding: calc(var(--bar) + 22px) 20px 26px;
   }
   .hero h1 {
-    font-size: 17.2vw;
-    line-height: 1.04;
+    font-size: min(9.5vw, 5.6svh);
+    line-height: 1.28;
   }
   .hero .lead {
-    font-size: 16px;
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.65;
   }
   .hero .btns {
     display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 8px;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
   .hero .btns .go {
-    padding: 0 8px;
-    font-size: 17px;
-    min-height: 58px;
+    padding: 0 6px;
+    font-size: 16.5px;
+    min-height: 56px;
   }
-  .read > * {
-    flex: 1 1 auto;
-    padding: 11px 13px 12px;
+  .film {
+    background: linear-gradient(#022a66, #024a93 30%, #0270bb 62%, #0287cc 78%, #0568a8);
   }
-  .read .lbl {
-    font-size: 14px;
-    margin-bottom: 9px;
-    letter-spacing: -0.03em;
+  .film .shot {
+    top: 31svh;
+    right: auto;
+    left: 50%;
+    width: 205vw;
+    transform: translateX(-52%) scaleX(-1);
+    mask-image: linear-gradient(#0000, #000 24%, #000 72%, #0000);
   }
-  .read .num {
-    font-size: 28px;
+  .film::after {
+    background: linear-gradient(rgb(1 30 74 / 0.4), rgb(1 30 74 / 0) 46%, rgb(1 40 90 / 0) 60%, rgb(1 40 90 / 0.34) 86%);
   }
-  .read .num small {
-    font-size: 12px;
-    margin-left: 0.1em;
+  .moments {
+    gap: 30px 12px;
+    padding: 12svh 14px 0;
+  }
+  .moments > * {
+    grid-column: 1 / -1;
+  }
+  .moments .say {
+    grid-area: auto / 1 / auto / -1;
+    padding: 0 6px 4px;
+  }
+  .moments h2 {
+    font-size: 9.6vw;
+  }
+  .moments .say p {
+    margin-top: 12px;
+    font-size: 16px;
+  }
+  .turtle-below,
+  .fish-around,
+  .pair,
+  .sunrays,
+  .cave-two {
+    grid-area: auto / 1 / auto / -1;
+  }
+  .turtle-below button {
+    aspect-ratio: 4 / 5;
+  }
+  .fish-around {
+    margin-left: 9vw;
+    margin-right: -14px;
+  }
+  .pair {
+    margin-right: 9vw;
+    margin-left: -14px;
+  }
+  .sunrays {
+    margin-left: 9vw;
+    margin-right: -14px;
+  }
+  .fish-around figcaption,
+  .sunrays figcaption {
+    padding-right: 14px;
+  }
+  .pair figcaption {
+    padding-left: 20px;
+  }
+  .cave-two {
+    margin: 0 -14px;
+  }
+  .moments .cave-two button {
+    height: 128vw;
+  }
+  .cave-two figcaption {
+    position: static;
+    margin-top: -14vw;
+    padding-left: 20px;
   }
   .open-sea {
-    min-height: 80svh;
+    min-height: 44svh;
   }
   .open-sea.long {
-    min-height: 104svh;
+    min-height: 52svh;
   }
   .zone {
     padding: calc(var(--bar) + 20px) 12px 36px;
@@ -1672,40 +1863,47 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   .head .more {
     margin-top: 14px;
   }
-  .belt .bar {
-    padding: 13px 16px;
-    gap: 10px;
-    min-height: 70px;
+  .belt {
+    flex-direction: column;
+    height: auto;
+    margin-top: 22px;
   }
-  .belt .bar b {
-    display: block;
-    font-size: 24px;
+  .belt li {
+    flex: none;
+    min-height: 118px;
+    transition: min-height 0.4s cubic-bezier(0.25, 0.7, 0.2, 1);
   }
-  .belt .bar .t {
-    display: block;
-    margin: 2px 0 0;
-    font-size: 15px;
-  }
-  .belt .bar .num {
-    font-size: 36px;
-  }
-  .belt .bar .num small {
-    font-size: 13px;
-  }
-  .belt .bar .ask {
-    font-size: 19px;
-  }
-  .belt .in {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    padding: 2px 12px 14px;
-  }
-  .belt .pic {
+  /* 펼친 카드: 사진은 가리지 않고, 글은 사진 아래에 */
+  .belt .on {
     min-height: 0;
-    height: 44vw;
   }
-  .belt .tag {
-    font-size: 18px;
+  .belt .on .pic {
+    position: relative;
+    inset: auto;
+    flex: none;
+    height: 66vw;
+    margin-bottom: 18px;
+  }
+  .belt .on::after {
+    display: none;
+  }
+  .belt .bar {
+    padding: 0 18px 16px;
+  }
+  .belt .on .bar {
+    padding: 0 18px;
+  }
+  .belt .bar b,
+  .belt .on .bar b {
+    font-size: 26px;
+  }
+  .belt .on .fold > div {
+    padding: 10px 18px 20px;
+  }
+  .belt .links a {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 14px;
   }
   .why {
     grid-template-columns: minmax(0, 1fr);
@@ -1761,10 +1959,10 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
     grid-template-columns: 1fr 1fr;
   }
   .pics:not(.captions) img {
-    height: 36vw;
+    min-height: 36vw;
   }
   .pics .cap {
-    padding: 9px 12px 11px;
+    padding: 8px 2px 2px;
     font-size: 14px;
   }
   .voices .q.cut {
@@ -1797,8 +1995,12 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
     scroll-behavior: auto;
   }
   .site-bar,
-  .belt .fold,
+  .belt li,
+  .film,
+  .pics img,
+  .moments img,
   .go {
     transition: none;
+    animation: none;
   }
 }

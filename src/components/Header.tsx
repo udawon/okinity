@@ -37,7 +37,7 @@ export default async function Header({ locale }: { locale: Locale }) {
         </div>
         <Link
           href="/reserve"
-          className="hidden h-11 items-center whitespace-nowrap rounded-[10px] bg-fin px-5 text-[16px] font-extrabold tracking-tight text-rub transition-colors hover:bg-white sm:inline-flex"
+          className="hidden h-11 items-center whitespace-nowrap rounded-full bg-fin px-5 text-[16px] font-extrabold tracking-tight text-rub transition-colors hover:bg-white sm:inline-flex"
         >
           {t('contact')}
         </Link>

@@ -13,7 +13,7 @@ import '../globals.css';
 import './site.css';
 
 
-const PRELOAD_FONTS = ['paperlogy-500', 'paperlogy-800', 'paperlogy-900', 'barlow-condensed-700'].map((n) => `/fonts/${n}.woff2`);
+const PRELOAD_FONTS = ['gowun-batang-700', 'paperlogy-500', 'paperlogy-800'].map((n) => `/fonts/${n}.woff2`);
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

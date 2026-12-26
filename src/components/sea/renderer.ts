@@ -11,12 +11,12 @@ export type SeaFrame = {
 
 export type SeaRenderer = {
   draw(frame: SeaFrame): void;
-  /** 수면 그림 바꾸기 — own: 어드민이 올린 첫 화면 사진·영상 */
-  setSurface(source: TexImageSource, own: boolean): void;
+  /** 수면 그림 바꾸기 — 실제 영상 또는 같은 순간의 사진 */
+  setSurface(source: TexImageSource): void;
   setFloor(source: TexImageSource): void;
 };
 
-const UNIFORMS = ['R', 't', 'd', 'h', 'pitch', 'floorY', 'hasB', 'rot', 'own', 'still', 'sway', 'T', 'P', 'B'] as const;
+const UNIFORMS = ['R', 't', 'd', 'h', 'pitch', 'floorY', 'hasB', 'rot', 'still', 'sway', 'T', 'P', 'B'] as const;
 
 /** 화면에 그릴 점의 수 상한 — 물은 부드러워서 이 정도면 충분하고 휴대폰이 뜨거워지지 않는다. */
 const MAX_PIXELS = 1.3e6;
@@ -72,14 +72,12 @@ export function createSeaRenderer(canvas: HTMLCanvasElement, poster: TexImageSou
   upload(0, poster);
   upload(1, poster);
 
-  let own = 0;
   let still = 1;
   let hasFloor = 0;
 
   return {
-    setSurface(source, isOwn) {
-      own = isOwn ? 1 : 0;
-      still = isOwn || !(source instanceof HTMLVideoElement) ? 1 : 0;
+    setSurface(source) {
+      still = source instanceof HTMLVideoElement ? 0 : 1;
       upload(0, source);
     },
     setFloor(source) {
@@ -105,12 +103,10 @@ export function createSeaRenderer(canvas: HTMLCanvasElement, poster: TexImageSou
       gl.uniform1f(u.pitch, f.pitch);
       gl.uniform1f(u.floorY, f.floor);
       gl.uniform1f(u.hasB, hasFloor);
-      gl.uniform1f(u.own, own);
       gl.uniform1f(u.still, still);
       gl.uniform1f(u.sway, f.sway);
       // 세로 화면(휴대폰)은 수면 영상을 옆으로 돌려 화면 가득 또렷하게 쓴다(올려다볼 때는 위아래가 없다).
-      // 어드민이 올린 사진·영상은 위아래가 있으니 돌리지 않는다.
-      gl.uniform1f(u.rot, w < h && !own ? 1 : 0);
+      gl.uniform1f(u.rot, w < h ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   };
