@@ -49,10 +49,10 @@ export default function TourGallery({ images, alt }: { images: string[]; alt: st
         <button
           type="button"
           onClick={() => setOpen(0)}
-          className="group mt-5 block w-full overflow-hidden rounded-2xl border border-white/10 shadow-[0_16px_48px_rgba(0,0,0,0.4)]"
+          className="group mt-[5px] block w-full overflow-hidden rounded-[14px]"
           aria-label={t('galleryOpen')}
         >
-          <div className="h-[240px] sm:h-[380px] lg:h-[460px]">{img(0)}</div>
+          <div className="h-[62vw] sm:h-[380px] lg:h-[min(58svh,480px)]">{img(0)}</div>
         </button>
         {lightbox}
       </>
@@ -71,10 +71,10 @@ export default function TourGallery({ images, alt }: { images: string[]; alt: st
   return (
     <>
       {/* 모바일·태블릿: 좌우 스와이프 */}
-      <div className="relative mt-5 lg:hidden">
+      <div className="relative mt-[5px] lg:hidden" data-panel>
         <div
           ref={trackRef}
-          className="flex snap-x snap-mandatory overflow-x-auto rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory overflow-x-auto rounded-[14px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {images.map((_, i) => (
             <button
@@ -88,13 +88,15 @@ export default function TourGallery({ images, alt }: { images: string[]; alt: st
             </button>
           ))}
         </div>
-        <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-[#061522]/75 px-2.5 py-1 text-xs font-bold text-white">
-          {slide + 1} / {count}
+        <span className="pointer-events-none absolute bottom-3 right-3 num rounded-md bg-rub px-2.5 py-2 text-[20px] text-white">
+          {slide + 1}/{count}
         </span>
       </div>
 
       {/* 데스크톱: 모자이크 */}
-      <div className="relative mt-5 hidden h-[460px] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-2xl lg:grid">
+      <div className="relative mt-[5px] hidden h-[min(58svh,480px)] grid-cols-4 grid-rows-2 gap-[5px] overflow-hidden rounded-[14px] lg:grid"
+        data-panel
+     >
         {cells.map((_, i) => (
           <button
             key={i}
@@ -110,7 +112,7 @@ export default function TourGallery({ images, alt }: { images: string[]; alt: st
           <button
             type="button"
             onClick={() => setOpen(0)}
-            className="absolute bottom-4 right-4 inline-flex h-10 items-center gap-2 rounded-full border border-white/30 bg-[#061522]/80 px-4 text-sm font-bold text-white backdrop-blur-md transition-colors hover:bg-[#061522]"
+            className="more !absolute bottom-3 right-3 !min-h-11 !px-4 !text-[15px]"
           >
             <Icon name="grid" className="h-4 w-4" />
             {t('galleryAll', { count })}
@@ -137,7 +139,7 @@ function GalleryPhoto({ src, alt, eager }: { src: string; alt: string; eager: bo
   useEffect(() => check(ref.current), [src]);
 
   return (
-    <span className="relative block h-full w-full overflow-hidden bg-[#061522]">
+    <span className="relative block h-full w-full overflow-hidden bg-key">
       {portrait && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
@@ -150,7 +152,7 @@ function GalleryPhoto({ src, alt, eager }: { src: string; alt: string; eager: bo
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
         onLoad={(e) => check(e.currentTarget)}
-        className={`relative h-full w-full transition-transform duration-300 group-hover:scale-[1.02] ${
+        className={`relative h-full w-full transition-[filter] duration-200 group-hover:brightness-110 ${
           portrait ? 'object-contain' : 'object-cover'
         }`}
       />

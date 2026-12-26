@@ -42,7 +42,8 @@
     "blog": "Blog",
     "snorkeling": "Snorkeling",
     "notice": "Notices",
-    "yacht": "Yacht Cruising"
+    "yacht": "Yacht Cruising",
+    "breath": "Breath"
   },
   "home": {
     "categoriesTitle": "Programs",
@@ -185,7 +186,9 @@
     "googleFilterNote": "Showing Google Maps reviews rated {min} stars or higher.",
     "ratingAria": "Rated 5 out of 5",
     "reserveTitle": "Check the schedule and book",
-    "reserveIntro": "Check available dates and send an inquiry. Add our KakaoTalk channel to receive your tailored plan and quote via KakaoTalk."
+    "reserveIntro": "Check available dates and send an inquiry. Add our KakaoTalk channel to receive your tailored plan and quote via KakaoTalk.",
+    "readMore": "Read more",
+    "readLess": "Show less"
   },
   "reservation": {
     "metaTitle": "Reservation",

@@ -24,7 +24,7 @@ export default function MediaFigure({
   const posterSrc = poster ? cdnMedia(poster) : undefined;
 
   return (
-    <figure className="overflow-hidden rounded-card border border-white/10">
+    <figure className="overflow-hidden rounded-[14px] bg-rub">
       {type === 'video' ? (
         <video
           src={cdnMedia(url)}
@@ -48,7 +48,7 @@ export default function MediaFigure({
         />
       )}
       {caption && (
-        <figcaption className="bg-black/20 px-4 py-2 text-center text-sm text-white/55">
+        <figcaption className="px-4 py-3 text-center text-[15px]">
           {caption}
         </figcaption>
       )}

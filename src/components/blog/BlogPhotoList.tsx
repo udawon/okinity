@@ -23,7 +23,7 @@ export default function BlogPhotoList({
   onOpen: (p: BlogPhoto) => void;
 }) {
   return (
-    <div className="space-y-3">
+    <div className="grid gap-[5px]">
       {photos.map((p) => (
         <BlogPhotoItem key={p.index} photo={p} title={title} eager={p.index === eagerIndex} onOpen={onOpen} />
       ))}
@@ -58,7 +58,7 @@ function BlogPhotoItem({
         type="button"
         onClick={() => onOpen(photo)}
         aria-label={`사진 ${photo.index + 1} 크게 보기`}
-        className={`cursor-zoom-in rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5fc6ef] ${
+        className={`cursor-zoom-in ${
           loaded ? 'mx-auto block w-fit max-w-full' : 'block w-full'
         }`}
       >
@@ -73,13 +73,13 @@ function BlogPhotoItem({
           onLoad={() => setLoaded(true)}
           className={
             loaded
-              ? 'block h-auto max-h-[80svh] w-auto max-w-full rounded-card'
-              : 'block aspect-[4/3] max-h-[80svh] w-full rounded-card bg-white/[0.04]'
+              ? 'block h-auto max-h-[80svh] w-auto max-w-full rounded-[14px]'
+              : 'block aspect-[4/3] max-h-[80svh] w-full rounded-[14px] bg-rub/40'
           }
         />
       </button>
       {photo.caption && (
-        <figcaption className="mt-2 text-center text-sm leading-relaxed text-white/60">{photo.caption}</figcaption>
+        <figcaption className="on-water mt-2 text-center text-[15px] leading-relaxed">{photo.caption}</figcaption>
       )}
     </figure>
   );

@@ -6,7 +6,6 @@ import { getSiteContent, CONTENT_KEYS } from '@/lib/site-content';
 import { parseNoticeItems, excerptOf } from '@/lib/notice';
 import { koOnlyAlternates } from '@/lib/seo';
 import { isAdminPreview } from '@/lib/admin-preview';
-import Container from '@/components/Container';
 import MediaFigure from '@/components/MediaFigure';
 import DraftNotice from '@/components/DraftNotice';
 
@@ -66,40 +65,29 @@ export default async function NoticePostPage({
   if (!post) notFound();
 
   return (
-    <article className="py-16 sm:py-24">
-      <Container size="narrow">
-        {!post.published && <DraftNotice editHref={`/admin/notice/${post.id}`} />}
+    <article className="page">
+      {!post.published && <DraftNotice editHref={`/admin/notice/${post.id}`} />}
 
-        <Link href="/notice" className="text-sm text-white/55 transition-colors hover:text-white">
-          {t('back')}
-        </Link>
+      <header className="on-water">
+        <p className="crumb">
+          <Link href="/notice">{t('title')}</Link>
+        </p>
+        <h1 className="user-text">{post.title || '(제목 없음)'}</h1>
+        <p className="meta">
+          {post.date && <span>{formatDate(post.date, locale)}</span>}
+          {post.pinned && <span>고정</span>}
+        </p>
+      </header>
 
-        <header className="mt-6">
-          <div className="flex items-center gap-2 text-sm text-[#5fc6ef]">
-            {post.pinned && (
-              <span className="rounded-full bg-[#5fc6ef]/15 px-2 py-0.5 text-xs font-semibold">
-                고정
-              </span>
-            )}
-            {post.date && <span>{formatDate(post.date, locale)}</span>}
-          </div>
-          <h1 className="user-text mt-2 text-balance font-serif text-3xl leading-tight text-white sm:text-4xl">
-            {post.title || '(제목 없음)'}
-          </h1>
-        </header>
+      <div className="user-text on-water reading mt-9">{post.body}</div>
 
-        <div className="user-text mt-10 whitespace-pre-wrap text-base leading-relaxed text-white/85">
-          {post.body}
+      {post.media.length > 0 && (
+        <div className="mt-10 grid max-w-[900px] gap-5">
+          {post.media.map((m, i) => (
+            <MediaFigure key={i} type={m.type} url={m.url} poster={m.poster} caption={m.caption} />
+          ))}
         </div>
-
-        {post.media.length > 0 && (
-          <div className="mt-10 space-y-6">
-            {post.media.map((m, i) => (
-              <MediaFigure key={i} type={m.type} url={m.url} poster={m.poster} caption={m.caption} />
-            ))}
-          </div>
-        )}
-      </Container>
+      )}
     </article>
   );
 }

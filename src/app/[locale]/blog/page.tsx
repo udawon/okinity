@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import type { Locale } from '@/i18n/routing';
 import { getSiteContent, CONTENT_KEYS } from '@/lib/site-content';
 import { parseBlogItems, publishedSorted } from '@/lib/blog';
 import { koOnlyAlternates } from '@/lib/seo';
-import Container from '@/components/Container';
-import BlogCard from '@/components/BlogCard';
+import LogRow from '@/components/LogRow';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,21 +37,20 @@ export default async function BlogListPage({
   const posts = publishedSorted(parseBlogItems(value?.items));
 
   return (
-    <section className="py-16 sm:py-24">
-      <Container>
-        <h1 className="font-serif text-3xl text-white sm:text-4xl">{t('sectionTitle')}</h1>
-        <p className="mt-3 max-w-xl text-white/60">{t('sectionIntro')}</p>
-
-        {posts.length === 0 ? (
-          <p className="mt-12 text-white/50">{t('empty')}</p>
-        ) : (
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((p) => (
-              <BlogCard key={p.id} post={p} locale={locale as Locale} />
-            ))}
-          </div>
-        )}
-      </Container>
+    <section className="page">
+      <header className="on-water mb-7">
+        <h1>{t('sectionTitle')}</h1>
+        <p className="lead">{t('sectionIntro')}</p>
+      </header>
+      {posts.length === 0 ? (
+        <p className="on-water text-[17px]">{t('empty')}</p>
+      ) : (
+        <div className="face log posts" data-panel>
+          {posts.map((p) => (
+            <LogRow key={p.id} post={p} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

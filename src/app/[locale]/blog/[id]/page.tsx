@@ -6,7 +6,6 @@ import { getSiteContent, CONTENT_KEYS } from '@/lib/site-content';
 import {
   blogDescription,
   blogSeoTitle,
-  coverOf,
   displayTitle,
   groupBlocks,
   koDateLabel,
@@ -21,21 +20,18 @@ import { koOnlyAlternates } from '@/lib/seo';
 import { blogPostingJsonLd, jsonLdHtml } from '@/lib/structured-data';
 import { site } from '@/config/site.config';
 import { isAdminPreview } from '@/lib/admin-preview';
-import Container from '@/components/Container';
 import DraftNotice from '@/components/DraftNotice';
+import LogRow from '@/components/LogRow';
 import BlogBody from '@/components/blog/BlogBody';
 
 export const dynamic = 'force-dynamic';
 
-function formatDate(date: string, locale: string, opts?: Intl.DateTimeFormatOptions): string {
+function formatDate(date: string, locale: string): string {
   if (!date) return '';
   const d = new Date(date);
   if (Number.isNaN(d.getTime())) return date;
   // 날짜만 저장('YYYY-MM-DD' = UTC 자정) — UTC 로 읽어야 하루 밀림이 없다.
-  return new Intl.DateTimeFormat(locale, {
-    timeZone: 'UTC',
-    ...(opts ?? { year: 'numeric', month: 'long', day: 'numeric' })
-  }).format(d);
+  return new Intl.DateTimeFormat(locale, { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' }).format(d);
 }
 
 /**
@@ -68,30 +64,6 @@ export async function generateMetadata({
     // 블로그는 한국어 전용 — EN/JA 대체 주소를 선언하지 않는다(사이트맵과 일치)
     alternates: koOnlyAlternates(`/blog/${id}`)
   };
-}
-
-function PostCard({ post, label }: { post: BlogPost; label?: string }) {
-  const cover = coverOf(post);
-  return (
-    <Link
-      href={`/blog/${post.id}`}
-      className="group flex gap-3 rounded-2xl border border-white/10 bg-[#061522]/60 p-3 backdrop-blur-md transition-colors hover:border-white/30"
-    >
-      {cover ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={cdnMedia(cover)} alt="" loading="lazy" className="h-16 w-20 shrink-0 rounded-lg object-cover" />
-      ) : (
-        <span className="h-16 w-20 shrink-0 rounded-lg bg-white/5" />
-      )}
-      <span className="min-w-0">
-        {label && <span className="block text-xs font-semibold text-[#5fc6ef]">{label}</span>}
-        <span className="mt-0.5 line-clamp-2 block text-sm font-semibold leading-snug text-white">
-          {displayTitle(post.title) || '(제목 없음)'}
-        </span>
-        <span className="mt-0.5 block text-xs text-white/55">{formatDate(post.date, 'ko', { month: 'long', day: 'numeric' })}</span>
-      </span>
-    </Link>
-  );
 }
 
 export default async function BlogPostPage({
@@ -141,97 +113,85 @@ export default async function BlogPostPage({
   const photoAltBase = [title, koDateLabel(post.date)].filter(Boolean).join(' ');
 
   return (
-    <article className="break-keep py-12 sm:py-16">
+    <article className="page">
       {post.published && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       )}
-      {/* 폭: 제목·글·사진 모두 메뉴바와 같은 전체 폭(왼쪽 끝 = 로고). */}
-      <Container>
-        {!post.published && <DraftNotice editHref={`/admin/blog/${post.id}`} />}
+      {!post.published && <DraftNotice editHref={`/admin/blog/${post.id}`} />}
 
-        <Link href="/blog" className="text-sm text-white/60 transition-colors hover:text-white">
-          ← 오늘의 오키니티
-        </Link>
-
-        <header className="mt-6">
-          <div className="flex flex-wrap items-center gap-2 text-sm text-white/65">
-            {tourEntry && (
-              <Link
-                href={`/tours/${tourEntry.slug}`}
-                className="rounded-full border border-[#5fc6ef]/40 bg-[#5fc6ef]/10 px-3 py-1 font-semibold text-[#5fc6ef] transition-colors hover:bg-[#5fc6ef]/20"
-              >
-                {tourEntry.name}
-              </Link>
-            )}
-            {post.date && <span>{formatDate(post.date, locale)}</span>}
-            {/* 작성자 — 소개 페이지의 "허범영 A.K.A 포뇨강사"로 연결(구조화 데이터의 author 와 같은 사람) */}
-            <span className="text-white/50">
-              ·{' '}
-              <Link href="/about" className="transition-colors hover:text-white">
-                {site.representative.byline}
-              </Link>
+      <header className="on-water">
+        <p className="crumb">
+          <Link href="/blog">오늘의 오키니티</Link>
+        </p>
+        <h1 className="user-text">{title}</h1>
+        <p className="meta">
+          {post.date && <span>{formatDate(post.date, locale)}</span>}
+          {/* 작성자 — 소개 페이지의 "허범영 A.K.A 포뇨강사"로 연결(구조화 데이터의 author 와 같은 사람) */}
+          <Link href="/about">{site.representative.byline}</Link>
+          {(photoCount > 0 || videoCount > 0) && (
+            <span>
+              {[photoCount > 0 && `사진 ${photoCount}장`, videoCount > 0 && `영상 ${videoCount}개`].filter(Boolean).join(' · ')}
             </span>
-            {(photoCount > 0 || videoCount > 0) && (
-              <span className="text-white/50">
-                · {[photoCount > 0 && `사진 ${photoCount}장`, videoCount > 0 && `영상 ${videoCount}개`].filter(Boolean).join(' · ')}
-              </span>
-            )}
+          )}
+          {tourEntry && <Link href={`/tours/${tourEntry.slug}`}>{tourEntry.name}</Link>}
+        </p>
+      </header>
+
+      <BlogBody groups={groups} title={photoAltBase} />
+
+      {tourEntry && tourDetail && (
+        <section className="tour-card" data-panel>
+          {tourCover && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={cdnMedia(tourCover)} alt="" loading="lazy" />
+          )}
+          <div>
+            <p className="field-label">이 날의 투어</p>
+            <h2>{tourEntry.name}</h2>
+            {tourDetail.published && tourDetail.summary && <p className="mt-2 text-[17px] leading-relaxed">{tourDetail.summary}</p>}
+            <div className="mt-6 flex flex-wrap gap-2.5 pb-1.5">
+              <Link href={`/reserve?tour=${tourEntry.slug}`} className="go">
+                이 투어 예약 문의하기
+              </Link>
+              <Link href={`/tours/${tourEntry.slug}`} className="go go-alt !bg-key">
+                투어 자세히 보기
+              </Link>
+            </div>
           </div>
-          <h1 className="user-text mt-3 text-balance font-serif text-3xl leading-tight text-white sm:text-4xl">{title}</h1>
-        </header>
+        </section>
+      )}
 
-        <BlogBody groups={groups} title={photoAltBase} />
-
-        {tourEntry && tourDetail && (
-          <section className="mt-12 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-[#0e3858]/90 to-[#061522]/90 backdrop-blur-md sm:flex">
-            {tourCover && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={cdnMedia(tourCover)} alt="" loading="lazy" className="h-44 w-full object-cover sm:h-auto sm:w-56" />
-            )}
-            <div className="flex-1 p-6">
-              <p className="text-xs font-bold tracking-[0.2em] text-[#5fc6ef]">이 날의 투어</p>
-              <h2 className="mt-2 font-serif text-2xl text-white">{tourEntry.name}</h2>
-              {tourDetail.published && tourDetail.summary && (
-                <p className="mt-2 text-[15px] leading-relaxed text-white/75">{tourDetail.summary}</p>
-              )}
-              <div className="mt-5 flex flex-wrap gap-2">
-                <Link
-                  href={`/reserve?tour=${tourEntry.slug}`}
-                  className="inline-flex h-12 items-center rounded-full bg-amber-400 px-6 text-[15px] font-bold text-[#06202f] transition-colors hover:bg-amber-300"
-                >
-                  이 투어 예약 문의하기
-                </Link>
-                <Link
-                  href={`/tours/${tourEntry.slug}`}
-                  className="inline-flex h-12 items-center rounded-full border border-white/25 px-6 text-[15px] font-bold text-white transition-colors hover:border-white/50"
-                >
-                  투어 자세히 보기
-                </Link>
+      {(older || newer) && (
+        <nav aria-label="다른 글" className="turns">
+          {older && (
+            <div>
+              <h2 className="on-water">이전 기록</h2>
+              <div className="face log" data-panel>
+                <LogRow post={older} />
               </div>
             </div>
-          </section>
-        )}
-
-        {(older || newer) && (
-          <nav aria-label="다른 글" className="mt-10 grid gap-3 sm:grid-cols-2">
-            {older ? <PostCard post={older} label="← 이전 기록" /> : <span className="hidden sm:block" />}
-            {newer && <PostCard post={newer} label="다음 기록 →" />}
-          </nav>
-        )}
-
-        {others.length > 0 && (
-          <section className="mt-10">
-            <h2 className="text-sm font-bold text-white/70">
-              {tourEntry ? `${tourEntry.name} 다른 기록` : '다른 기록'}
-            </h2>
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              {others.map((p) => (
-                <PostCard key={p.id} post={p} />
-              ))}
+          )}
+          {newer && (
+            <div>
+              <h2 className="on-water">다음 기록</h2>
+              <div className="face log" data-panel>
+                <LogRow post={newer} />
+              </div>
             </div>
-          </section>
-        )}
-      </Container>
+          )}
+        </nav>
+      )}
+
+      {others.length > 0 && (
+        <section className="mt-10">
+          <h2 className="on-water mb-3 text-[20px] font-extrabold">{tourEntry ? `${tourEntry.name} 다른 기록` : '다른 기록'}</h2>
+          <div className="face log posts" data-panel>
+            {others.map((p) => (
+              <LogRow key={p.id} post={p} />
+            ))}
+          </div>
+        </section>
+      )}
     </article>
   );
 }

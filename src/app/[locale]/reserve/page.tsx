@@ -6,7 +6,6 @@ import { getSiteContent, getSiteContentMap, localizedContentKey, tourDocsIn, CON
 import { parseTourTimes } from '@/lib/tour-times';
 import { TOUR_CATALOG, reserveOptionsFor } from '@/lib/tour';
 import { localeAlternates } from '@/lib/seo';
-import Container from '@/components/Container';
 import ReservePlanner from '@/components/ReservePlanner';
 
 export const dynamic = 'force-dynamic';
@@ -60,20 +59,18 @@ export default async function ReservePage({
   };
 
   return (
-    <section className="py-12 sm:py-16">
-      <Container>
-        <h1 className="font-serif text-3xl font-normal text-white sm:text-4xl">{tr('heading')}</h1>
-        <p className="mt-2 text-white/70">{tr('intro')}</p>
-        <div className="mt-8">
-          <ReservePlanner
-            items={items}
-            locale={locale}
-            statusLabel={statusLabel}
-            tourTimes={tourTimes}
-            tourOptions={tourOptions}
-          />
-        </div>
-      </Container>
+    <section className="page" data-sea-floor>
+      <header className="on-water mb-7">
+        <h1>{tr('heading')}</h1>
+        <p className="lead">{tr('intro')}</p>
+      </header>
+      <ReservePlanner
+        items={items}
+        locale={locale}
+        statusLabel={statusLabel}
+        tourTimes={tourTimes}
+        tourOptions={tourOptions}
+      />
     </section>
   );
 }

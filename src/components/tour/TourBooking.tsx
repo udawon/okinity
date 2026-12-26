@@ -23,6 +23,7 @@ import {
   pricingWithOption,
   type TourOption
 } from '@/lib/tour-options';
+import Reading from '@/components/Reading';
 import Icon from './icons';
 
 /**
@@ -141,7 +142,12 @@ function reserveHref(
   return `/reserve?${q.toString()}`;
 }
 
-/** 오른쪽(모바일은 본문 끝) 예약 카드. */
+/** 금액은 숫자를 크게 — "가격 문의"처럼 숫자가 없는 값은 굵은 글씨로 나온다(Reading). */
+function PriceText({ value }: { value: string }) {
+  return <Reading value={value} className={value.length > 14 ? 'long' : ''} />;
+}
+
+/** 오른쪽(휴대폰은 본문 끝) 예약 카드 — 다이브 컴퓨터 한 대. */
 export function BookingCard({ info }: { info: BookingInfo }) {
   const t = useTranslations('tourDetail');
   const { cls, setCls, option, selectOption, people, setPeople } = useBooking();
@@ -150,175 +156,164 @@ export function BookingCard({ info }: { info: BookingInfo }) {
   // 인원 상한 — 옵션 최대 인원이 있으면 그 이상 못 고름. 배 요금 구간은 초과 안내를 위해 +1까지.
   const cap = v.optionMax ?? (v.max != null ? v.max + 1 : 20);
   const over = v.calculable && v.total == null && v.max != null && people > v.max;
-  const longMain = v.main.length > 14;
 
   return (
-    <div className="rounded-3xl border border-white/10 bg-gradient-to-b from-[#0e3858]/90 to-[#061522]/90 p-6 shadow-[0_18px_50px_rgba(0,0,0,0.4)] backdrop-blur-md">
-      <div className="text-[13px] text-white/60">{v.label}</div>
-      <div className={`mt-1 font-bold leading-snug text-white ${longMain ? 'text-lg' : 'text-[30px] tracking-tight'}`}>
-        {v.main || t('bookInquiry')}
-      </div>
-      {v.from != null && v.krw(v.from) && (
-        <div className="mt-1 text-xs text-white/60">
-          {t('krwApprox', { krw: v.krw(v.from)!, rate: info.rate!.toFixed(2) })}
-        </div>
-      )}
-      {v.pricing.priceMode === 'perPerson' && v.pricing.priceSolo != null && (
-        <div className="mt-3 flex justify-between border-t border-white/10 pt-3 text-sm text-white/75">
-          <span>{t('bookSolo')}</span>
-          <strong className="text-white">{formatYen(v.pricing.priceSolo, v.locale)}</strong>
-        </div>
-      )}
-
-      {info.options.length > 0 && (
-        <fieldset className="mt-5">
-          <legend className="mb-2 text-[13px] font-bold text-white/80">{t('optionTitle')}</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {info.options.map((o) => (
-              <button
-                key={o.key}
-                type="button"
-                aria-pressed={option?.key === o.key}
-                onClick={() => selectOption(o.key)}
-                className={`min-h-11 rounded-xl border px-2 py-2 text-sm font-bold leading-tight transition-colors ${
-                  option?.key === o.key ? 'border-[#5fc6ef] bg-[#5fc6ef] text-[#06202f]' : 'border-white/15 text-white hover:border-white/40'
-                }`}
-              >
-                {o.name}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      )}
-
-      {info.hasClasses && (
-        <fieldset className="mt-5">
-          <legend className="mb-2 text-[13px] font-bold text-white/80">{t('classTitle')}</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {FISHING_CLASS_KEYS.map((k) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={cls === k}
-                onClick={() => setCls(k)}
-                className={`h-11 rounded-xl border text-sm font-bold transition-colors ${
-                  cls === k ? 'border-[#5fc6ef] bg-[#5fc6ef] text-[#06202f]' : 'border-white/15 text-white hover:border-white/40'
-                }`}
-              >
-                {k === 'middle' ? t('classMiddle') : t('classLuxury')}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      )}
-
-      <div className="mt-5">
-        <div className="mb-2 text-[13px] font-bold text-white/80">{t('bookTimes')}</div>
-        {info.times.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
-            {info.times.map((time) => (
-              <span key={time} className="rounded-lg border border-white/15 px-3 py-2 text-sm font-semibold text-white">
-                {time}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <p className="rounded-xl border border-dashed border-white/15 px-3.5 py-3 text-sm leading-relaxed text-white/70">
-            {info.startNote || t('bookTimesAsk')}
-          </p>
-        )}
-      </div>
-
-      {v.calculable && (
-        <>
-          <div className="mt-5 flex items-center justify-between">
-            <span className="text-[13px] font-bold text-white/80">{t('bookPeople')}</span>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setPeople(Math.max(v.min, people - 1))}
-                disabled={people <= v.min}
-                aria-label={t('peopleDec')}
-                className="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-lg text-white transition-colors hover:border-white/50 disabled:opacity-30"
-              >
-                −
-              </button>
-              <output aria-live="polite" className="min-w-[3ch] text-center text-lg font-bold text-white">
-                {t('peopleCount', { n: people })}
-              </output>
-              <button
-                type="button"
-                onClick={() => setPeople(Math.min(cap, people + 1))}
-                disabled={people >= cap}
-                aria-label={t('peopleInc')}
-                className="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-lg text-white transition-colors hover:border-white/50 disabled:opacity-30"
-              >
-                +
-              </button>
+    <div data-panel>
+      <div className="unit">
+        <div className="face meter">
+          <div className="cell">
+            <div className="field-label">{v.label}</div>
+            <div className="price">
+              <PriceText value={v.main || t('bookInquiry')} />
             </div>
-          </div>
-          {option && <OptionPeopleNote option={option} />}
-          <div className="mt-4 flex items-end justify-between border-t border-white/10 pt-4">
-            <span className="text-sm text-white/75">
-              {t('bookTotal')}
-              {v.total != null && v.krw(v.total) && (
-                <span className="block text-xs text-white/55">{t('krwTotal', { krw: v.krw(v.total)! })}</span>
-              )}
-            </span>
-            {over ? (
-              <span className="max-w-[60%] text-right text-sm text-amber-200">{t('bookOverMax', { max: v.max! })}</span>
-            ) : (
-              <strong className="text-2xl text-white">{v.total != null ? formatYen(v.total, v.locale) : '—'}</strong>
+            {v.from != null && v.krw(v.from) && (
+              <div className="mt-2.5 text-[14px] text-fog">
+                {t('krwApprox', { krw: v.krw(v.from)!, rate: info.rate!.toFixed(2) })}
+              </div>
+            )}
+            {v.pricing.priceMode === 'perPerson' && v.pricing.priceSolo != null && (
+              <div className="mt-3 flex items-end justify-between text-[16px]">
+                <span>{t('bookSolo')}</span>
+                <span className="text-[28px]">
+                  <Reading value={formatYen(v.pricing.priceSolo, v.locale)} />
+                </span>
+              </div>
             )}
           </div>
-        </>
-      )}
 
-      <Link
-        href={reserveHref(info, { cls, option, people }, v.calculable)}
-        className="mt-6 flex h-14 items-center justify-center gap-2 rounded-full bg-amber-400 text-base font-bold text-[#06202f] shadow-[0_8px_30px_rgba(246,166,35,0.35)] transition-colors hover:bg-amber-300"
-      >
-        {t('bookCta')}
-        <Icon name="arrow" className="h-5 w-5" strokeWidth={2.2} />
-      </Link>
-      {info.kakaoUrl && (
-        <a
-          href={info.kakaoUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-2 flex h-12 items-center justify-center gap-2 rounded-full border border-white/20 text-sm font-bold text-white transition-colors hover:border-white/50"
-        >
-          <Icon name="chat" className="h-4 w-4 fill-[#fee500] text-[#fee500]" />
-          {t('bookKakao')}
-        </a>
-      )}
-      <p className="mt-4 text-xs leading-relaxed text-white/55">{t('bookNote')}</p>
+          {info.options.length > 0 && (
+            <fieldset className="cell">
+              <legend className="sr-only">{t('optionTitle')}</legend>
+              <div className="chips">
+                {info.options.map((o) => (
+                  <button key={o.key} type="button" aria-pressed={option?.key === o.key} onClick={() => selectOption(o.key)}>
+                    {o.name}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          {info.hasClasses && (
+            <fieldset className="cell">
+              <legend className="sr-only">{t('classTitle')}</legend>
+              <div className="chips">
+                {FISHING_CLASS_KEYS.map((k) => (
+                  <button key={k} type="button" aria-pressed={cls === k} onClick={() => setCls(k)}>
+                    {k === 'middle' ? t('classMiddle') : t('classLuxury')}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          <div className="cell">
+            <div className="field-label">{t('bookTimes')}</div>
+            {info.times.length > 0 ? (
+              <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2.5">
+                {info.times.map((time) => (
+                  <span key={time} className="text-[27px]">
+                    <Reading value={time} />
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-1.5 text-[16px] leading-relaxed">{info.startNote || t('bookTimesAsk')}</p>
+            )}
+          </div>
+
+          {v.calculable && (
+            <div className="cell sum">
+              <div>
+                <span className="field-label">{t('bookPeople')}</span>
+                <div className="stepper">
+                  <button
+                    type="button"
+                    onClick={() => setPeople(Math.max(v.min, people - 1))}
+                    disabled={people <= v.min}
+                    aria-label={t('peopleDec')}
+                  >
+                    −
+                  </button>
+                  <output aria-live="polite">
+                    <Reading value={t('peopleCount', { n: people })} />
+                  </output>
+                  <button
+                    type="button"
+                    onClick={() => setPeople(Math.min(cap, people + 1))}
+                    disabled={people >= cap}
+                    aria-label={t('peopleInc')}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              <div className="text-right">
+                <span className="field-label">{t('bookTotal')}</span>
+                {over ? (
+                  <span className="mt-2 block text-[15px] font-extrabold leading-snug">{t('bookOverMax', { max: v.max! })}</span>
+                ) : (
+                  <span className="total">
+                    <Reading value={v.total != null ? formatYen(v.total, v.locale) : '—'} />
+                  </span>
+                )}
+                {v.total != null && v.krw(v.total) && (
+                  <span className="mt-1.5 block text-[14px] text-fog">{t('krwTotal', { krw: v.krw(v.total)! })}</span>
+                )}
+              </div>
+              {option && <OptionPeopleNote option={option} />}
+            </div>
+          )}
+
+          <Link href={reserveHref(info, { cls, option, people }, v.calculable)} className="go go-flat">
+            {t('bookCta')}
+          </Link>
+          {info.kakaoUrl && (
+            <a href={info.kakaoUrl} target="_blank" rel="noreferrer" className="kakao">
+              <Icon name="chat" className="h-5 w-5 fill-[#fee500] text-[#fee500]" />
+              {t('bookKakao')}
+            </a>
+          )}
+        </div>
+      </div>
+      <p className="on-water mt-3.5 px-3 text-[14px] leading-relaxed">{t('bookNote')}</p>
     </div>
   );
 }
 
-/** 모바일 하단 고정 바 — 요금 요약 + 예약 버튼. 본문을 가리지 않도록 페이지가 하단 여백을 둔다. */
+/** 휴대폰 하단 고정 바 — 요금 + 예약 버튼. 본문을 가리지 않도록 페이지가 하단 여백을 둔다. */
 export function MobileBookBar({ info }: { info: BookingInfo }) {
   const t = useTranslations('tourDetail');
   const { cls, option, people } = useBooking();
   const v = usePriceView(info);
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-white/10 bg-[#061522]/95 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden">
+    <div className="book-bar" data-panel>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-xs text-white/60">{v.label}</div>
-        <div className="truncate text-lg font-bold text-white">{v.main || t('bookInquiry')}</div>
+        <div className="truncate text-[14px] text-fog">{v.label}</div>
+        <div className="price">
+          <PriceText value={v.main || t('bookInquiry')} />
+        </div>
       </div>
-      <Link
-        href={reserveHref(info, { cls, option, people }, v.calculable)}
-        className="flex h-12 shrink-0 items-center rounded-full bg-amber-400 px-5 text-[15px] font-bold text-[#06202f]"
-      >
+      <Link href={reserveHref(info, { cls, option, people }, v.calculable)} className="go">
         {t('mobileCta')}
       </Link>
     </div>
   );
 }
 
-/** 낚시 클래스 카드 — 배 사진·가격·설명. 선택은 예약 카드와 공유. */
+function DescLines({ text }: { text: string }) {
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (!lines.length) return null;
+  return (
+    <span className="lines">
+      {lines.map((l, i) => (
+        <span key={i}>{l}</span>
+      ))}
+    </span>
+  );
+}
+
+/** 낚시 클래스 카드 — 배 사진·가격·설명. 고르면 카드가 노랑으로 바뀌고 예약 카드와 함께 움직인다. */
 export function TourClassCards({
   classes,
   classPrices
@@ -329,54 +324,22 @@ export function TourClassCards({
   const t = useTranslations('tourDetail');
   const { cls, setCls } = useBooking();
   return (
-    <div role="radiogroup" aria-label={t('classTitle')} className="mt-5 grid gap-4 sm:grid-cols-2">
+    <div role="radiogroup" aria-label={t('classTitle')} className="picks" data-panel>
       {FISHING_CLASS_KEYS.map((k) => {
         const c = classes[k];
-        const selected = cls === k;
-        const lines = c.description.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
         return (
-          <button
-            key={k}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            onClick={() => setCls(k)}
-            className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-[#061522]/60 text-left backdrop-blur-md transition-colors ${
-              selected ? 'border-amber-400 ring-1 ring-amber-400' : 'border-white/10 hover:border-white/30'
-            }`}
-          >
-            <span
-              aria-hidden
-              className={`absolute right-3 top-3 z-10 grid h-7 w-7 place-items-center rounded-full border-2 ${
-                selected ? 'border-amber-400 bg-amber-400 text-[#06202f]' : 'border-white/60 bg-[#061522]/70 text-transparent'
-              }`}
-            >
-              <Icon name="check" className="h-4 w-4" strokeWidth={3} />
-            </span>
-            {c.image?.trim() ? (
+          <button key={k} type="button" role="radio" aria-checked={cls === k} onClick={() => setCls(k)}>
+            {c.image?.trim() && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={cdnMedia(c.image)} alt="" loading="lazy" className="h-44 w-full object-cover" />
-            ) : (
-              <span className="h-2" />
+              <img src={cdnMedia(c.image)} alt="" loading="lazy" />
             )}
-            <span className="flex flex-1 flex-col gap-2.5 p-5">
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="text-lg font-bold text-white">{k === 'middle' ? t('classMiddle') : t('classLuxury')}</span>
-                {classPrices?.[k] && <span className="text-right text-[15px] font-bold text-amber-300">{classPrices[k]}</span>}
+            <b>{k === 'middle' ? t('classMiddle') : t('classLuxury')}</b>
+            {classPrices?.[k] && (
+              <span className="price">
+                <PriceText value={classPrices[k]} />
               </span>
-              {lines.length > 0 ? (
-                <ul className="space-y-1 text-sm leading-relaxed text-white/75">
-                  {lines.map((l, i) => (
-                    <li key={i} className="flex gap-2">
-                      <span aria-hidden className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-white/50" />
-                      {l}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <span className="text-sm text-white/60">{t('classPreparing')}</span>
-              )}
-            </span>
+            )}
+            <DescLines text={c.description.trim() || t('classPreparing')} />
           </button>
         );
       })}
@@ -390,51 +353,19 @@ export function TourOptionCards({ options }: { options: TourOption[] }) {
   const locale = useLocale();
   const { option, selectOption } = useBooking();
   return (
-    <div role="radiogroup" aria-label={t('optionTitle')} className="mt-5 grid gap-4 sm:grid-cols-2">
-      {options.map((o) => {
-        const selected = option?.key === o.key;
-        const lines = o.description.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        return (
-          <button
-            key={o.key}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            onClick={() => selectOption(o.key)}
-            className={`relative flex flex-col gap-3 rounded-2xl border bg-[#061522]/60 p-5 pr-14 text-left backdrop-blur-md transition-colors ${
-              selected ? 'border-amber-400 ring-1 ring-amber-400' : 'border-white/10 hover:border-white/30'
-            }`}
-          >
-            <span
-              aria-hidden
-              className={`absolute right-4 top-4 grid h-7 w-7 place-items-center rounded-full border-2 ${
-                selected ? 'border-amber-400 bg-amber-400 text-[#06202f]' : 'border-white/60 bg-[#061522]/70 text-transparent'
-              }`}
-            >
-              <Icon name="check" className="h-4 w-4" strokeWidth={3} />
+    <div role="radiogroup" aria-label={t('optionTitle')} className="picks" data-panel>
+      {options.map((o) => (
+        <button key={o.key} type="button" role="radio" aria-checked={option?.key === o.key} onClick={() => selectOption(o.key)}>
+          <b>{o.name}</b>
+          {o.pricePerPerson != null && (
+            <span className="price">
+              <Reading value={t('optionPerPerson', { price: formatYen(o.pricePerPerson, locale) })} />
             </span>
-            <span className="text-lg font-bold text-white">{o.name}</span>
-            <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              {o.pricePerPerson != null && (
-                <span className="text-[15px] font-bold text-amber-300">
-                  {t('optionPerPerson', { price: formatYen(o.pricePerPerson, locale) })}
-                </span>
-              )}
-              <span className="text-sm text-white/70">{peopleRuleLabel(t, o)}</span>
-            </span>
-            {lines.length > 0 && (
-              <ul className="space-y-1 text-sm leading-relaxed text-white/75">
-                {lines.map((l, i) => (
-                  <li key={i} className="flex gap-2">
-                    <span aria-hidden className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-white/50" />
-                    {l}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </button>
-        );
-      })}
+          )}
+          <span className="rule">{peopleRuleLabel(t, o)}</span>
+          <DescLines text={o.description} />
+        </button>
+      ))}
     </div>
   );
 }
@@ -461,5 +392,5 @@ function OptionPeopleNote({ option }: { option: TourOption }) {
         : r.n > 1
           ? t('optionMinNote', { name: option.name, n: r.n })
           : '';
-  return text ? <p className="mt-2 text-right text-xs text-white/60">{text}</p> : null;
+  return text ? <p className="col-span-2 text-[14px] text-fog">{text}</p> : null;
 }

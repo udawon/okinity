@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
+import Icon from './tour/icons';
 
 type Group = { title: string; items: string[] };
 
@@ -54,87 +55,75 @@ export default function MedicalCheckModal({
   const bold = { b: (chunks: React.ReactNode) => <strong>{chunks}</strong> };
 
   const modal = (
-    <div className="fixed inset-0 z-[60] flex items-stretch justify-center overflow-y-auto bg-black/60 sm:items-center sm:p-4">
-      <div className="flex h-dvh w-full max-w-lg flex-col border-white/10 bg-[#061522] sm:h-auto sm:max-h-[90vh] sm:rounded-card sm:border">
+    <div className="fixed inset-0 z-[60] flex items-stretch justify-center overflow-y-auto bg-black/70 sm:items-center sm:p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="medical-title" className="flex h-dvh w-full max-w-[560px] flex-col overflow-hidden bg-rub sm:h-auto sm:max-h-[90vh] sm:rounded-[20px]">
         {/* 헤더 */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#5fc6ef]">
-              Safety Check
-            </p>
-            <h2 className="font-serif text-xl text-white">{t('title')}</h2>
-          </div>
+        <div className="flex items-center justify-between px-5 pb-3 pt-4">
+          <h2 id="medical-title" className="text-[23px] font-extrabold leading-tight">{t('title')}</h2>
           <button
             type="button"
             onClick={onCancel}
             aria-label={t('close')}
-            className="grid h-8 w-8 place-items-center rounded-full border border-white/15 text-white/60 hover:text-white"
+            className="grid h-11 w-11 place-items-center rounded-[10px] bg-key text-[17px] font-extrabold hover:bg-white hover:text-rub"
           >
             ✕
           </button>
         </div>
 
         {/* 본문(스크롤) */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">
-          <div className="rounded-card border border-amber-300/30 bg-amber-400/10 p-4 text-[13px] leading-relaxed text-amber-100/90">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-5">
+          <div className="rounded-xl bg-rub2 p-4 text-[15px] leading-relaxed text-[#d3dde1] [&_strong]:font-extrabold [&_strong]:text-white">
             <p>{t.rich('intro1', bold)}</p>
             <p className="mt-2">{t.rich('intro2', bold)}</p>
-            <p className="mt-2 text-amber-200/80">{t.rich('intro3', bold)}</p>
+            <p className="mt-2">{t.rich('intro3', bold)}</p>
           </div>
 
-          <div className="mt-4 space-y-2">
+          <div className="mt-3 space-y-[5px]">
             {GROUPS.map((g, gi) => {
               const open = openIndex === gi;
               const conf = confirmed.has(gi);
               return (
                 <div
                   key={gi}
-                  className={`overflow-hidden rounded-lg border ${
-                    conf ? 'border-[#5fc6ef]/40' : 'border-white/10'
-                  }`}
+                  className="overflow-hidden rounded-xl bg-rub2"
                 >
                   {/* 아코디언 헤더 */}
                   <button
                     type="button"
                     onClick={() => toggleOpen(gi)}
                     aria-expanded={open}
-                    className="flex w-full items-center justify-between gap-3 bg-white/[0.03] px-4 py-3 text-left hover:bg-white/[0.05]"
+                    className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-2 text-left hover:bg-key"
                   >
-                    <span className="flex items-center gap-2">
+                    <span className="flex items-center gap-3">
                       <span
-                        className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold ${
-                          conf ? 'bg-[#5fc6ef] text-[#06202f]' : 'bg-white/10 text-white/50'
+                        className={`grid h-7 w-7 shrink-0 place-items-center rounded-md text-[15px] font-extrabold ${
+                          conf ? 'bg-fin text-rub' : 'bg-key text-fog'
                         }`}
                       >
-                        {conf ? '✓' : gi + 1}
+                        {conf ? <Icon name="check" className="h-4 w-4" strokeWidth={3.4} /> : gi + 1}
                       </span>
-                      <span className="text-sm font-semibold text-white">{g.title}</span>
-                      <span className="text-[11px] text-white/40">
+                      <span className="text-[17px] font-extrabold leading-tight">{g.title}</span>
+                      <span className="shrink-0 text-[14px] text-fog">
                         {t('itemsCount', { count: g.items.length })}
                       </span>
                     </span>
                     <span className="flex items-center gap-2">
                       {conf && (
-                        <span className="rounded-full bg-[#5fc6ef]/15 px-2 py-0.5 text-[11px] font-medium text-[#5fc6ef]">
+                        <span className="text-[14px] font-extrabold text-fin">
                           {t('confirmed')}
                         </span>
                       )}
-                      <span
-                        className={`text-white/40 transition-transform ${open ? 'rotate-180' : ''}`}
-                        aria-hidden
-                      >
-                        ⌄
-                      </span>
+                      <Icon name="chevron" className={`h-5 w-5 text-fog transition-transform ${open ? 'rotate-180' : ''}`} strokeWidth={2.4} />
                     </span>
                   </button>
 
                   {/* 아코디언 본문 — 펼쳤을 때만 항목·체크박스 노출(접힌 상태에선 체크 불가) */}
                   {open && (
-                    <div className="border-t border-white/10 px-4 py-3">
-                      <ul className="space-y-2 text-[13px] leading-relaxed text-white/80">
+                    <div className="px-4 pb-4 pt-1">
+                      <ul className="space-y-2.5 text-[16px] leading-relaxed">
                         {g.items.map((it, ii) => (
                           <li key={ii} className="flex gap-2">
-                            <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-white/40" />
+                            <span className="mt-[11px] h-1 w-1 shrink-0 rounded-full bg-fog" />
                             <span>{it}</span>
                           </li>
                         ))}
@@ -143,20 +132,18 @@ export default function MedicalCheckModal({
                         type="button"
                         onClick={() => toggleConfirm(gi)}
                         aria-pressed={conf}
-                        className={`mt-3 flex w-full items-center gap-2.5 rounded-lg border p-3 text-left transition-colors ${
-                          conf
-                            ? 'border-[#5fc6ef]/50 bg-[#5fc6ef]/10'
-                            : 'border-white/15 bg-white/[0.03] hover:bg-white/[0.06]'
+                        className={`mt-4 flex min-h-[56px] w-full items-center gap-3 rounded-[10px] px-4 py-2.5 text-left transition-colors ${
+                          conf ? 'bg-fin text-rub' : 'bg-key hover:bg-[#3d4a51]'
                         }`}
                       >
                         <span
-                          className={`grid h-5 w-5 shrink-0 place-items-center rounded text-[12px] font-bold ${
-                            conf ? 'bg-[#5fc6ef] text-[#06202f]' : 'border border-white/30 text-transparent'
+                          className={`grid h-6 w-6 shrink-0 place-items-center rounded text-[15px] font-extrabold ${
+                            conf ? 'bg-rub text-fin' : 'border-2 border-fog text-transparent'
                           }`}
                         >
-                          ✓
+                          <Icon name="check" className="h-4 w-4" strokeWidth={3.4} />
                         </span>
-                        <span className="text-sm font-medium text-white">{t('noneApply')}</span>
+                        <span className="text-[16px] font-extrabold leading-tight">{t('noneApply')}</span>
                       </button>
                     </div>
                   )}
@@ -167,24 +154,24 @@ export default function MedicalCheckModal({
         </div>
 
         {/* 푸터(고정) */}
-        <div className="border-t border-white/10 px-5 py-4">
-          <div className="mb-2 flex items-center justify-between text-xs">
-            <span className="text-white/60">
+        <div className="bg-rub px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_24px_#0b0e10] sm:px-5">
+          <div className="mb-2 flex items-center justify-between text-[15px]">
+            <span className="font-extrabold">
               {t('progress', { done: confirmed.size, total: TOTAL })}
             </span>
-            {!allConfirmed && <span className="text-amber-300">{t('progressHint')}</span>}
+            {!allConfirmed && <span className="text-fog">{t('progressHint')}</span>}
           </div>
-          <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+          <div className="mb-3 h-2 overflow-hidden rounded-full bg-key">
             <div
-              className="h-full rounded-full bg-[#5fc6ef] transition-all duration-200"
+              className="h-full bg-fin transition-all duration-200"
               style={{ width: `${pct}%` }}
             />
           </div>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-[auto_1fr] gap-2">
             <button
               type="button"
               onClick={onCancel}
-              className="rounded-full border border-white/20 px-4 py-3 text-sm text-white/70 hover:text-white"
+              className="min-h-[60px] rounded-xl bg-key px-6 text-[17px] font-extrabold hover:bg-white hover:text-rub"
             >
               {t('cancel')}
             </button>
@@ -192,7 +179,7 @@ export default function MedicalCheckModal({
               type="button"
               onClick={onNext}
               disabled={!allConfirmed}
-              className="flex-1 rounded-full bg-amber-400 px-6 py-3 text-sm font-bold text-[#06202f] shadow-[0_8px_30px_rgba(246,166,35,0.35)] transition-colors hover:bg-amber-300 disabled:opacity-40 disabled:shadow-none"
+              className="go"
             >
               {t('next')}
             </button>

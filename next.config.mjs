@@ -54,7 +54,17 @@ const nextConfig = {
       // 민감 권한 전면 차단(사용 안 함).
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()' }
     ];
-    return [{ source: '/:path*', headers: securityHeaders }];
+    // 바다 재료·글꼴 — 내용이 바뀌면 파일 이름을 바꾼다. 다시 온 손님은 내려받지 않는다.
+    const longCache = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      ...(isDev
+        ? []
+        : [
+            { source: '/fonts/:path*', headers: longCache },
+            { source: '/sea/:path*', headers: longCache }
+          ])
+    ];
   }
 };
 

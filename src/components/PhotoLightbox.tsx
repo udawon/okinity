@@ -72,16 +72,14 @@ export default function PhotoLightbox({
   if (!open) return null;
   const photo = photos[index!];
   const btn =
-    'absolute grid h-12 w-12 place-items-center rounded-full text-2xl text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white';
-  // 휴대폰에서는 넘김 버튼이 사진 위에 겹치므로 밝은 사진에서도 보이게 어둡게 깐다
-  const navBtn = `${btn} bg-black/40 sm:bg-white/10`;
+    'absolute grid h-14 w-14 place-items-center rounded-[10px] bg-rub text-3xl font-extrabold text-white transition-colors hover:bg-fin hover:text-rub';
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={labels.dialog}
-      className="fixed inset-0 z-[100] grid place-items-center bg-[#02101e]/95"
+      className="fixed inset-0 z-[100] grid place-items-center bg-[#02070d]/95"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -109,21 +107,21 @@ export default function PhotoLightbox({
         src={photo.src}
         alt={photo.alt}
         draggable={false}
-        className="max-h-[calc(100vh-8rem)] max-w-[calc(100vw-1.5rem)] select-none rounded-lg object-contain supports-[height:100dvh]:max-h-[calc(100dvh-8rem)] sm:max-w-[calc(100vw-12rem)]"
+        className="max-h-[calc(100vh-8rem)] max-w-[calc(100vw-1.5rem)] select-none rounded-[10px] object-contain supports-[height:100dvh]:max-h-[calc(100dvh-8rem)] sm:max-w-[calc(100vw-12rem)]"
       />
-      <button ref={closeRef} type="button" onClick={onClose} aria-label={labels.close} className={`${btn} right-4 top-4 bg-white/10`}>
+      <button ref={closeRef} type="button" onClick={onClose} aria-label={labels.close} className={`${btn} right-3 top-3`}>
         ×
       </button>
       {count > 1 && (
         <>
-          <button type="button" onClick={() => go(-1)} aria-label={labels.prev} className={`${navBtn} left-3 top-1/2 -translate-y-1/2 sm:left-6`}>
+          <button type="button" onClick={() => go(-1)} aria-label={labels.prev} className={`${btn} left-3 top-1/2 -translate-y-1/2 sm:left-6`}>
             ‹
           </button>
-          <button type="button" onClick={() => go(1)} aria-label={labels.next} className={`${navBtn} right-3 top-1/2 -translate-y-1/2 sm:right-6`}>
+          <button type="button" onClick={() => go(1)} aria-label={labels.next} className={`${btn} right-3 top-1/2 -translate-y-1/2 sm:right-6`}>
             ›
           </button>
-          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-white">
-            {index! + 1} / {count}
+          <div className="absolute bottom-5 left-1/2 num -translate-x-1/2 text-[26px] text-white">
+            {index! + 1}/{count}
           </div>
         </>
       )}

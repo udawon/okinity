@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, type Locale } from '@/i18n/routing';
 import { navForLocale } from '@/config/nav.config';
@@ -59,6 +59,19 @@ export default function MobileNav({ current }: { current: Locale }) {
     setExpanded(null);
   };
 
+  // 메뉴가 화면을 덮는 동안 뒤쪽 바다가 같이 밀리지 않게 잠그고, Esc 로 닫는다
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
   return (
     <div className="xl:hidden">
       <button
@@ -66,22 +79,22 @@ export default function MobileNav({ current }: { current: Locale }) {
         aria-label="메뉴"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-9 w-9 items-center justify-center text-white"
+        className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-key text-white"
       >
         <MenuIcon open={open} />
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-white/10 bg-[#061522]/95 backdrop-blur-md sm:top-[111px]">
-          <nav className="flex flex-col px-5 py-4 text-sm font-medium text-white/80" aria-label="주요 메뉴">
+        <div className="menu-panel absolute inset-x-0 top-[var(--bar)] h-[calc(100dvh-var(--bar))] overflow-y-auto overscroll-contain bg-rub">
+          <nav className="flex flex-col px-[var(--pad)] pb-10 pt-2 text-[23px] font-extrabold tracking-tight text-white" aria-label="주요 메뉴">
             {navForLocale(current).map((item) =>
               item.children ? (
-                <div key={item.key} className="border-b border-white/10">
+                <div key={item.key} className="border-b-[5px] border-[#050708]">
                   <button
                     type="button"
                     aria-expanded={expanded === item.key}
                     onClick={() => setExpanded((v) => (v === item.key ? null : item.key))}
-                    className="flex w-full items-center justify-between py-3 text-left transition-colors hover:text-white"
+                    className="flex min-h-[56px] w-full items-center justify-between text-left transition-colors aria-expanded:text-fin"
                   >
                     {t(item.key)}
                     <Caret open={expanded === item.key} />
@@ -93,7 +106,7 @@ export default function MobileNav({ current }: { current: Locale }) {
                           <Link
                             href={leaf.href}
                             onClick={close}
-                            className="block py-2.5 pl-3 text-[13px] text-white/65 transition-colors hover:text-white"
+                            className="flex min-h-[48px] items-center rounded-lg pl-3 text-[18px] font-medium text-white transition-colors active:bg-fin active:text-rub"
                           >
                             {t(leaf.tKey)}
                           </Link>
@@ -104,7 +117,7 @@ export default function MobileNav({ current }: { current: Locale }) {
                           <Link
                             href={item.hub}
                             onClick={close}
-                            className="block py-2.5 pl-3 text-[13px] font-semibold text-brand transition-colors hover:text-white"
+                            className="flex min-h-[48px] items-center rounded-lg pl-3 text-[18px] font-extrabold text-fin"
                           >
                             {t('viewAll')}
                           </Link>
@@ -118,14 +131,14 @@ export default function MobileNav({ current }: { current: Locale }) {
                   key={item.key}
                   href={item.href}
                   onClick={close}
-                  className="border-b border-white/10 py-3 transition-colors hover:text-white"
+                  className="flex min-h-[56px] items-center border-b-[5px] border-[#050708] transition-colors active:text-fin"
                 >
                   {t(item.key)}
                 </Link>
               )
             )}
 
-            <div className="pt-4">
+            <div className="pt-5">
               <LocaleSwitcher current={current} />
             </div>
 
@@ -133,14 +146,14 @@ export default function MobileNav({ current }: { current: Locale }) {
             <Link
               href="/reserve"
               onClick={close}
-              className="group mt-4 flex items-center gap-3 rounded-2xl bg-brand px-4 py-3.5 text-brand-contrast shadow-[0_10px_28px_rgba(12,139,208,0.4)] transition-[transform,background-color] duration-200 hover:bg-brand-dark active:scale-[0.98]"
+              className="go group mt-5 !justify-start gap-3 !px-4 py-3 text-left"
             >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/15">
-                <CalendarIcon className="h-5 w-5" />
+              <span className="grid h-11 w-11 shrink-0 place-items-center">
+                <CalendarIcon className="h-7 w-7" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-extrabold leading-tight">{t('contact')}</span>
-                <span className="mt-0.5 block text-[12px] font-medium leading-tight text-white/70">
+                <span className="block text-[19px] font-extrabold leading-tight">{t('contact')}</span>
+                <span className="mt-1 block text-[14px] font-medium leading-tight">
                   {tr('menuCtaSub')}
                 </span>
               </span>

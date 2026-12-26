@@ -9,6 +9,7 @@ import { normalizeScheduleItems } from '@/lib/schedule-range';
 import { getGoogleReviews } from '@/lib/google-reviews';
 import { getSiteContentMap, tourDocsIn, CONTENT_KEYS } from '@/lib/site-content';
 import { isTourPublished, resolveTourDetail, reserveOptionsFor, TOUR_CATALOG, TOUR_NAME_NAV_KEY } from '@/lib/tour';
+import { tourBrief } from '@/lib/tour-brief';
 import { parseTourTimes } from '@/lib/tour-times';
 import { parseBlogItems, publishedSorted, BLOG_CAROUSEL_LIMIT } from '@/lib/blog';
 import {
@@ -17,7 +18,8 @@ import {
   parseHomeAssurances,
   parseHomeTourCopy,
   homeTextDoc,
-  nonEmpty
+  nonEmpty,
+  ownBackdropUrl
 } from '@/lib/home-content';
 import OceanHome, { type HomeContent } from '@/components/OceanHome';
 import { cdnMedia, mediaKind } from '@/lib/media';
@@ -38,9 +40,8 @@ export async function generateMetadata({
 }
 
 /**
- * 홈 — 시네마틱 몰입형(OceanHome). 다이빙·PADI·낚시·스노클링 4종 + 블로그·갤러리·후기·일정.
- * 블로그/일정은 본 사이트와 동일한 출처(어드민 오버라이드 + md/json).
- * 투어·후기·갤러리 카피는 현재 한국어(ocean-home-data.ts) — EN/日 번역은 후속.
+ * 홈 — 하나로 이어지는 바다(OceanHome). 투어 5종 + 안심 + 블로그·갤러리·후기·예약.
+ * 블로그/일정은 어드민 오버라이드 + md/json, 가격·시간·나이는 투어 상세 저장본에서.
  */
 export default async function HomePage({
   params
@@ -82,7 +83,15 @@ export default async function HomePage({
   // 투어별 가능 시간대(어드민 설정) — 홈 예약 섹션 폼의 시간대 선택지.
   const tourTimes = parseTourTimes(overrides[CONTENT_KEYS.tourTimes]);
   // 투어별 선택 옵션 — /reserve 와 같은 규칙(홈에서 예약해도 일반/프라이빗 등을 고르게).
-  const tourOptions = reserveOptionsFor(tourDocsIn(overrides, locale));
+  const tourDocs = tourDocsIn(overrides, locale);
+  const tourOptions = reserveOptionsFor(tourDocs);
+  // 투어 줄에 보일 가격·시간·나이 — 어드민 투어 상세에서 그대로(lib/tour-brief). 고치면 바로 반영된다.
+  const briefs = Object.fromEntries(
+    TOUR_CATALOG.map(({ slug }) => {
+      const doc = tourDocs(slug);
+      return [slug, tourBrief(slug, resolveTourDetail(slug, doc.base ?? null), resolveTourDetail(slug, doc.local ?? null))];
+    })
+  );
 
   // 어드민 편집 가능한 미디어(배경영상·투어 카드·갤러리). 비우면 기본값 사용.
   // 배경 미디어·숨김 여부는 언어 공통(한국어 저장본), 문구는 이 언어 저장본(EN/JA 는 자동 번역본).
@@ -119,9 +128,10 @@ export default async function HomePage({
   // 만들어진다(lib/content-sync). EN/JA 는 번역본이 있을 때만 적용하고, 없으면 i18n 기본 문구(ocean 네임스페이스).
   // 배경 영상/이미지(media.hero)는 텍스트가 아니므로 전 로케일 공통 적용.
   const isDefaultLocale = locale === routing.defaultLocale;
+  const ownBackdrop = ownBackdropUrl(heroOv?.mediaUrl);
   const media = {
-    hero: heroOv?.mediaUrl?.trim()
-      ? { url: cdnMedia(heroOv.mediaUrl), type: mediaKind(heroOv.mediaUrl, heroOv.mediaType) } // 종류는 파일 확장자 우선
+    hero: ownBackdrop
+      ? { url: cdnMedia(ownBackdrop), type: mediaKind(ownBackdrop, heroOv?.mediaType) } // 종류는 파일 확장자 우선
       : undefined,
     heroText: heroText
       ? { eyebrow: heroText.eyebrow, title: heroText.title, subtitle: heroText.subtitle }
@@ -178,6 +188,7 @@ export default async function HomePage({
         schedule={schedule}
         media={media}
         content={content}
+        briefs={briefs}
         googleReviews={googleReviews}
         tourTimes={tourTimes}
         tourOptions={tourOptions}

@@ -57,7 +57,7 @@ export default function LocaleSwitcher({
   }
 
   return (
-    <div className="flex items-center gap-1" aria-label="언어 선택">
+    <div className="flex items-center gap-1.5" aria-label="언어 선택">
       {routing.locales.map((loc) => (
         <button
           key={loc}
@@ -65,10 +65,10 @@ export default function LocaleSwitcher({
           onClick={() => onSelect(loc)}
           disabled={isPending}
           aria-current={loc === current ? 'true' : undefined}
-          className={`whitespace-nowrap rounded-button px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50 ${
+          className={`min-h-11 whitespace-nowrap rounded-[10px] px-4 text-[16px] font-extrabold transition-colors disabled:opacity-50 ${
             loc === current
-              ? 'bg-brand text-brand-contrast'
-              : 'text-white/55 hover:text-white'
+              ? 'bg-white text-rub'
+              : 'bg-key text-white hover:bg-[#3d4a51]'
           }`}
         >
           {LABELS[loc]}
@@ -115,7 +115,7 @@ function CompactSwitcher({
         aria-controls={menuId}
         disabled={isPending}
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 whitespace-nowrap rounded-button border border-white/15 px-2.5 py-1.5 text-xs font-medium text-white/70 transition-colors hover:border-white/35 hover:text-white disabled:opacity-50"
+        className="flex h-11 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-key px-3 text-[15px] font-extrabold text-white transition-colors hover:bg-white hover:text-rub disabled:opacity-50"
       >
         <GlobeIcon className="h-4 w-4" />
         {SHORT[current]}
@@ -134,7 +134,7 @@ function CompactSwitcher({
           id={menuId}
           role="menu"
           aria-label="언어 선택"
-          className="absolute right-0 top-full mt-2 min-w-[8rem] overflow-hidden rounded-xl border border-white/10 bg-[#061522]/95 py-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.45)] backdrop-blur-md"
+          className="absolute right-0 top-full mt-2 min-w-[9rem] overflow-hidden rounded-xl bg-rub py-1.5 shadow-[0_18px_44px_rgba(0,0,0,0.5)]"
         >
           {routing.locales.map((loc) => (
             <button
@@ -146,8 +146,8 @@ function CompactSwitcher({
                 onSelect(loc);
                 setOpen(false);
               }}
-              className={`flex w-full items-center justify-between gap-3 whitespace-nowrap px-4 py-2 text-sm transition-colors hover:bg-white/5 ${
-                loc === current ? 'font-semibold text-brand' : 'text-white/75 hover:text-white'
+              className={`flex w-full items-center justify-between gap-3 whitespace-nowrap px-4 py-2.5 text-[16px] text-white transition-colors hover:bg-fin hover:text-rub ${
+                loc === current ? 'font-extrabold' : ''
               }`}
             >
               {LABELS[loc]}

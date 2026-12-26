@@ -89,3 +89,20 @@ export function nonEmpty(s: string | undefined | null): string | undefined {
   const v = (s ?? '').trim();
   return v ? v : undefined;
 }
+
+/**
+ * "옆으로 넘겨서 골라보세요" 류의 안내 — 예전 홈의 가로 카드에서만 맞던 글이다.
+ * 새 홈은 다섯 줄을 눌러 펼치므로 이 안내는 보이지 않게 한다(저장된 글은 그대로 둔다).
+ */
+export function isSwipeHint(text: string): boolean {
+  return /옆으로\s*넘|swipe|スワイプ/i.test(text);
+}
+
+/**
+ * 첫 화면 바탕 — 어드민에서 직접 올린 사진·영상만 돌려준다. 사이트에 처음부터 들어 있던 기본 영상
+ * (/videos/…)이면 undefined → 하나로 이어지는 바다의 기본 수면 영상을 쓴다.
+ */
+export function ownBackdropUrl(mediaUrl: string | undefined | null): string | undefined {
+  const url = (mediaUrl ?? '').trim();
+  return url && !url.startsWith('/videos/') ? url : undefined;
+}

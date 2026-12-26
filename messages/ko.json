@@ -42,7 +42,8 @@
     "blog": "블로그",
     "snorkeling": "스노클링",
     "notice": "공지사항",
-    "yacht": "요트 크루징"
+    "yacht": "요트 크루징",
+    "breath": "숨소리"
   },
   "home": {
     "categoriesTitle": "프로그램 안내",
@@ -185,7 +186,9 @@
     "googleFilterNote": "Google 지도 후기 중 별점 {min}점 이상의 후기를 표시합니다.",
     "ratingAria": "별점 5점 만점에 5점",
     "reserveTitle": "일정을 확인하고 예약하세요",
-    "reserveIntro": "예약 가능한 날짜를 확인한 뒤 문의해 주세요. 카카오톡 채널을 친구추가하시면 맞춤 일정과 견적을 카카오톡으로 안내해 드립니다."
+    "reserveIntro": "예약 가능한 날짜를 확인한 뒤 문의해 주세요. 카카오톡 채널을 친구추가하시면 맞춤 일정과 견적을 카카오톡으로 안내해 드립니다.",
+    "readMore": "더 보기",
+    "readLess": "접기"
   },
   "reservation": {
     "metaTitle": "예약",

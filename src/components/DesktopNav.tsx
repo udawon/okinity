@@ -66,7 +66,7 @@ function NavDropdown({ item }: { item: NavItem }) {
         aria-controls={menuId}
         onClick={() => setOpen((v) => !v)}
         onKeyDown={onButtonKeyDown}
-        className="flex items-center gap-1 whitespace-nowrap py-2 transition-colors hover:text-white aria-expanded:text-white"
+        className="flex min-h-11 items-center gap-1 whitespace-nowrap transition-colors hover:text-fin aria-expanded:text-fin"
       >
         {t(item.key)}
         <Caret open={open} />
@@ -78,16 +78,16 @@ function NavDropdown({ item }: { item: NavItem }) {
           role="menu"
           aria-label={t(item.key)}
           onKeyDown={onMenuKeyDown}
-          className="absolute left-0 top-full min-w-[15rem] pt-3"
+          className="absolute -left-4 top-full min-w-[15rem] pt-2"
         >
-          <div className="overflow-hidden rounded-xl border border-white/10 bg-[#061522]/95 py-2 shadow-[0_16px_40px_rgba(0,0,0,0.45)] backdrop-blur-md">
+          <div className="overflow-hidden rounded-xl bg-rub py-2 shadow-[0_18px_44px_rgba(0,0,0,0.5)]">
             {item.children!.map((leaf) => (
               <Link
                 key={leaf.tKey}
                 href={leaf.href}
                 role="menuitem"
                 onClick={() => setOpen(false)}
-                className="block px-4 py-2.5 text-sm text-white/75 transition-colors hover:bg-white/5 hover:text-white focus:bg-white/5 focus:text-white focus:outline-none"
+                className="block px-4 py-2.5 text-[16px] text-white transition-colors hover:bg-fin hover:text-rub focus:bg-fin focus:text-rub focus:outline-none"
               >
                 {t(leaf.tKey)}
               </Link>
@@ -97,7 +97,7 @@ function NavDropdown({ item }: { item: NavItem }) {
                 href={item.hub}
                 role="menuitem"
                 onClick={() => setOpen(false)}
-                className="mt-1 flex items-center gap-1.5 border-t border-white/10 px-4 pb-1 pt-3 text-xs font-semibold text-brand transition-colors hover:text-white focus:text-white focus:outline-none"
+                className="mt-1 flex items-center gap-1.5 bg-rub2 px-4 py-3 text-sm font-extrabold text-white transition-colors hover:bg-fin hover:text-rub focus:bg-fin focus:text-rub focus:outline-none"
               >
                 {t('viewAll')}
                 <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -117,20 +117,17 @@ export default function DesktopNav() {
   const locale = useLocale();
   return (
     <nav className="hidden xl:block" aria-label="주요 메뉴">
-      <ul className="flex items-center gap-x-4 text-sm font-medium text-white/70 2xl:gap-x-6">
+      <ul className="flex items-center gap-x-[18px] text-[16px] tracking-tight text-white 2xl:gap-x-7">
         {navForLocale(locale).map((item) => (
           <Fragment key={item.key}>
             {item.children ? (
               <NavDropdown item={item} />
             ) : (
               <li className="shrink-0">
-                <Link href={item.href} className="whitespace-nowrap py-2 transition-colors hover:text-white">
+                <Link href={item.href} className="inline-flex min-h-11 items-center whitespace-nowrap transition-colors hover:text-fin">
                   {t(item.key)}
                 </Link>
               </li>
-            )}
-            {item.groupEnd && (
-              <li aria-hidden className="h-4 w-px shrink-0 self-center bg-white/20" />
             )}
           </Fragment>
         ))}

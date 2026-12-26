@@ -1,10 +1,4 @@
 import type { Metadata } from 'next';
-import {
-  Playfair_Display,
-  Noto_Serif_KR,
-  Noto_Sans_KR,
-  Nanum_Pen_Script
-} from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -13,49 +7,13 @@ import { site } from '@/config/site.config';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BookButton from '@/components/BookButton';
-import OceanBackground from '@/components/OceanBackground';
+import Sea from '@/components/sea/Sea';
 import VisitBeacon from '@/components/VisitBeacon';
 import '../globals.css';
+import './site.css';
 
-// next/font — self-host + subset + preload. CDN @import(render-blocking) 대체.
-// 한글(Noto KR)은 글리프가 커서 preload는 끄고 display:swap으로 깜빡임만 짧게.
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
-  variable: '--font-playfair',
-  display: 'swap'
-});
-const notoSerifKR = Noto_Serif_KR({
-  weight: ['400', '500', '700'],
-  variable: '--font-noto-serif',
-  display: 'swap',
-  preload: false
-});
-const notoSansKR = Noto_Sans_KR({
-  weight: ['400', '500', '700'],
-  variable: '--font-noto-sans',
-  display: 'swap',
-  preload: false
-});
-// 손글씨(Hero "써지는" 타이포) — Nanum Pen Script
-const nanumPen = Nanum_Pen_Script({
-  weight: '400',
-  variable: '--font-nanum-pen',
-  display: 'swap',
-  preload: false
-});
-const fontVars = `${playfair.variable} ${notoSerifKR.variable} ${notoSansKR.variable} ${nanumPen.variable}`;
 
-// 바다 배경 영상 — public/videos/ 의 정적 에셋(리포에 커밋됨)을 URL로 직접 참조.
-// 주의: Vercel 서버리스에선 public/ 을 fs로 읽을 수 없다(에셋은 CDN 서빙). 따라서
-// 런타임 fs.existsSync 대신 정적 경로를 그대로 사용한다. 파일이 없으면 <video>가
-// 조용히 로드 실패할 뿐 크래시는 없다(OceanBackground가 graceful 처리).
-const OCEAN_VIDEOS = {
-  surface: '/videos/surface.mp4',
-  mid: '/videos/mid.mp4',
-  under: '/videos/under.mp4',
-  deep: '/videos/deep.mp4'
-} as const;
+const PRELOAD_FONTS = ['paperlogy-500', 'paperlogy-800', 'paperlogy-900', 'barlow-condensed-700'].map((n) => `/fonts/${n}.woff2`);
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -103,10 +61,14 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className={fontVars}>
+    <html lang={locale}>
       <body className="min-h-dvh font-sans text-white antialiased">
-        <OceanBackground videos={OCEAN_VIDEOS} />
+        {/* 첫 화면 제목·본문 글꼴만 미리 받는다(나머지는 쓰일 때) */}
+        {PRELOAD_FONTS.map((href) => (
+          <link key={href} rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={href} />
+        ))}
         <NextIntlClientProvider messages={messages}>
+          <Sea />
           <Header locale={locale as Locale} />
           <main>{children}</main>
           <Footer />

@@ -13,7 +13,8 @@ export default {
         line: design.colors.line,
         surface: design.colors.surface,
         bg: design.colors.bg,
-        panel: design.colors.panel
+        panel: design.colors.panel,
+        ...design.colors.gear
       },
       borderRadius: {
         card: design.radius.card,
