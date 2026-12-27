@@ -51,7 +51,7 @@ export default async function AboutPage({
     <section className="page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       <header className="on-water">
-        <h1>
+        <h1 className="long">
           {titleLines.map((line, i) => (
             <span key={i} className="block">
               {line}

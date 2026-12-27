@@ -1,7 +1,7 @@
 /* 손님 화면 전용 모양 — 2026-12 "하나로 이어지는 바다".
    [locale] 레이아웃에서만 불러온다. 어드민은 이 파일의 영향을 받지 않는다.
    원칙: 바다와 사진이 먼저. 판은 읽고 누를 곳에만. 노랑은 고르고 누르는 것에만.
-         바다 위 제목은 명조(고운바탕), 누르고 고르는 곳은 고딕(페이퍼로지).
+         바다 위 제목은 시원한 고딕(G마켓 산스를 줄인 Title), 누르고 고르는 곳은 페이퍼로지.
          가격은 홈에 적지 않고 투어 상세·예약에서만 차분하게(2026-12-26 원님 결정). */
 
 @font-face{font-family:Paperlogy;font-weight:500;font-display:swap;src:url(/fonts/paperlogy-500.woff2) format('woff2')}
@@ -9,14 +9,15 @@
 /* 잘 쓰지 않는 한글 음절(어드민이 새로 쓴 글 대비) — 위 글꼴에 없는 글자가 나올 때만 내려받는다 */
 @font-face{font-family:PaperlogyMore;font-weight:500;font-display:swap;src:url(/fonts/paperlogy-500-x.woff2) format('woff2');unicode-range:U+AC00-D7A3}
 @font-face{font-family:PaperlogyMore;font-weight:800;font-display:swap;src:url(/fonts/paperlogy-800-x.woff2) format('woff2');unicode-range:U+AC00-D7A3}
-@font-face{font-family:'Gowun Batang';font-weight:700;font-display:swap;src:url(/fonts/gowun-batang-700.woff2) format('woff2')}
-@font-face{font-family:GowunMore;font-weight:700;font-display:swap;src:url(/fonts/gowun-batang-700-x.woff2) format('woff2');unicode-range:U+AC00-D7A3}
+@font-face{font-family:Title;font-weight:700;font-display:swap;src:url(/fonts/title-700.woff2) format('woff2')}
+@font-face{font-family:TitleMore;font-weight:700;font-display:swap;src:url(/fonts/title-700-x.woff2) format('woff2');unicode-range:U+AC00-D7A3}
 @font-face{font-family:Dial;font-weight:600;font-display:swap;src:url(/fonts/barlow-condensed-600.woff2) format('woff2')}
 @font-face{font-family:Dial;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-700.woff2) format('woff2')}
 
 :root {
   --font-sans: Paperlogy, PaperlogyMore, 'Hiragino Sans', 'Noto Sans JP', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
-  --font-serif: 'Gowun Batang', GowunMore, 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Apple SD Gothic Neo', serif;
+  --font-title: Title, TitleMore, var(--font-sans);
+  --font-serif: var(--font-title); /* globals.css·tailwind 의 제목 글꼴 이름 */
   --rub: #06182b;
   --rub2: #0d2540;
   --key: #1a3a5c;
@@ -41,7 +42,8 @@ body {
 h1,
 h2,
 h3 {
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 :lang(ko) body,
 body:lang(ko) {
@@ -233,6 +235,11 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 .on-water {
   text-shadow: 0 1px 5px rgb(0 28 60 / 0.4), 0 2px 28px rgb(0 28 60 / 0.6);
 }
+/* 굵은 제목은 글자만으로 읽힌다 — 그림자는 물과 떼어 놓을 만큼만 */
+.on-water :is(h1, h2, h3, dt),
+h2.on-water {
+  text-shadow: 0 1px 2px rgb(0 28 60 / 0.16), 0 2px 26px rgb(0 28 60 / 0.5);
+}
 .head {
   display: flex;
   align-items: flex-end;
@@ -242,10 +249,10 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 }
 .head h2,
 .title {
-  font-family: var(--font-serif);
+  font-family: var(--font-title);
   font-weight: 700;
-  font-size: clamp(34px, 3.5vw, 54px);
-  line-height: 1.28;
+  font-size: clamp(32px, 3.2vw, 50px);
+  line-height: 1.24;
   white-space: pre-line;
 }
 .head p {
@@ -272,11 +279,11 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   padding: calc(var(--bar) + 10px) var(--pad) clamp(24px, 6vh, 64px);
 }
 .hero h1 {
-  font-family: var(--font-serif);
+  font-family: var(--font-title);
   font-weight: 700;
-  font-size: clamp(46px, min(4.9vw, 10.4svh), 92px);
-  line-height: 1.24;
-  letter-spacing: -0.035em;
+  font-size: clamp(44px, min(4.7vw, 10svh), 88px);
+  line-height: 1.2;
+  letter-spacing: -0.045em;
 }
 .hero .lead {
   font-size: clamp(16px, 1.25vw, 20px);
@@ -428,10 +435,10 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   padding-bottom: 12px;
 }
 .moments h2 {
-  font-family: var(--font-serif);
+  font-family: var(--font-title);
   font-weight: 700;
-  font-size: clamp(38px, 4.2vw, 68px);
-  line-height: 1.28;
+  font-size: clamp(34px, 3.7vw, 60px);
+  line-height: 1.24;
   white-space: pre-line;
 }
 .moments .say p {
@@ -508,9 +515,9 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   margin-bottom: 30px;
 }
 .promise dt {
-  font-family: var(--font-serif);
+  font-family: var(--font-title);
   font-weight: 700;
-  font-size: clamp(25px, 2.1vw, 33px);
+  font-size: clamp(23px, 1.9vw, 30px);
   letter-spacing: -0.03em;
   line-height: 1.3;
 }
@@ -625,7 +632,7 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 }
 .belt .bar b {
   display: block;
-  font-family: var(--font-serif);
+  font-family: var(--font-title);
   font-weight: 700;
   font-size: clamp(18px, 1.32vw, 24px);
   letter-spacing: -0.04em;
@@ -707,9 +714,9 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   padding-top: 14px;
 }
 .why h3 {
-  font-family: var(--font-serif);
+  font-family: var(--font-title);
   font-weight: 700;
-  font-size: clamp(25px, 2.1vw, 33px);
+  font-size: clamp(23px, 1.9vw, 30px);
   line-height: 1.3;
 }
 .why p {
@@ -1028,11 +1035,11 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 .tour h1,
 .page h1 {
   text-wrap: balance;
-  font-family: var(--font-serif);
+  font-family: var(--font-title);
   font-weight: 700;
-  font-size: clamp(38px, 4.1vw, 66px);
-  line-height: 1.26;
-  letter-spacing: -0.035em;
+  font-size: clamp(36px, 3.8vw, 60px);
+  line-height: 1.22;
+  letter-spacing: -0.045em;
   margin-left: -0.02em;
 }
 .tour .lead,
@@ -1042,9 +1049,9 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   margin-top: 8px;
 }
 .tour-h {
-  font-family: var(--font-serif);
+  font-family: var(--font-title);
   font-weight: 700;
-  font-size: clamp(26px, 2.4vw, 36px);
+  font-size: clamp(24px, 2.2vw, 33px);
   line-height: 1.3;
   margin: 68px 0 18px;
   scroll-margin-top: calc(var(--bar) + 18px);
@@ -1502,11 +1509,13 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
     padding: 18px 14px 64px;
   }
   .tour h1 {
-    font-size: 9.6vw;
+    font-size: 9vw;
   }
   .page h1 {
-    text-wrap: pretty;
-    font-size: 9vw;
+    font-size: 8.4vw;
+  }
+  .page h1.long {
+    font-size: 7.1vw;
   }
   .tour .lead,
   .page .lead {
@@ -1657,9 +1666,9 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
 }
 .tour-card h2 {
   margin-top: 6px;
-  font-family: var(--font-serif);
+  font-family: var(--font-title);
   font-weight: 700;
-  font-size: clamp(26px, 2.4vw, 36px);
+  font-size: clamp(24px, 2.2vw, 33px);
   line-height: 1.3;
 }
 .turns {
@@ -1707,10 +1716,10 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   border-radius: 20px;
 }
 .who-card h2 {
-  font-family: var(--font-serif);
+  font-family: var(--font-title);
   font-weight: 700;
-  font-size: clamp(33px, 3.5vw, 54px);
-  line-height: 1.28;
+  font-size: clamp(30px, 3.2vw, 50px);
+  line-height: 1.24;
 }
 .certs {
   display: flex;
@@ -1838,8 +1847,8 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
     padding: calc(var(--bar) + 22px) 20px 26px;
   }
   .hero h1 {
-    font-size: min(9.5vw, 5.6svh);
-    line-height: 1.28;
+    font-size: min(9.4vw, 5.6svh);
+    line-height: 1.22;
   }
   .hero .lead {
     margin-top: 12px;
@@ -1887,7 +1896,7 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
     padding: 0 6px 4px;
   }
   .moments h2 {
-    font-size: 8.3vw;
+    font-size: 8vw;
   }
   .moments .say p {
     margin-top: 12px;
@@ -1976,7 +1985,7 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   }
   .head h2,
   .title {
-    font-size: 35px;
+    font-size: min(8.4vw, 33px);
   }
   .head p {
     font-size: 16px;
