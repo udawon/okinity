@@ -19,8 +19,6 @@ export type NavItem = {
   /** 드롭다운 "전체 보기" 대상(카테고리 허브 페이지). 없으면 미표시 */
   hub?: string;
   children?: NavLeaf[];
-  /** 이 항목 뒤에 그룹 구분선을 그린다(헤더 시각 그룹핑). */
-  groupEnd?: boolean;
   /** 한국어 전용 콘텐츠(블로그·공지) — EN/JA 메뉴에서 숨긴다. */
   koOnly?: boolean;
 };
@@ -30,8 +28,14 @@ export function navForLocale(locale: string): NavItem[] {
   return locale === 'ko' ? NAV : NAV.filter((item) => !item.koOnly);
 }
 
+/** PC 메뉴 띠 — 앞에는 투어 종류, 구분선 뒤 "오키니티 소식"에는 나머지(소개·공지·블로그). */
+export function barForLocale(locale: string): { tours: NavItem[]; more: NavItem[] } {
+  const items = navForLocale(locale);
+  return { tours: items.filter((i) => i.children), more: items.filter((i) => !i.children) };
+}
+
 export const NAV: NavItem[] = [
-  { key: 'about', href: '/about', groupEnd: true },
+  { key: 'about', href: '/about' },
   {
     // 스노클링은 현재 단일 투어지만, 향후 상품 추가 예정이라 드롭다운 구조를 유지한다.
     key: 'snorkeling',
@@ -70,7 +74,6 @@ export const NAV: NavItem[] = [
   {
     key: 'yacht',
     href: '/tours/luxury-yacht-cruise',
-    groupEnd: true,
     children: [
       { tKey: 'tours.yacht.luxury', href: '/tours/luxury-yacht-cruise' },
       { tKey: 'tours.yacht.middle', href: '/tours/middle-yacht-cruise' }

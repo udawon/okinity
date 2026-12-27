@@ -1,137 +1,183 @@
 'use client';
 
-import { Fragment, useRef, useState, useId, type KeyboardEvent } from 'react';
-import { useTranslations, useLocale } from 'next-intl';
-import { Link } from '@/i18n/routing';
-import { navForLocale, type NavItem } from '@/config/nav.config';
+import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+import { Link, routing, type Locale } from '@/i18n/routing';
+import { barForLocale } from '@/config/nav.config';
+import { CLOSE_MS, hoverDelay, type BarMenu } from '@/lib/hover-menu';
+import { LOCALE_LABELS, LOCALE_SHORT, useLocaleSwitch } from './LocaleSwitcher';
 
-function Caret({ open }: { open: boolean }) {
-  return (
-    <svg
-      className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function NavDropdown({ item }: { item: NavItem }) {
+/**
+ * PC 메뉴(1280px 이상) — 바다 위에 떠 있는 띠.
+ * 띠 안: 투어 5종류 | 오키니티 소식(소개·공지·블로그).  띠 밖 오른쪽: 언어 + children(예약 버튼).
+ * 투어에 마우스를 올리면 투어 전체가 종류별로 한 번에 펼쳐진다. 마우스가 없으면(태블릿·키보드) 눌러서 펼친다.
+ * 확정 시안: docs/design-mockups/20261227-menu/index.html
+ */
+export default function DesktopNav({ current, children }: { current: Locale; children: ReactNode }) {
   const t = useTranslations('nav');
-  const [open, setOpen] = useState(false);
-  const liRef = useRef<HTMLLIElement>(null);
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const menuId = useId();
+  const { tours, more } = barForLocale(current);
+  const { isPending, select } = useLocaleSwitch();
+  const [open, setOpen] = useState<BarMenu | null>(null);
+  const [mark, setMark] = useState<string | null>(null);
+  // 투어 판은 처음 펼칠 때 붙인다 — 안 펼친 손님에게 투어 14개 화면을 미리 받게 하지 않는다
+  const [met, setMet] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const byMouse = useRef(false);
+  const navRef = useRef<HTMLElement>(null);
+  const langRef = useRef<HTMLDivElement>(null);
+  const id = useId();
 
-  // 포커스가 항목(버튼+메뉴) 바깥으로 나가면 닫기 — 키보드 탭아웃 대응
-  const onBlur = (e: React.FocusEvent<HTMLLIElement>) => {
-    if (!liRef.current?.contains(e.relatedTarget as Node)) setOpen(false);
+  const show = useCallback((menu: BarMenu | null, key: string | null = null) => {
+    clearTimeout(timer.current);
+    if (menu === 'tours') setMet(true);
+    setOpen(menu);
+    setMark(key);
+  }, []);
+  const close = useCallback(() => show(null), [show]);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: Event) => {
+      const at = e.target as Node;
+      if (!navRef.current?.contains(at) && !langRef.current?.contains(at)) close();
+    };
+    const esc = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && close();
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open, close]);
+
+  /** 메뉴 전체를 감싼 곳: 안에 있으면 닫기를 멈추고, 나가면 잠시 뒤 닫는다 */
+  const around = {
+    onPointerLeave: (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(timer.current);
+      timer.current = setTimeout(close, CLOSE_MS);
+    },
+    onBlur: (e: FocusEvent<HTMLElement>) => {
+      if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) close();
+    }
   };
+  const stay = { onPointerEnter: () => clearTimeout(timer.current) };
 
-  const onButtonKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === 'ArrowDown') {
+  /** 띠의 버튼 하나 */
+  const opener = (menu: BarMenu, key: string | null = null) => ({
+    type: 'button' as const,
+    'aria-expanded': open === menu && mark === key,
+    'aria-controls': `${id}-${menu}`,
+    onPointerEnter: (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(timer.current);
+      const wait = hoverDelay(open, menu);
+      if (wait) timer.current = setTimeout(() => show(menu, key), wait);
+      else show(menu, key);
+    },
+    onPointerDown: (e: PointerEvent) => {
+      byMouse.current = e.pointerType === 'mouse';
+    },
+    onClick: (e: React.MouseEvent) => {
+      // 마우스는 올린 것만으로 이미 펼쳐져 있다 — 눌렀다고 닫지 않는다. 손가락·키보드는 누를 때마다 펼치고 닫는다.
+      const mouse = byMouse.current && e.detail > 0;
+      byMouse.current = false;
+      if (!mouse && open === menu && mark === key) close();
+      else show(menu, key);
+    },
+    onKeyDown: (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowDown') return;
       e.preventDefault();
-      setOpen(true);
-      // 다음 프레임에 첫 메뉴 항목으로 포커스
-      requestAnimationFrame(() => {
-        liRef.current?.querySelector<HTMLAnchorElement>('[role="menuitem"]')?.focus();
-      });
-    } else if (e.key === 'Escape') {
-      setOpen(false);
+      show(menu, key);
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>(`#${CSS.escape(`${id}-${menu}`)} ${key ? `[data-key="${key}"] ` : ''}:is(a,button)`)?.focus()
+      );
     }
-  };
-
-  const onMenuKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') {
-      setOpen(false);
-      btnRef.current?.focus();
-    }
-  };
+  });
 
   return (
-    <li
-      ref={liRef}
-      className="relative shrink-0"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-      onBlur={onBlur}
-    >
-      <button
-        ref={btnRef}
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={menuId}
-        onClick={() => setOpen((v) => !v)}
-        onKeyDown={onButtonKeyDown}
-        className="flex min-h-11 items-center gap-1 whitespace-nowrap transition-colors hover:text-fin aria-expanded:text-fin"
-      >
-        {t(item.key)}
-        <Caret open={open} />
-      </button>
-
-      {open && (
-        <div
-          id={menuId}
-          role="menu"
-          aria-label={t(item.key)}
-          onKeyDown={onMenuKeyDown}
-          className="absolute -left-4 top-full min-w-[15rem] pt-2"
-        >
-          <div className="overflow-hidden rounded-xl bg-rub py-2 shadow-[0_18px_44px_rgba(0,0,0,0.5)]">
-            {item.children!.map((leaf) => (
-              <Link
-                key={leaf.tKey}
-                href={leaf.href}
-                role="menuitem"
-                onClick={() => setOpen(false)}
-                className="block px-4 py-2.5 text-[16px] text-white transition-colors hover:bg-fin hover:text-rub focus:bg-fin focus:text-rub focus:outline-none"
-              >
-                {t(leaf.tKey)}
-              </Link>
-            ))}
-            {item.hub && (
-              <Link
-                href={item.hub}
-                role="menuitem"
-                onClick={() => setOpen(false)}
-                className="mt-1 flex items-center gap-1.5 bg-rub2 px-4 py-3 text-sm font-extrabold text-white transition-colors hover:bg-fin hover:text-rub focus:bg-fin focus:text-rub focus:outline-none"
-              >
-                {t('viewAll')}
-                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </Link>
-            )}
-          </div>
-        </div>
-      )}
-    </li>
-  );
-}
-
-export default function DesktopNav() {
-  const t = useTranslations('nav');
-  const locale = useLocale();
-  return (
-    <nav className="hidden xl:block" aria-label="주요 메뉴">
-      <ul className="flex items-center gap-x-[22px] text-[16px] tracking-tight text-white min-[1400px]:gap-x-8 2xl:gap-x-[38px]">
-        {navForLocale(locale).map((item) => (
-          <Fragment key={item.key}>
-            {item.children ? (
-              <NavDropdown item={item} />
-            ) : (
-              <li className="shrink-0">
-                <Link href={item.href} className="inline-flex min-h-11 items-center whitespace-nowrap transition-colors hover:text-fin">
+    <>
+      <nav ref={navRef} className="desk-nav" aria-label="주요 메뉴" {...around}>
+        <ul className="pill">
+          {tours.map((item) => (
+            <li key={item.key}>
+              <button className="pill-item" {...opener('tours', item.key)}>
+                {t(item.key)}
+              </button>
+            </li>
+          ))}
+          {more.length > 1 ? (
+            <li className="apart">
+              <button className="pill-item" {...opener('more')}>
+                {t('more')}
+              </button>
+              <ul id={`${id}-more`} className="drop" data-open={open === 'more' || undefined} {...stay}>
+                {more.map((item) => (
+                  <li key={item.key}>
+                    <Link href={item.href} onClick={close}>
+                      {t(item.key)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ) : (
+            more.map((item) => (
+              <li key={item.key} className="apart">
+                <Link href={item.href} className="pill-item" onPointerEnter={close}>
                   {t(item.key)}
                 </Link>
               </li>
-            )}
-          </Fragment>
-        ))}
-      </ul>
-    </nav>
+            ))
+          )}
+        </ul>
+
+        {met && (
+          <div id={`${id}-tours`} className="tour-sheet" data-open={open === 'tours' || undefined} data-nosnippet {...stay}>
+            {tours.map((item) => (
+              <div key={item.key} data-key={item.key} data-on={mark === item.key || undefined} onPointerEnter={() => open === 'tours' && setMark(item.key)}>
+                <b>{t(item.key)}</b>
+                <ul>
+                  {item.children!.map((leaf) => (
+                    <li key={leaf.tKey}>
+                      <Link href={leaf.href} onClick={close}>
+                        {t(leaf.tKey)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+      </nav>
+
+      <div className="bar-side">
+        <div ref={langRef} className="lang" {...around}>
+          <button className="lang-now" disabled={isPending} {...opener('lang')} aria-label={`언어 선택: ${LOCALE_LABELS[current]}`}>
+            {LOCALE_SHORT[current]}
+          </button>
+          <ul id={`${id}-lang`} className="drop" data-open={open === 'lang' || undefined} {...stay}>
+            {routing.locales.map((loc) => (
+              <li key={loc}>
+                <button
+                  type="button"
+                  lang={loc}
+                  aria-current={loc === current ? 'true' : undefined}
+                  onClick={() => {
+                    close();
+                    select(loc);
+                  }}
+                >
+                  {LOCALE_LABELS[loc]}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {children}
+      </div>
+    </>
   );
 }
