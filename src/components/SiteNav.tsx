@@ -5,16 +5,18 @@ import { useTranslations } from 'next-intl';
 import { Link, routing, type Locale } from '@/i18n/routing';
 import { barForLocale } from '@/config/nav.config';
 import { CLOSE_MS, hoverDelay, type BarMenu } from '@/lib/hover-menu';
-import { LOCALE_LABELS, LOCALE_SHORT, useLocaleSwitch } from './LocaleSwitcher';
+import { LOCALE_LABELS, LOCALE_SHORT, useLocaleSwitch } from './use-locale-switch';
 
 /**
- * PC 메뉴(1280px 이상) — 바다 위에 떠 있는 띠.
- * 띠 안: 투어 5종류 | 오키니티 소식(소개·공지·블로그).  띠 밖 오른쪽: 언어 + children(예약 버튼).
+ * 메뉴 — 바다 위에 떠 있는 띠. 휴대폰부터 PC 까지 같은 짜임이다.
+ * 띠 안: 투어 | 오키니티 소식(소개·공지·블로그).  띠 밖 오른쪽: 언어 + children(예약 버튼).
+ * PC(1280px 이상)는 "투어" 자리에 5종류를 모두 펼쳐 놓고, 그보다 좁으면 "투어" 하나로 줄인다.
  * 투어에 마우스를 올리면 투어 전체가 종류별로 한 번에 펼쳐진다. 마우스가 없으면(태블릿·키보드) 눌러서 펼친다.
  * 확정 시안: docs/design-mockups/20261227-menu/index.html
  */
-export default function DesktopNav({ current, children }: { current: Locale; children: ReactNode }) {
+export default function SiteNav({ current, children }: { current: Locale; children: ReactNode }) {
   const t = useTranslations('nav');
+  const tr = useTranslations('reservation');
   const { tours, more } = barForLocale(current);
   const { isPending, select } = useLocaleSwitch();
   const [open, setOpen] = useState<BarMenu | null>(null);
@@ -91,17 +93,22 @@ export default function DesktopNav({ current, children }: { current: Locale; chi
       e.preventDefault();
       show(menu, key);
       requestAnimationFrame(() =>
-        document.querySelector<HTMLElement>(`#${CSS.escape(`${id}-${menu}`)} ${key ? `[data-key="${key}"] ` : ''}:is(a,button)`)?.focus()
+        document.querySelector<HTMLElement>(`#${CSS.escape(`${id}-${menu}`)} ${key && key !== 'all' ? `[data-key="${key}"] ` : ''}:is(a,button)`)?.focus()
       );
     }
   });
 
   return (
     <>
-      <nav ref={navRef} className="desk-nav" aria-label="주요 메뉴" {...around}>
+      <nav ref={navRef} aria-label="주요 메뉴" {...around}>
         <ul className="pill">
+          <li className="narrow">
+            <button className="pill-item" {...opener('tours', 'all')}>
+              {t('tour')}
+            </button>
+          </li>
           {tours.map((item) => (
-            <li key={item.key}>
+            <li key={item.key} className="wide">
               <button className="pill-item" {...opener('tours', item.key)}>
                 {t(item.key)}
               </button>
@@ -136,7 +143,7 @@ export default function DesktopNav({ current, children }: { current: Locale; chi
         {met && (
           <div id={`${id}-tours`} className="tour-sheet" data-open={open === 'tours' || undefined} data-nosnippet {...stay}>
             {tours.map((item) => (
-              <div key={item.key} data-key={item.key} data-on={mark === item.key || undefined} onPointerEnter={() => open === 'tours' && setMark(item.key)}>
+              <div key={item.key} data-key={item.key} data-on={mark === item.key || undefined} onPointerEnter={(e) => e.pointerType === 'mouse' && open === 'tours' && mark !== 'all' && setMark(item.key)}>
                 <b>{t(item.key)}</b>
                 <ul>
                   {item.children!.map((leaf) => (
@@ -149,6 +156,12 @@ export default function DesktopNav({ current, children }: { current: Locale; chi
                 </ul>
               </div>
             ))}
+            <Link href="/reserve" onClick={close} className="go narrow">
+              <span>
+                {t('contact')}
+                <small>{tr('menuCtaSub')}</small>
+              </span>
+            </Link>
           </div>
         )}
       </nav>

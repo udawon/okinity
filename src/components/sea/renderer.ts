@@ -7,12 +7,15 @@ export type SeaFrame = {
   pitch: number;
   floor: number;
   sway: number;
+  /** 휴대폰용 바다가 쓰는 그림 자리(lib/sea-depth bakedStop) */
+  stop: number;
 };
 
 export type SeaRenderer = {
-  draw(frame: SeaFrame): void;
-  /** 수면 그림 바꾸기 — 실제 영상 또는 같은 순간의 사진 */
-  setSurface(source: TexImageSource): void;
+  /** 그렸으면 true */
+  draw(frame: SeaFrame): boolean;
+  /** 수면 그림 바꾸기 — 실제 영상 또는 같은 순간의 사진. 휴대폰용 바다에는 없다. */
+  setSurface?(source: TexImageSource): void;
   setFloor(source: TexImageSource): void;
 };
 
@@ -22,7 +25,7 @@ const UNIFORMS = ['R', 't', 'd', 'h', 'pitch', 'floorY', 'hasB', 'rot', 'still',
 const MAX_PIXELS = 1.3e6;
 
 /** WebGL2 를 못 쓰면 null — 뒤에 깔린 CSS 바다가 그대로 보인다. */
-export function createSeaRenderer(canvas: HTMLCanvasElement, poster: TexImageSource): SeaRenderer | null {
+export function createSeaRenderer(canvas: HTMLCanvasElement, poster: TexImageSource, maxPixels = MAX_PIXELS): SeaRenderer | null {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
   if (!gl) return null;
 
@@ -87,8 +90,8 @@ export function createSeaRenderer(canvas: HTMLCanvasElement, poster: TexImageSou
     draw(f) {
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
-      if (!w || !h) return;
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(MAX_PIXELS / (w * h)));
+      if (!w || !h) return false;
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(maxPixels / (w * h)));
       const pw = Math.round(w * ratio);
       const ph = Math.round(h * ratio);
       if (canvas.width !== pw || canvas.height !== ph) {
@@ -108,6 +111,7 @@ export function createSeaRenderer(canvas: HTMLCanvasElement, poster: TexImageSou
       // 세로 화면(휴대폰)은 수면 영상을 옆으로 돌려 화면 가득 또렷하게 쓴다(올려다볼 때는 위아래가 없다).
       gl.uniform1f(u.rot, w < h ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      return true;
     }
   };
 }

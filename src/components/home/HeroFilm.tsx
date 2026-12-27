@@ -12,8 +12,26 @@ function stillOnly(): boolean {
   );
 }
 
+const PHONE = '(max-width: 860px)';
+
+/**
+ * 휴대폰은 어느 기기나 전용 칩으로 푸는 H.264 를 쓴다. 더 작은 AV1 은 칩이 없으면 장면이 빠져 뚝뚝 끊기므로,
+ * PC 라도 "전력을 덜 쓰며 부드럽게" 풀 수 있다고 답할 때만 고른다.
+ */
+async function pickFilm(): Promise<string> {
+  if (window.matchMedia(PHONE).matches) return '/sea/film-phone.mp4';
+  const info = await navigator.mediaCapabilities
+    ?.decodingInfo({
+      type: 'file',
+      video: { contentType: 'video/mp4; codecs="av01.0.09M.08"', width: 1600, height: 900, bitrate: 1_600_000, framerate: 60 }
+    })
+    .catch(() => null);
+  return info?.supported && info.smooth && info.powerEfficient ? '/sea/film-60-av1.mp4' : '/sea/film-60.mp4';
+}
+
 /**
  * 첫 화면의 바다 — 손님을 맞이하는 거북이(포뇨강사가 찍은 영상을 절반 속도로).
+ * 휴대폰 영상은 물색·좌우 뒤집기·가장자리 녹이기까지 미리 구워 두었다 — 화면에서는 영상만 튼다.
  * 가장자리를 물에 녹여, 내려가면 거북이가 위로 멀어지며 아래의 바다(components/sea)로 그대로 이어진다.
  * 사진이 먼저 보이고, 글과 사진이 다 뜬 뒤 영상을 받는다. 어드민이 올린 첫 화면 사진·영상이 있으면 그것을 쓴다.
  */
@@ -26,15 +44,17 @@ export default function HeroFilm({ media }: { media: HeroMedia }) {
 
   useEffect(() => {
     if (!film || stillOnly()) return;
-    const pick = () => {
-      if (own) return setSrc(own);
-      const size = window.matchMedia('(max-width: 860px)').matches ? '-s' : '';
-      const av1 = document.createElement('video').canPlayType('video/mp4; codecs="av01.0.05M.08"') === 'probably';
-      setSrc(`/sea/film${size}${av1 ? '-av1' : ''}.mp4`);
+    let gone = false;
+    const pick = async () => {
+      const film = own ?? (await pickFilm());
+      if (!gone) setSrc(film);
     };
-    if (document.readyState === 'complete') pick();
+    if (document.readyState === 'complete') void pick();
     else window.addEventListener('load', pick, { once: true });
-    return () => window.removeEventListener('load', pick);
+    return () => {
+      gone = true;
+      window.removeEventListener('load', pick);
+    };
   }, [film, own]);
 
   // 화면 밖이거나 다른 탭을 보는 동안에는 쉰다. 자동 재생이 막힌 휴대폰은 첫 손길에 다시 시도한다.
@@ -65,9 +85,9 @@ export default function HeroFilm({ media }: { media: HeroMedia }) {
       <div className="shot">
         {!own && (
           <picture>
-            <source media="(max-width: 860px)" srcSet="/sea/film-s.webp" />
+            <source media={PHONE} srcSet="/sea/film-phone.webp" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/sea/film.webp" alt="" fetchPriority="high" />
+            <img src="/sea/film-60.webp" alt="" fetchPriority="high" />
           </picture>
         )}
         {own && media?.type === 'image' && (

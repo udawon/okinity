@@ -63,3 +63,22 @@ export function barHidden(s: {
 }): boolean {
   return s.overSea && !s.scrollingUp && s.y > 80 && !s.menuOpen && !s.focusInside;
 }
+
+/**
+ * 휴대폰용 바다: 미리 그려 둔 깊이별 그림(public/sea/depth/depth-0..11.webp) 중 몇 번째인지(소수면 두 장 사이).
+ * 0~4 는 홈에서 고개를 내리는 동안(화면 0.3~1.5장), 4~11 은 깊이. 그림을 다시 구울 때도 이 자리를 쓴다.
+ */
+export const BAKED_SCREENS = [0.3, 0.6, 0.9, 1.2, 1.5];
+export const BAKED_DEPTHS = [0.107, 0.2, 0.3, 0.42, 0.55, 0.7, 0.85, 1];
+export const BAKED_COUNT = BAKED_SCREENS.length + BAKED_DEPTHS.length - 1;
+
+function place(stops: number[], v: number): number {
+  if (v <= stops[0]) return 0;
+  for (let i = 1; i < stops.length; i++) if (v <= stops[i]) return i - 1 + (v - stops[i - 1]) / (stops[i] - stops[i - 1]);
+  return stops.length - 1;
+}
+
+export function bakedStop(p: { depth: number; screens: number; home: boolean }): number {
+  const deep = BAKED_SCREENS.length - 1 + place(BAKED_DEPTHS, p.depth);
+  return p.home && p.screens < 1.5 ? Math.min(deep, place(BAKED_SCREENS, p.screens)) : deep;
+}

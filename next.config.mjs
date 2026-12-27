@@ -7,7 +7,8 @@ const nextConfig = {
   reactStrictMode: true,
   images: {
     // 외부 이미지 호스트를 쓰면 여기에 추가 (예: 인스타 CDN, 스토리지)
-    remotePatterns: []
+    remotePatterns: [],
+    minimumCacheTTL: 2678400 // 한 번 줄인 사진은 31일 다시 쓴다(올린 사진은 이름이 바뀌지 않는 한 그대로다)
   },
   experimental: {
     // 미디어 파일 본문은 더 이상 Server Action 으로 전송되지 않는다(브라우저 → Supabase 직행,

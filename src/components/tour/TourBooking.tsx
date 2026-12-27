@@ -24,6 +24,7 @@ import {
   type TourOption
 } from '@/lib/tour-options';
 import Reading from '@/components/Reading';
+import Photo from '@/components/Photo';
 import { priceHeadline } from '@/lib/reading';
 import Icon from './icons';
 
@@ -331,8 +332,7 @@ export function TourClassCards({
         return (
           <button key={k} type="button" role="radio" aria-checked={cls === k} onClick={() => setCls(k)}>
             {c.image?.trim() && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={cdnMedia(c.image)} alt="" loading="lazy" />
+              <Photo src={cdnMedia(c.image)} alt="" sizes="(max-width: 860px) 62vw, 45vw" loading="lazy" decoding="async" />
             )}
             <b>{k === 'middle' ? t('classMiddle') : t('classLuxury')}</b>
             {classPrices?.[k] && (

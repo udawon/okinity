@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import PhotoLightbox from '@/components/PhotoLightbox';
+import Photo from '@/components/Photo';
 import { isPortrait } from '@/lib/photo-fit';
 import Icon from './icons';
 
@@ -124,6 +125,8 @@ export default function TourGallery({ images, alt }: { images: string[]; alt: st
   );
 }
 
+const SIZES = '(max-width: 860px) 66vw, 60vw';
+
 /**
  * 갤러리 칸 하나의 사진. 가로 사진은 칸을 꽉 채우고(가장자리가 조금 잘림), 세로 사진은 칸에 맞춰
  * 자르면 가운데 띠만 남으므로 전체를 보여주고 빈 좌우는 같은 사진을 흐리게 깔아 채운다
@@ -141,13 +144,12 @@ function GalleryPhoto({ src, alt, eager }: { src: string; alt: string; eager: bo
   return (
     <span className="relative block h-full w-full overflow-hidden bg-key">
       {portrait && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
+        <Photo src={src} sizes={SIZES} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
       )}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Photo
         ref={ref}
         src={src}
+        sizes={SIZES}
         alt={alt}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"

@@ -36,7 +36,8 @@ export default function HeaderShell({ children }: { children: ReactNode }) {
         last = y;
       }
       const overSea = isOverSea();
-      document.documentElement.dataset.overSea = overSea ? '1' : '0';
+      const mark = overSea ? '1' : '0';
+      if (document.documentElement.dataset.overSea !== mark) document.documentElement.dataset.overSea = mark;
       setSolid(y > 24);
       setHidden(
         barHidden({

@@ -1,4 +1,5 @@
 import { cdnMedia } from '@/lib/media';
+import Photo from './Photo';
 
 /**
  * 공개 페이지용 사진·영상 표시(블로그 본문 / 공지 첨부 공용).
@@ -37,9 +38,7 @@ export default function MediaFigure({
           style={posterSrc ? { maxHeight: '75vh' } : { aspectRatio: '16 / 9' }}
         />
       ) : (
-        // 원격(Supabase) 이미지 — next/image 도메인 설정 회피 위해 img 사용
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Photo
           src={cdnMedia(url)}
           alt={caption || ''}
           loading="lazy"

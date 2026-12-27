@@ -2,7 +2,15 @@
  * 홈 첫 화면 바로 아래 "인생샷" 구역의 손님 사진 — 모두 블로그에 이미 올라간 오키니티 투어 사진(포뇨강사 촬영).
  * 파일은 public/moments (큰 것 / -s 작은 것). 사진을 바꾸려면 같은 이름으로 두 장을 갈아 넣으면 된다.
  */
-export type Moment = { id: string; w: number; h: number; sw: number; tour: string };
+export type Moment = {
+  id: string;
+  w: number;
+  h: number;
+  sw: number;
+  tour: string;
+  /** 휴대폰에서만 쓰는 사진(효과를 미리 구워 둔 것) */
+  phone?: string;
+};
 
 /** 크게 보이는 두 장 */
 export const LEAD: Moment[] = [
@@ -19,6 +27,6 @@ export const STORIES: Moment[] = [
 ];
 
 /** 화면 끝에서 끝까지 한 장 */
-export const FINALE: Moment = { id: 'cave-two', w: 1600, h: 900, sw: 900, tour: 'blue-cave-dive' }; // 푸른동굴 2026-11
+export const FINALE: Moment = { id: 'cave-two', w: 1600, h: 900, sw: 900, tour: 'blue-cave-dive', phone: 'cave-two-phone' }; // 푸른동굴 2026-11
 
 export const MOMENTS: Moment[] = [...LEAD, ...STORIES, FINALE];

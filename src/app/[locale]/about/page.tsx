@@ -5,6 +5,7 @@ import { parseAbout, resolveAbout, splitList } from '@/lib/about';
 import { cdnMedia } from '@/lib/media';
 import { localeAlternates } from '@/lib/seo';
 import { aboutPageJsonLd, jsonLdHtml } from '@/lib/structured-data';
+import Photo from '@/components/Photo';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,9 +63,9 @@ export default async function AboutPage({
       </header>
 
       {about.heroImage && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Photo
           src={cdnMedia(about.heroImage)}
+          sizes="(max-width: 860px) 66vw, 100vw"
           alt={about.instructorName || '소개 이미지'}
           className="mt-8 aspect-[16/9] w-full rounded-[20px] object-cover lg:aspect-[2/1]"
         />
@@ -94,8 +95,7 @@ export default async function AboutPage({
       {(about.instructorName || about.instructorBody) && (
         <div className="who-card">
           {about.instructorPhoto && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={cdnMedia(about.instructorPhoto)} alt={about.instructorName} loading="lazy" />
+            <Photo src={cdnMedia(about.instructorPhoto)} alt={about.instructorName} sizes="(max-width: 860px) 66vw, 40vw" loading="lazy" decoding="async" />
           )}
           <div className="min-w-0">
             <div className="on-water">

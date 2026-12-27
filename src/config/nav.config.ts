@@ -1,5 +1,5 @@
 /**
- * 헤더 내비게이션 단일 출처 — 데스크탑(DesktopNav)·모바일(MobileNav) 공용.
+ * 헤더 내비게이션 단일 출처 — PC·휴대폰이 같은 띠(SiteNav)를 쓴다.
  * 라벨은 next-intl `nav` 네임스페이스 키로 참조(messages/{ko,en,ja}.json).
  *
  * 하위 투어 상세 페이지는 아직 없으므로 leaf.href 는 임시로 '/contact'(예약 문의).

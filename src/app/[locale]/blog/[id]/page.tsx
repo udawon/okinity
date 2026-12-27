@@ -22,6 +22,7 @@ import { site } from '@/config/site.config';
 import { isAdminPreview } from '@/lib/admin-preview';
 import DraftNotice from '@/components/DraftNotice';
 import LogRow from '@/components/LogRow';
+import Photo from '@/components/Photo';
 import BlogBody from '@/components/blog/BlogBody';
 
 export const dynamic = 'force-dynamic';
@@ -142,8 +143,7 @@ export default async function BlogPostPage({
       {tourEntry && tourDetail && (
         <section className="tour-card" data-panel>
           {tourCover && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={cdnMedia(tourCover)} alt="" loading="lazy" />
+            <Photo src={cdnMedia(tourCover)} alt="" sizes="(max-width: 860px) 62vw, 50vw" loading="lazy" decoding="async" />
           )}
           <div>
             <p className="field-label">이 날의 투어</p>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Link } from '@/i18n/routing';
+import Photo from '@/components/Photo';
 
 export type BeltRow = {
   id: string;
@@ -30,8 +31,7 @@ export default function TourBelt({ rows }: { rows: BeltRow[] }) {
         const on = open === r.id;
         return (
           <li key={r.id} id={`tour-${r.id}`} className={on ? 'on' : undefined}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="pic" src={r.image} alt={r.imageAlt} loading="lazy" decoding="async" />
+            <Photo className="pic" src={r.image} alt={r.imageAlt} sizes="(max-width: 860px) 62vw, 60vw" loading="lazy" decoding="async" />
             <h3>
               <button
                 type="button"

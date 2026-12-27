@@ -35,3 +35,17 @@ export function cdnMedia(url: string | undefined | null): string {
   const m = url.match(SUPABASE_PUBLIC);
   return m ? `/cdn/${m[1]}` : url;
 }
+
+/** 줄여 보내는 너비 — next.config 의 기본 목록에 있는 값만 쓸 수 있다 */
+const PHOTO_WIDTHS = [384, 640, 828, 1200, 1920] as const;
+const SHRINKABLE = /^\/(?:cdn|images)\/[^?#]+\.(?:jpe?g|png|webp)$/i;
+
+/** 사진을 이 너비로 줄여 주는 주소. 줄일 수 없는 주소(외부·움직이는 그림 등)면 undefined → 원본을 쓴다. */
+export function photoAt(src: string, width: (typeof PHOTO_WIDTHS)[number]): string | undefined {
+  return SHRINKABLE.test(src) ? `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75` : undefined;
+}
+
+/** 브라우저가 칸 크기에 맞춰 고르게 하는 목록(srcset) */
+export function photoSet(src: string): string | undefined {
+  return SHRINKABLE.test(src) ? PHOTO_WIDTHS.map((w) => `${photoAt(src, w)} ${w}w`).join(', ') : undefined;
+}

@@ -2,6 +2,7 @@ import { Link } from '@/i18n/routing';
 import { type BlogPost, coverOf, displayTitle, postTourSlug } from '@/lib/blog';
 import { cdnMedia } from '@/lib/media';
 import { getTourCatalogEntry } from '@/lib/tour';
+import Photo from './Photo';
 
 /** 블로그 한 줄 — 사진 · 날짜(크게) · 투어 이름 · 제목. 홈과 블로그 목록이 함께 쓴다. */
 export default function LogRow({ post }: { post: BlogPost }) {
@@ -13,8 +14,7 @@ export default function LogRow({ post }: { post: BlogPost }) {
   return (
     <Link href={`/blog/${post.id}`} aria-label={[post.date, tour, title].filter(Boolean).join(' ')}>
       {cover ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="thumb" src={cdnMedia(cover)} alt="" loading="lazy" decoding="async" />
+        <Photo className="thumb" src={cdnMedia(cover)} alt="" sizes="(max-width: 860px) 62vw, 32vw" loading="lazy" decoding="async" />
       ) : (
         <span className="thumb" aria-hidden />
       )}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { cdnMedia } from '@/lib/media';
+import Photo from '@/components/Photo';
 import type { BlogPhoto } from '@/lib/blog';
 
 /**
@@ -62,9 +63,7 @@ function BlogPhotoItem({
           loaded ? 'mx-auto block w-fit max-w-full' : 'block w-full'
         }`}
       >
-        {/* 원격(Supabase) 이미지 — next/image 도메인 설정 회피 위해 img 사용 */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Photo
           ref={ref}
           src={cdnMedia(photo.url)}
           alt={photo.caption || `${title} 사진 ${photo.index + 1}`}

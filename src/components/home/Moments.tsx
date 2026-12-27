@@ -27,17 +27,20 @@ export default function Moments({ free }: { free: FreePhotos }) {
     return (
       <figure key={m.id} className={`m ${m.id}`}>
         <button type="button" data-panel onClick={() => setOpen(i)} aria-label={tGallery('galleryOpenNth', { num: i + 1 })}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`/moments/${m.id}.webp`}
-            srcSet={`/moments/${m.id}-s.webp ${m.sw}w, /moments/${m.id}.webp ${m.w}w`}
-            sizes={sizes}
-            width={m.w}
-            height={m.h}
-            alt={t('momentAlt', { tour: nameOf(m.tour) })}
-            loading="lazy"
-            decoding="async"
-          />
+          <picture>
+            {m.phone && <source media="(max-width: 860px)" srcSet={`/moments/${m.phone}.webp`} />}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/moments/${m.id}.webp`}
+              srcSet={`/moments/${m.id}-s.webp ${m.sw}w, /moments/${m.id}.webp ${m.w}w`}
+              sizes={sizes}
+              width={m.w}
+              height={m.h}
+              alt={t('momentAlt', { tour: nameOf(m.tour) })}
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
         </button>
         <figcaption className="on-water">
           <Link href={`/tours/${m.tour}`}>{nameOf(m.tour)}</Link>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { barHidden, floorHorizon, seaPose, waterZone } from './sea-depth';
+import { BAKED_COUNT, bakedStop, barHidden, floorHorizon, seaPose, waterZone } from './sea-depth';
 
 describe('seaPose — 스크롤 위치를 바닷속 자리로', () => {
   const at = (y: number) => seaPose({ y, vh: 800, floorTop: 8000, home: true });
@@ -70,5 +70,30 @@ describe('barHidden — 바다만 보이는 곳에서 위쪽 띠 숨기기', () 
   it('메뉴를 열었거나 키보드로 들어와 있으면 숨지 않는다', () => {
     expect(barHidden({ ...base, menuOpen: true })).toBe(false);
     expect(barHidden({ ...base, focusInside: true })).toBe(false);
+  });
+});
+
+describe('bakedStop — 휴대폰용 미리 그린 바다의 자리', () => {
+  const at = (y: number, long = 14) => bakedStop({ depth: Math.min(1, y / long), screens: y, home: true });
+
+  it('첫 화면에서 0, 바닥에서 마지막 그림이다', () => {
+    expect(at(0)).toBe(0);
+    expect(at(14)).toBe(BAKED_COUNT - 1);
+  });
+
+  it('내려가는 동안 거꾸로 가거나 두 장 넘게 건너뛰지 않는다(짧은 화면·긴 화면 모두)', () => {
+    for (const long of [6, 14, 30]) {
+      let last = 0;
+      for (let y = 0; y <= long; y += 0.02) {
+        const now = at(y, long);
+        expect(now).toBeGreaterThanOrEqual(last - 1e-9);
+        expect(now - last).toBeLessThan(2);
+        last = now;
+      }
+    }
+  });
+
+  it('홈이 아닌 화면은 고개를 든 그림을 쓰지 않는다', () => {
+    expect(bakedStop({ depth: 0.3, screens: 0, home: false })).toBe(6);
   });
 });

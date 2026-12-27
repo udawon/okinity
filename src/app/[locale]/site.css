@@ -67,6 +67,12 @@ main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   overflow: hidden;
   background: linear-gradient(#0f5c8a, #093a68 45%, #04203f);
 }
+/* 아이폰 Safari 는 떠 있는 주소창 뒤가 100lvh 보다 아래다 — 그 뒤까지 바다가 이어지게 */
+@supports (-webkit-touch-callout: none) {
+  .sea-bg {
+    height: calc(100lvh + 110px);
+  }
+}
 /* 첫 화면은 거북이 영상(.film)이 덮는다. 바다를 그리기 전에는 같은 물색만 */
 .sea-bg.sea-top {
   background: linear-gradient(#0a4f94, #0b5fa6 60%, #0a4a86);
@@ -454,6 +460,9 @@ h2.on-water {
   border-radius: 6px;
   box-shadow: 0 30px 70px rgb(0 20 54 / 0.42);
 }
+.moments .m picture {
+  display: contents;
+}
 .moments .m img {
   width: 100%;
   height: 100%;
@@ -554,7 +563,8 @@ h2.on-water {
   bottom: 24%;
 }
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  /* 휴대폰은 뺀다 — 사진마다 투명도를 바꾸면 내려갈 때 장면이 빠진다 */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
     .moments > :is(.m:not(.cave-two), .stories) {
       animation: rise linear both;
       animation-timeline: view();
@@ -1793,12 +1803,11 @@ h2.on-water {
 .site-bar {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 45;
   height: var(--bar);
   transition: transform 0.32s cubic-bezier(0.3, 0, 0.2, 1), background-color 0.25s;
 }
-.site-bar[data-solid='1'],
-.site-bar:has(.menu-panel) {
+.site-bar[data-solid='1'] {
   background: var(--rub);
 }
 /* 맨 위에서는 띠 없이 바다 위에 글씨만 — 읽히도록 위쪽 물색만 살짝 깊게 */
@@ -1814,34 +1823,211 @@ h2.on-water {
 .sea-bg:not(.sea-top) ~ .site-bar::before {
   display: none;
 }
+.site-bar[data-hidden='1'] {
+  transform: translateY(-100%);
+}
+
+/* ── 메뉴: 떠 있는 띠 ─────────────────────────────────
+   휴대폰·태블릿은 "투어 | 오키니티 소식", PC 는 투어 5종류를 모두 펼쳐 놓는다(SiteNav). */
 .bar-in {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   height: 100%;
   padding: 0 var(--pad);
 }
 .brand {
   flex: none;
-  margin-right: auto;
+  display: flex;
+  align-items: center;
+  min-height: 44px; /* 그림은 작아도 누르는 자리는 손가락만 하게 */
 }
 .bar-side {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
-.desk-nav,
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 99px;
+  background: rgb(6 24 43 / 0.62);
+}
+[data-solid='1'] .pill {
+  background: var(--key);
+}
+.pill > li,
 .lang {
+  position: relative;
+}
+.site-bar .wide {
   display: none;
 }
-.site-bar[data-hidden='1'] {
-  transform: translateY(-100%);
+.pill-item,
+.lang-now {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-radius: 99px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
+}
+.pill-item {
+  padding: 0 13px;
+  font-size: 15px;
+}
+.lang-now {
+  min-width: 40px;
+  padding: 0 4px;
+  font-size: 14px;
+}
+/* 투어와 나머지를 가르는 선 */
+.pill .apart {
+  margin-left: 7px;
+}
+.pill .apart::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 12px;
+  width: 1px;
+  height: 16px;
+  background: rgb(255 255 255 / 0.3);
+}
+:is(.pill-item, .lang-now)[aria-expanded='true'] {
+  background: #fff !important;
+  color: var(--rub);
 }
 
-/* PC(1280px 이상): 띠는 바다 위에 떠 있다. 내려가면 로고와 언어도 같은 남색 조각이 된다 */
+/* 펼친 판 — 투어 전체(.tour-sheet)와 작은 칸(.drop) */
+.tour-sheet,
+.drop {
+  position: absolute;
+  background: var(--rub);
+  /* 얇은 테두리: 같은 남색 칸(예약·포함 사항) 위에 펼쳐도 경계가 보이게 */
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 60px rgb(0 10 30 / 0.45);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.16s, transform 0.16s, visibility 0s 0.16s;
+}
+:is(.tour-sheet, .drop)[data-open] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+@starting-style {
+  .tour-sheet[data-open] {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.tour-sheet {
+  left: 10px;
+  right: 10px;
+  top: calc(100% + 4px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 14px;
+  max-height: calc(100dvh - var(--bar) - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 18px 18px;
+  border-radius: 22px;
+}
+.tour-sheet b {
+  display: block;
+  margin-bottom: 2px;
+  font: 700 18px/1.3 var(--font-title);
+  letter-spacing: -0.04em;
+  transition: color 0.15s;
+}
+.tour-sheet li a {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: -0.04em;
+  color: #dbe6f0;
+}
+.tour-sheet li a:active {
+  color: var(--fin);
+}
+.tour-sheet .go {
+  align-self: end;
+  min-height: 84px;
+  padding: 0 12px;
+  border-radius: 16px;
+  text-align: center;
+  font-size: 18px;
+}
+.tour-sheet .go small {
+  text-wrap: balance;
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+}
+.drop {
+  left: 50%;
+  top: calc(100% + 13px);
+  min-width: 168px;
+  margin-left: -84px;
+  padding: 10px;
+  border-radius: 20px;
+}
+.lang .drop {
+  left: auto;
+  right: 0;
+  margin: 0;
+}
+.drop :is(a, button) {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 17px;
+  line-height: 1.6;
+  letter-spacing: -0.02em;
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color 0.15s;
+}
+.drop :is(a, button):active {
+  background: var(--key);
+}
+.drop [aria-current] {
+  color: var(--fin);
+}
+@media (max-width: 359px) {
+  .brand img {
+    height: 24px;
+  }
+  .pill-item {
+    padding: 0 10px;
+  }
+}
+
+/* PC(1280px 이상): 띠는 바다 위에 떠 있고, 내려가면 로고와 언어도 같은 남색 조각이 된다 */
 @media (min-width: 1280px) {
   :root {
     --bar: 96px;
     --glass: rgb(6 24 43 / 0.62);
+  }
+  .site-bar .wide {
+    display: block;
+  }
+  .site-bar .narrow {
+    display: none;
   }
   .site-bar[data-solid='1'] {
     background: none;
@@ -1870,41 +2056,24 @@ h2.on-water {
   }
   .bar-side {
     justify-self: end;
-    gap: 8px;
   }
   [data-solid='1'] .brand {
     padding: 10px 20px 10px 16px;
   }
   .pill,
+  [data-solid='1'] .pill,
   [data-solid='1'] .brand,
   [data-solid='1'] .lang-now {
     background: var(--glass);
     backdrop-filter: blur(14px) saturate(1.3);
   }
-  .desk-nav,
-  .lang {
-    display: block;
-  }
   .pill {
-    display: flex;
-    align-items: center;
-    gap: 2px;
     padding: 5px;
-    border-radius: 99px;
-  }
-  .pill > li {
-    position: relative;
   }
   .pill-item {
-    display: flex;
-    align-items: center;
     height: 46px;
     padding: 0 clamp(14px, 1.5vw, 24px);
-    border-radius: 99px;
     font-size: 17px;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-    transition: background-color 0.15s, color 0.15s;
   }
   /* 영어·일본어는 메뉴 이름이 길다 — 작은 노트북에서 로고와 붙지 않게 */
   @media (max-width: 1439px) {
@@ -1913,58 +2082,23 @@ h2.on-water {
       font-size: 16px;
     }
   }
-  /* 투어와 나머지를 가르는 선 */
   .pill .apart {
     margin-left: 15px;
   }
   .pill .apart::before {
-    content: '';
-    position: absolute;
     left: -9px;
     top: 14px;
-    width: 1px;
     height: 18px;
-    background: rgb(255 255 255 / 0.3);
-  }
-  .lang {
-    position: relative;
   }
   .lang-now {
     height: 46px;
     min-width: 46px;
     padding: 0 6px;
-    border-radius: 99px;
     font-size: 15px;
-    transition: background-color 0.15s, color 0.15s;
   }
-  :is(.pill-item, .lang-now):is(:hover, [aria-expanded='true']) {
+  :is(.pill-item, .lang-now):hover {
     background: #fff !important;
     color: var(--rub);
-  }
-
-  /* 펼친 판 — 투어 전체(.tour-sheet)와 작은 칸(.drop) */
-  .tour-sheet,
-  .drop {
-    position: absolute;
-    background: var(--rub);
-    /* 얇은 테두리: 같은 남색 칸(예약·포함 사항) 위에 펼쳐도 경계가 보이게 */
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 60px rgb(0 10 30 / 0.45);
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(-6px);
-    transition: opacity 0.16s, transform 0.16s, visibility 0s 0.16s;
-  }
-  :is(.tour-sheet, .drop)[data-open] {
-    visibility: visible;
-    opacity: 1;
-    transform: none;
-    transition-delay: 0s;
-  }
-  @starting-style {
-    .tour-sheet[data-open] {
-      opacity: 0;
-      transform: translateY(-6px);
-    }
   }
   /* 띠와 판 사이 틈 — 마우스가 천천히 건너도 닫히지 않게 */
   :is(.tour-sheet, .drop)::before {
@@ -1977,23 +2111,21 @@ h2.on-water {
     left: var(--pad);
     right: var(--pad);
     top: calc(50% + 40px);
-    display: grid;
     grid-template-columns: repeat(5, auto);
     justify-content: space-between;
     gap: 30px;
-    max-height: calc(100dvh - var(--bar) - 16px);
+    max-height: none;
+    overflow: visible;
     padding: 28px 38px 32px;
     border-radius: 26px;
   }
   .tour-sheet b {
-    display: block;
     margin-bottom: 8px;
-    font: 700 19px/1.3 var(--font-title);
-    letter-spacing: -0.04em;
-    transition: color 0.15s;
+    font-size: 19px;
   }
-  .tour-sheet a {
+  .tour-sheet li a {
     display: block;
+    min-height: 0;
     padding: 7px 0;
     font-size: 16px;
     line-height: 1.6;
@@ -2008,37 +2140,18 @@ h2.on-water {
   .tour-sheet [data-on] a {
     color: #fff;
   }
-  .tour-sheet a:is(:hover, :focus-visible) {
+  .tour-sheet li a:is(:hover, :focus-visible) {
     color: var(--fin);
   }
-  .drop {
-    left: 50%;
-    top: calc(100% + 17px);
-    min-width: 168px;
-    margin-left: -84px;
-    padding: 10px;
-    border-radius: 20px;
-  }
+  .drop,
   .lang .drop {
+    left: 50%;
+    right: auto;
     top: calc(100% + 17px);
-  }
-  .drop :is(a, button) {
-    display: block;
-    width: 100%;
-    padding: 10px 16px;
-    border-radius: 12px;
-    font-size: 17px;
-    line-height: 1.6;
-    letter-spacing: -0.02em;
-    text-align: left;
-    white-space: nowrap;
-    transition: background-color 0.15s;
+    margin-left: -84px;
   }
   .drop :is(a, button):is(:hover, :focus-visible) {
     background: var(--key);
-  }
-  .drop [aria-current] {
-    color: var(--fin);
   }
 }
 
@@ -2094,19 +2207,37 @@ h2.on-water {
     left: 20px;
     bottom: calc(96px + env(safe-area-inset-bottom));
   }
+  /* 첫 화면 영상: 마스크·뒤집기·투명도 없이 영상 한 장만(효과는 영상에 구워 두었다). 아래쪽은 물색 띠로 바다에 잇는다 */
   .film {
-    background: linear-gradient(#022a66, #024a93 30%, #0270bb 62%, #0287cc 78%, #0568a8);
+    height: 150svh;
+    background: none;
+    mask-image: none;
+    animation: none;
   }
-  .film .shot {
-    top: 31svh;
-    right: auto;
-    left: 50%;
-    width: 205vw;
-    transform: translateX(-52%) scaleX(-1);
-    mask-image: linear-gradient(#0000, #000 24%, #000 72%, #0000);
+  .film .shot,
+  .film.own .shot {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 106svh;
+    aspect-ratio: auto;
+    transform: none;
+    mask-image: none;
+    background: linear-gradient(#022a66, #024a93 38%, #0270bb 74%, #0287cc);
+  }
+  .film :is(img, video) {
+    object-position: 50% 34%;
   }
   .film::after {
-    background: linear-gradient(rgb(1 30 74 / 0.4), rgb(1 30 74 / 0) 46%, rgb(1 40 90 / 0) 60%, rgb(1 40 90 / 0.34) 86%);
+    inset: 72svh 0 0;
+    background: linear-gradient(rgb(var(--melt) / 0), rgb(var(--melt)) 34svh, rgb(var(--melt) / 0.72) 48svh, rgb(var(--melt) / 0));
+    --melt: 6 108 184;
+  }
+  /* 넓게 번지는 그림자는 글자가 많을수록 무겁다 */
+  .on-water,
+  .on-water :is(h1, h2, h3, dt),
+  h2.on-water,
+  .log.posts a {
+    text-shadow: 0 1px 4px rgb(0 28 60 / 0.5);
   }
   .moments {
     gap: 30px 12px;
@@ -2178,6 +2309,7 @@ h2.on-water {
   }
   .moments .cave-two button {
     height: 128vw;
+    mask-image: none; /* 위아래를 녹인 사진(cave-two-phone)을 따로 쓴다 */
   }
   .cave-two figcaption {
     position: static;

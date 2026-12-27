@@ -1,4 +1,5 @@
 import type { WaterZone } from '@/lib/sea-depth';
+import { loadPicture, type Picture } from './load-picture';
 
 /**
  * 수심마다 다른 물고기 — 포뇨강사의 영상에서 오려 낸 실제 물고기를 몸이 휘는 모양으로 헤엄치게 한다.
@@ -76,7 +77,7 @@ type Fish = {
 };
 type Bubble = { x: number; y: number; r: number; phase: number; speed: number };
 
-const TURTLE = { w: 400, h: 253, cols: 10, frames: 50 };
+const TURTLE = { cols: 10, rows: 5, frames: 50 }; // 한 장에 50 동작. 휴대폰은 같은 그림의 작은 판(turtle-phone)
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 export type FishState = { zone: WaterZone; depth: number; overSea: boolean; scrollBy: number; textBands: () => [number, number][] };
@@ -90,6 +91,8 @@ export function createFish(canvas: HTMLCanvasElement) {
   let D = 1;
   let S = 1;
   const resize = () => {
+    // 휴대폰은 주소창이 접히고 펴질 때마다 불린다 — 크기가 그대로면 지우고 다시 만들지 않는다
+    if (W === canvas.clientWidth && H === canvas.clientHeight) return;
     W = canvas.clientWidth;
     H = canvas.clientHeight;
     D = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -99,8 +102,16 @@ export function createFish(canvas: HTMLCanvasElement) {
   };
   resize();
 
-  const images: Record<string, HTMLImageElement> = {};
-  const load = (name: string) => (images[name] ??= Object.assign(new Image(), { src: `/sea/fish/${name}.webp` }));
+  const images: Record<string, Picture | null> = {}; // null = 받는 중
+  const load = (name: string): Picture | null => {
+    if (images[name] === undefined) {
+      images[name] = null;
+      loadPicture(`/sea/fish/${name === 'turtle' && S < 1 ? 'turtle-phone' : name}.webp`)
+        .then((picture) => (images[name] = picture))
+        .catch(() => {});
+    }
+    return images[name];
+  };
   const loadZone = (zone: WaterZone) =>
     ZONES[zone].schools.forEach((s) => (s === 'turtle' ? ['turtle'] : s[0]).forEach(load));
 
@@ -110,10 +121,10 @@ export function createFish(canvas: HTMLCanvasElement) {
     const hit = dyed.get(key);
     if (hit) return hit;
     const image = load(name);
-    if (!image.complete || !image.naturalWidth) return null;
+    if (!image) return null;
     const out = document.createElement('canvas');
-    out.width = image.naturalWidth;
-    out.height = image.naturalHeight;
+    out.width = image.width;
+    out.height = image.height;
     const x = out.getContext('2d')!;
     x.drawImage(image, 0, 0);
     x.globalCompositeOperation = 'source-atop';
@@ -142,7 +153,7 @@ export function createFish(canvas: HTMLCanvasElement) {
     const dir: 1 | -1 = hero || Math.random() < 0.5 ? -1 : 1;
     const tint = waterColor(s.depth);
     if (pick === 'turtle') {
-      if (!load('turtle').complete) {
+      if (!load('turtle')) {
         turns[s.zone] = turn; // 그림이 아직 안 왔으면 다음 차례에 다시
         return;
       }
@@ -208,19 +219,29 @@ export function createFish(canvas: HTMLCanvasElement) {
   const sx = scratch.getContext('2d')!;
 
   const drawFish = (f: Fish, t: number, dt: number) => {
-    const image = dye(f.name, f.tint, f.name === 'turtle' ? 0.2 : 0.7 - f.near * 0.5);
+    const turtle = f.name === 'turtle' ? load('turtle') : null;
+    const image = turtle ?? dye(f.name, f.tint, 0.7 - f.near * 0.5);
     if (!image) return;
     c.save();
     c.globalAlpha = f.opacity;
     c.translate(f.x, f.y);
     c.scale(f.dir, 1);
     c.rotate(Math.max(-0.35, Math.min(0.35, ((f.drift + f.pushY) / (f.speed + 60)) * 0.7)));
-    if (f.name === 'turtle') {
+    if (turtle) {
       const last = TURTLE.frames - 1;
       let k = Math.floor(t * 9) % (last * 2);
       if (k > last) k = last * 2 - k;
-      const h = (f.width * TURTLE.h) / TURTLE.w;
-      c.drawImage(image, (k % TURTLE.cols) * TURTLE.w, Math.floor(k / TURTLE.cols) * TURTLE.h, TURTLE.w, TURTLE.h, -f.width / 2, -h / 2, f.width, h);
+      // 큰 그림을 통째로 물들이지 않고, 지금 동작 하나만 작은 자리에서 물들여 옮긴다
+      const w = turtle.width / TURTLE.cols;
+      const h = turtle.height / TURTLE.rows;
+      scratch.width = w;
+      scratch.height = h;
+      sx.drawImage(turtle, (k % TURTLE.cols) * w, Math.floor(k / TURTLE.cols) * h, w, h, 0, 0, w, h);
+      sx.globalCompositeOperation = 'source-atop';
+      sx.fillStyle = `rgba(${f.tint},.2)`;
+      sx.fillRect(0, 0, w, h);
+      const tall = (f.width * h) / w;
+      c.drawImage(scratch, 0, 0, w, h, -f.width / 2, -tall / 2, f.width, tall);
       c.restore();
       return;
     }
