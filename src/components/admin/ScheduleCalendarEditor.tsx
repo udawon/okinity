@@ -74,7 +74,8 @@ export default function ScheduleCalendarEditor({
   const daysInMonth = new Date(y, m + 1, 0).getDate();
   const cells: (number | null)[] = [
     ...Array.from({ length: firstWeekday }, () => null),
-    ...Array.from({ length: daysInMonth }, (_, i) => i + 1)
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+    ...Array.from({ length: (7 - ((firstWeekday + daysInMonth) % 7)) % 7 }, () => null)
   ];
   // 말일 이후도 빈 칸으로 채워 마지막 주의 잔여 영역이 컨테이너 배경(bg-line)으로 노출되지 않게 한다.
   while (cells.length % 7 !== 0) cells.push(null);
@@ -118,28 +119,25 @@ export default function ScheduleCalendarEditor({
     (n, it) => n + (scheduleItemDates(it).length === 0 ? 1 : 0),
     0
   );
-  const navBtn = 'rounded-button border border-line px-3 py-1.5 text-sm text-muted hover:text-ink';
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
       {/* 캘린더 */}
       <div>
         {/* 월 네비 */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => shift(-1)} className={navBtn}>
-            ‹ 이전 달
+        <div className="month">
+          <button type="button" onClick={() => shift(-1)} aria-label="이전 달">
+            ‹
           </button>
-          <button
-            type="button"
-            onClick={() => setYm({ y: ty, m: tm - 1 })}
-            className={navBtn}
-          >
-            오늘
+          <h2>{monthTitle}</h2>
+          <button type="button" onClick={() => shift(1)} aria-label="다음 달">
+            ›
           </button>
-          <button type="button" onClick={() => shift(1)} className={navBtn}>
-            다음 달 ›
-          </button>
-          <span className="ml-1 text-base font-semibold text-ink">{monthTitle}</span>
+          {(y !== ty || m !== tm - 1) && (
+            <button type="button" className="now-month" onClick={() => setYm({ y: ty, m: tm - 1 })}>
+              이번 달로
+            </button>
+          )}
         </div>
 
         {/* 요일 헤더 */}
@@ -166,20 +164,20 @@ export default function ScheduleCalendarEditor({
                 type="button"
                 onClick={() => select(key)}
                 aria-pressed={isSelected}
-                className={`min-h-[84px] cursor-pointer p-1.5 text-left align-top transition-colors sm:min-h-[104px] ${
+                className={`min-h-[84px] flex cursor-pointer flex-col items-start p-1.5 text-left transition-colors sm:min-h-[104px] ${
                   isSelected
                     ? 'bg-brand-light ring-2 ring-inset ring-brand'
                     : 'bg-surface hover:bg-bg/60'
                 }`}
               >
                 <span
-                  className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-xs ${
+                  className={`day-no ${
                     isToday ? 'bg-brand font-semibold text-brand-contrast' : 'text-ink'
                   }`}
                 >
                   {day}
                 </span>
-                <span className="mt-1 block space-y-0.5">
+                <span className="mt-1 block w-full space-y-0.5">
                   {idxs.slice(0, 3).map((idx) => {
                     const it = items[idx];
                     const sw = swatchOf(it.status);
@@ -187,7 +185,7 @@ export default function ScheduleCalendarEditor({
                       <span
                         key={idx}
                         title={it.program}
-                        className="block truncate rounded px-1 py-0.5 text-[10px] leading-tight text-ink"
+                        className="chip-s block text-ink"
                         style={{ backgroundColor: `${sw}26`, borderLeft: `3px solid ${sw}` }}
                       >
                         {it.program || '휴무'}
@@ -195,7 +193,7 @@ export default function ScheduleCalendarEditor({
                     );
                   })}
                   {idxs.length > 3 && (
-                    <span className="block text-[10px] text-muted">+{idxs.length - 3}건</span>
+                    <span className="chip-s block text-muted">+{idxs.length - 3}건</span>
                   )}
                 </span>
               </button>
@@ -209,7 +207,7 @@ export default function ScheduleCalendarEditor({
             <span key={o.value} className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden
-                className="h-2 w-2 rounded-full"
+                className="h-3 w-3 rounded-full"
                 style={{ backgroundColor: o.swatch }}
               />
               {o.label}
@@ -220,7 +218,7 @@ export default function ScheduleCalendarEditor({
         {/* 시작일 없는 항목 경고 — 캘린더에 안 보인 채 저장 시 제외되는 것을 인지시킨다 */}
         {datelessCount > 0 && (
           <p className="mt-2 text-xs text-amber-600">
-            시작일이 없는 항목 {datelessCount}건은 캘린더에 표시되지 않으며 저장 시 제외됩니다.
+            시작일이 없는 항목 {datelessCount}건은 달력에 안 보이고 저장할 때 빠져요.
             목록 보기에서 확인하세요.
           </p>
         )}
@@ -230,7 +228,7 @@ export default function ScheduleCalendarEditor({
       <div className="rounded-card border border-line bg-surface p-4">
         {!selected ? (
           <p className="text-sm text-muted">
-            날짜를 클릭하면 그 날짜의 일정을 추가·수정할 수 있습니다.
+            날짜를 누르면 여기서 적고 고쳐요.
           </p>
         ) : (
           <div className="space-y-4">

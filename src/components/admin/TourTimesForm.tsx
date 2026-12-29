@@ -62,8 +62,7 @@ export default function TourTimesForm({
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">
-        시간대를 비워두면 예약 폼에 &lsquo;개별 문의&rsquo;로 표시됩니다. 입력한 텍스트가 그대로
-        선택지가 됩니다(항목당 {MAX_TIME_LEN}자 이내).
+        비워 두면 예약할 때 ‘개별 문의’로 보여요. 적은 글이 그대로 고를 것이 돼요(하나에 {MAX_TIME_LEN}자까지).
       </p>
 
       {ACTIVITIES.map((a) => (

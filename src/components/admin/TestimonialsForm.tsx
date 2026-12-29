@@ -48,12 +48,12 @@ export default function TestimonialsForm({
     <div className="space-y-4">
       <div>
         <label className="block text-sm font-medium text-ink">
-          섹션 제목 (선택) <span className="font-normal text-muted">· Enter로 줄바꿈</span>
+          구역 제목
         </label>
         <textarea
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="비우면 기본: 다녀온 분들의 이야기"
+          placeholder="비우면 다녀온 분들의 이야기"
           disabled={disabled}
           rows={2}
           className={`mt-1 ${textareaCls}`}
@@ -128,9 +128,6 @@ export default function TestimonialsForm({
         </button>
         <SaveStatusBadge status={status} />
       </div>
-      <p className="text-xs text-muted">
-        후기를 모두 비우고 저장하면 기본 샘플 후기가 표시됩니다. (en/日 페이지는 번역본이 표시됩니다)
-      </p>
     </div>
   );
 }

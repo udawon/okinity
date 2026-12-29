@@ -25,7 +25,7 @@ type HeroDefaults = {
 
 const labelCls = 'block text-sm font-medium text-ink';
 
-/** 영역 표시/숨김 체크박스. 체크=표시(name=on). 끄면 해당 Hero 블록을 전 언어에서 숨김. */
+/** 영역 표시/숨김 체크박스. 체크=표시(name=on). 끄면 해당 첫 화면 글을 전 언어에서 숨김. */
 function ShowToggle({
   name,
   defaultShown,
@@ -88,9 +88,9 @@ export default function HeroForm({
   return (
     <form action={action} className="space-y-4">
       <div>
-        <label className={labelCls}>배경 이미지 / 동영상</label>
+        <label className={labelCls}>바다 사진이나 영상</label>
         <p className="mb-2 mt-0.5 text-xs text-muted">
-          비워두면 기본 이미지가 사용됩니다. 동영상은 자동재생(무음 루프)됩니다. 이미지인지 동영상인지는 올린 파일로 자동 판별합니다.
+          비우면 거북이 영상이 보여요. 영상은 소리 없이 저절로 되풀이돼요.
         </p>
         <MediaInput name="mediaUrl" prefix="hero" defaultUrl={defaults.mediaUrl} disabled={disabled} />
       </div>
@@ -98,7 +98,7 @@ export default function HeroForm({
       <div>
         <div className="flex items-center justify-between">
           <label className={labelCls} htmlFor="hero-eyebrow">
-            작은 라벨 (eyebrow)
+            제목 위 작은 글
           </label>
           <ShowToggle name="showEyebrow" defaultShown={!defaults.hideEyebrow} disabled={disabled} />
         </div>
@@ -106,7 +106,7 @@ export default function HeroForm({
           id="hero-eyebrow"
           name="eyebrow"
           defaultValue={defaults.eyebrow}
-          placeholder="비우면 기본 문구"
+          placeholder="비우면 처음 글"
           disabled={disabled}
           className={inputCls}
         />
@@ -117,13 +117,13 @@ export default function HeroForm({
           제목
         </label>
         <p className="mb-1 mt-0.5 text-xs text-muted">
-          줄바꿈(Enter)으로 여러 줄. 줄이 2개 이상이면 마지막 줄이 강조색(오션)으로 표시됩니다.
+          엔터로 줄을 나눠요.
         </p>
         <textarea
           id="hero-title"
           name="title"
           defaultValue={defaults.title}
-          placeholder="비우면 기본 문구"
+          placeholder="비우면 처음 글"
           disabled={disabled}
           rows={2}
           className={`${inputCls} !rounded-card`}
@@ -133,16 +133,16 @@ export default function HeroForm({
       <div>
         <div className="flex items-center justify-between">
           <label className={labelCls} htmlFor="hero-subtitle">
-            부제
+            소개
           </label>
           <ShowToggle name="showSubtitle" defaultShown={!defaults.hideSubtitle} disabled={disabled} />
         </div>
-        <p className="mb-1 mt-0.5 text-xs text-muted">줄바꿈(Enter) 가능.</p>
+        <p className="mb-1 mt-0.5 text-xs text-muted">엔터로 줄을 나눠요.</p>
         <textarea
           id="hero-subtitle"
           name="subtitle"
           defaultValue={defaults.subtitle}
-          placeholder="비우면 기본 문구"
+          placeholder="비우면 처음 글"
           disabled={disabled}
           rows={2}
           className={`${inputCls} !rounded-card`}
@@ -150,8 +150,8 @@ export default function HeroForm({
       </div>
 
       <div>
-        <label className={labelCls}>CTA 버튼 문구</label>
-        <p className="mb-1 mt-0.5 text-xs text-muted">비우면 기본(예약하기 / 둘러보기). 링크는 고정.</p>
+        <label className={labelCls}>단추 글</label>
+        <p className="mb-1 mt-0.5 text-xs text-muted">단추가 가는 곳은 그대로예요.</p>
         <div className="grid gap-2 sm:grid-cols-2">
           <input
             name="ctaReserve"
@@ -172,10 +172,10 @@ export default function HeroForm({
 
       <div>
         <div className="flex items-center justify-between">
-          <label className={labelCls}>신뢰 배지 (최대 3개)</label>
+          <label className={labelCls}>강조 글 (세 개까지)</label>
           <ShowToggle name="showBadges" defaultShown={!defaults.hideBadges} disabled={disabled} />
         </div>
-        <p className="mb-1 mt-0.5 text-xs text-muted">하단 작은 배지 문구. 비우면 기본값.</p>
+        <p className="mb-1 mt-0.5 text-xs text-muted">소개 아래 한 줄로 보여요. 비우면 처음 글이 보여요.</p>
         <div className="grid gap-2 sm:grid-cols-3">
           <input
             name="badge1"
@@ -207,7 +207,7 @@ export default function HeroForm({
           disabled={disabled || saving}
           className="rounded-button bg-brand px-5 py-2.5 text-sm font-semibold text-brand-contrast hover:bg-brand-dark disabled:opacity-50"
         >
-          {saving ? '저장 중…' : 'Hero 저장'}
+          {saving ? '저장 중…' : '첫 화면 저장'}
         </button>
         <SaveStatusBadge status={status} />
       </div>

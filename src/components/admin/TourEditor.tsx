@@ -240,7 +240,7 @@ export default function TourEditor({
               disabled={disabled}
               className="h-4 w-4"
             />
-            상세 내용 공개 (체크 해제 시 상세 페이지는 기본 정보 + 예약 문의만 노출 · 모든 언어에 적용)
+            손님에게 보이기 (끄면 모든 언어에서 기본 정보와 예약 문의만 보여요)
           </label>
         ) : (
           <p data-part="basic" className="mt-3 rounded-card border border-line bg-bg/40 p-3 text-xs text-muted">
@@ -320,9 +320,9 @@ export default function TourEditor({
             />
             <p className={hintCls}>
               <Link href="/admin/tour-times" className="text-brand hover:underline">
-                투어 시간대
+                출발 시간
               </Link>
-              가 입력돼 있으면 그 시간이 우선 표시돼요.
+              을 적어 두면 그 시간이 먼저 보여요.
             </p>
           </div>
         </div>

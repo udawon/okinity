@@ -57,13 +57,13 @@ const TOUR_TEXT: Record<string, [string, boolean?, number?]> = { summary: ['투�
 
 const GO: Record<string, [string, string, string]> = {
   schedule: ['/admin/schedule', '예약 달력', '날짜와 쉬는 날은 “일정 · 쉬는 날”에서 바꿔요.'],
-  badges: ['/admin/content', '첫 화면 강조 글', '세 개가 한 묶음이라 “홈”의 첫 화면에서 함께 고쳐요.'],
+  badges: ['/admin/content#hero', '첫 화면 강조 글', '세 개가 한 묶음이라 “홈”의 첫 화면에서 함께 고쳐요.'],
   times: ['/admin/tour-times', '출발 시간', '출발 시간은 투어마다 “출발 시간”에서 정해요.'],
-  reviews: ['/admin/content', '손님 후기', '구글 지도에 손님이 쓴 후기라 여기서 고칠 수 없어요. 후기를 불러오지 못할 때 대신 보일 글만 적을 수 있어요.'],
+  reviews: ['/admin/content#reviews', '손님 후기', '구글 지도에 손님이 쓴 후기라 여기서 고칠 수 없어요. 후기를 불러오지 못할 때 대신 보일 글만 적을 수 있어요.'],
   notices: ['/admin/tour-notices', '환불 · 안전 안내', '모든 투어에 함께 쓰는 글이라 한 곳에서 고쳐요. 고치면 모든 투어에서 바뀌어요.'],
   classes: ['/admin/tours/trial-fishing-4h', '낚시 배', '낚시 투어 네 개가 함께 쓰는 글이에요. 투어 상세 맨 아래에서 고쳐요.'],
   faq: ['/admin/geo', '자주 묻는 질문', '“AI 노출 › 빠진 질문”에서 쓴 답이에요.'],
-  gallery: ['/admin/content', '갤러리', '사진을 더 넣거나 순서를 바꾸는 일은 “홈”의 갤러리에서 해요.']
+  gallery: ['/admin/content#gallery', '갤러리', '사진을 더 넣거나 순서를 바꾸는 일은 “홈”의 갤러리에서 해요.']
 };
 
 const index = (s: string | undefined, max: number): number | null => (s && /^\d{1,3}$/.test(s) && Number(s) < max ? Number(s) : null);
