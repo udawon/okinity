@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { ScheduleItem, ScheduleStatus } from '@/lib/content';
 import { scheduleItemDates } from '@/lib/schedule-range';
 
@@ -74,8 +74,7 @@ export default function ScheduleCalendarEditor({
   const daysInMonth = new Date(y, m + 1, 0).getDate();
   const cells: (number | null)[] = [
     ...Array.from({ length: firstWeekday }, () => null),
-    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
-    ...Array.from({ length: (7 - ((firstWeekday + daysInMonth) % 7)) % 7 }, () => null)
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1)
   ];
   // 말일 이후도 빈 칸으로 채워 마지막 주의 잔여 영역이 컨테이너 배경(bg-line)으로 노출되지 않게 한다.
   while (cells.length % 7 !== 0) cells.push(null);
@@ -86,9 +85,12 @@ export default function ScheduleCalendarEditor({
       return { y: d.getFullYear(), m: d.getMonth() };
     });
 
+  const panel = useRef<HTMLDivElement>(null);
   const select = (key: string) => {
     setSelected(key);
     setDraft({ program: '', status: 'tour', endDate: '' });
+    // 폰에서는 적는 칸이 달력 아래라 안 보인다 — 바로 데려간다
+    if (window.innerWidth < 1024) requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'center' }));
   };
 
   // 편집 중 항목의 날짜가 바뀌어 더 이상 선택 날짜를 덮지 않으면 선택(과 표시 월)이 항목을
@@ -225,7 +227,7 @@ export default function ScheduleCalendarEditor({
       </div>
 
       {/* 편집 패널 — 데스크톱 우측, 좁은 화면은 아래 */}
-      <div className="rounded-card border border-line bg-surface p-4">
+      <div ref={panel} className="rounded-card border border-line bg-surface p-4">
         {!selected ? (
           <p className="text-sm text-muted">
             날짜를 누르면 여기서 적고 고쳐요.
@@ -236,7 +238,7 @@ export default function ScheduleCalendarEditor({
 
             {/* 이 날짜를 덮는 기존 일정 */}
             {covering.length === 0 ? (
-              <p className="text-sm text-muted">이 날짜에 등록된 일정이 없습니다.</p>
+              <p className="text-sm text-muted">이날은 아직 비어 있어요.</p>
             ) : (
               <div className="space-y-2">
                 {covering.map((idx) => {
@@ -256,7 +258,7 @@ export default function ScheduleCalendarEditor({
                             onPatch(idx, { status: e.target.value as ScheduleStatus })
                           }
                           disabled={disabled}
-                          className={`${inputCls} app-select app-select-light min-w-0 flex-1`}
+                          className={`${inputCls} app-select app-select-light min-w-[11rem] flex-1`}
                         >
                           {KIND_OPTS.map((o) => (
                             <option key={o.value} value={o.value}>
@@ -276,7 +278,7 @@ export default function ScheduleCalendarEditor({
                       <input
                         value={it.program}
                         onChange={(e) => onPatch(idx, { program: e.target.value })}
-                        placeholder="달력에 그대로 표시됩니다 (예: 케라마 전세투어)"
+                        placeholder="예: 케라마 전세투어"
                         disabled={disabled}
                         className={`${inputCls} w-full`}
                       />
@@ -327,7 +329,7 @@ export default function ScheduleCalendarEditor({
               <input
                 value={draft.program}
                 onChange={(e) => setDraft((d) => ({ ...d, program: e.target.value }))}
-                placeholder="내용 (예: 케라마 전세투어 · 예약 불가는 비워도 됨)"
+                placeholder="예: 케라마 전세투어"
                 disabled={disabled}
                 className={`${inputCls} w-full`}
               />
@@ -339,7 +341,7 @@ export default function ScheduleCalendarEditor({
                     setDraft((d) => ({ ...d, status: e.target.value as ScheduleStatus }))
                   }
                   disabled={disabled}
-                  className={`${inputCls} app-select app-select-light min-w-0 flex-1`}
+                  className={`${inputCls} app-select app-select-light min-w-[11rem] flex-1`}
                 >
                   {KIND_OPTS.map((o) => (
                     <option key={o.value} value={o.value}>

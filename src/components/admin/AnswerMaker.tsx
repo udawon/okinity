@@ -7,6 +7,7 @@ import { aiEye, type EyeId } from '@/lib/ai-eye';
 import { freshWords } from '@/lib/fact-guard';
 import { safeAction } from '@/lib/safe-action';
 import { fillLooks, type SiteFact } from '@/lib/site-facts';
+import { showFrom } from './show-from';
 
 /** 빠진 질문에 답 쓰기 — 이미 적힌 사실을 누르면 답에 들어가고, 다시 누르면 빠진다. */
 export default function AnswerMaker({
@@ -58,7 +59,7 @@ export default function AnswerMaker({
     setBusy('');
     if (res.error) return setError(res.error);
     setDone(kind);
-    requestAnimationFrame(() => top.current?.scrollIntoView({ block: 'start' }));
+    requestAnimationFrame(() => showFrom(top.current));
   }
 
   async function draft() {
@@ -83,7 +84,7 @@ export default function AnswerMaker({
 
   if (done)
     return (
-      <div ref={top} className="now scroll-mt-24">
+      <div ref={top} className="now">
         <p className="why">{done === 'post' ? '손님 화면에 올렸어요' : done === 'down' ? '손님 화면에서 내렸어요' : '아직 손님에게는 안 보여요'}</p>
         <h2>{done === 'post' ? '다음 달에 물어보면 달라졌는지 알 수 있어요' : done === 'down' ? '답은 지우지 않고 남겨 두었어요' : '쓰던 답을 남겨 두었어요'}</h2>
         <div className="do">
@@ -110,7 +111,7 @@ export default function AnswerMaker({
     );
 
   return (
-    <div ref={top} className="scroll-mt-24">
+    <div ref={top} >
       <div className="now">
         <h2 className="small">“{ask}”</h2>
         {missed && (

@@ -31,7 +31,7 @@ export default function InquiryAnswer({ id, name, contact }: { id: string; name:
   return (
     <>
       <div className="do">
-        <button type="button" className="act" disabled={pending} onClick={() => change('confirmed')}>
+        <button type="button" className="act" disabled={pending} onClick={() => window.confirm(`${name} 님의 예약을 확정할까요?`) && change('confirmed')}>
           {pending ? '바꾸는 중…' : '확정하기'}
         </button>
         {phone ? (
@@ -60,7 +60,7 @@ export default function InquiryAnswer({ id, name, contact }: { id: string; name:
             if (window.confirm(`${name} 님의 문의를 취소로 바꿀까요?`)) change('canceled');
           }}
         >
-          취소로
+          취소하기
         </button>
         <Link className="act2 quiet list" href="/admin/reservations">
           예약 목록에서 보기

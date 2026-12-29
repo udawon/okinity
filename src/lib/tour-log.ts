@@ -64,8 +64,10 @@ export function logText(log: TourLog): string {
   const entry = getTourCatalogEntry(log.slug);
   const first: string[] = [];
   const when = koDateLabel(log.date);
-  const where = log.places.length ? `${withAnd(log.places)}에서 ` : '';
-  if (entry) first.push(where ? `${when}, ${where}${object(entry.name)} 진행했어요.` : `${when} ${entry.name} 기록이에요.`);
+  // 투어 이름에 이미 들어 있는 곳은 되풀이하지 않는다("푸른동굴에서 푸른동굴 스노클링")
+  const said = log.places.every((p) => entry?.name.includes(p));
+  const where = log.places.length && !said ? `${withAnd(log.places)}에서 ` : '';
+  if (entry) first.push(log.places.length ? `${when}, ${where}${object(entry.name)} 진행했어요.` : `${when} ${entry.name} 기록이에요.`);
   else first.push(where ? `${when}, ${where}투어를 진행했어요.` : `${when} 투어 기록이에요.`);
 
   const sea: string[] = [];

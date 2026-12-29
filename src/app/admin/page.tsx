@@ -261,7 +261,7 @@ function Now({ view, children }: { view: View; children?: ReactNode }) {
   return (
     <section className="now">
       <p className="why">{view.why}</p>
-      <h2>{view.title}</h2>
+      <h2 className={view.title.length > 18 ? 'small' : undefined}>{view.title}</h2>
       {view.facts && (
         <p className="facts">
           {view.facts.map((f) => (

@@ -39,7 +39,7 @@ export default async function AdminGeoPage() {
           <p className="why">
             {monthName(first.month)}에 물었더니 AI {first.asked.length}곳이 우리를 못 찾은 질문
           </p>
-          <h2>“{askGuide(first.question).ask}”</h2>
+          <h2 className="small">“{askGuide(first.question).ask}”</h2>
           {first.rivals.length > 0 && <p className="say">대신 나온 곳: {first.rivals.slice(0, 5).join(', ')}</p>}
           <div className="do">
             <Link href={answerHref(first.question)} className="act">
@@ -105,7 +105,7 @@ export default async function AdminGeoPage() {
         <p className="tally">
           {monthName(latest.month)} 기록: 질문 <b>{asked}</b>개를 모두 <b>{latest.total.checks}</b>번 물어 이름이 나온 것 <b>{latest.total.mentioned}</b>번, 출처로 나온 것{' '}
           <b>{latest.total.cited}</b>번, 추천한 것 <b>{latest.total.recommended}</b>번.{' '}
-          <Link href="/admin/geo/check#months" className="underline underline-offset-4">
+          <Link href="/admin/geo/check#months" className="inline-block py-2.5 underline underline-offset-4">
             달마다 보기
           </Link>
         </p>

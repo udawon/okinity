@@ -11,6 +11,7 @@ import { TOUR_CATALOG, getTourCatalogEntry } from '@/lib/tour';
 import { LOG_MET, LOG_PLACES, LOG_SIGHTS, LOG_WAVES, emptyLog, logSource, logText, logTitle, type TourLog } from '@/lib/tour-log';
 import { uploadMediaFile } from '@/lib/upload-client';
 import AiEye from './AiEye';
+import { showFrom } from './show-from';
 
 type Shot = {
   key: string;
@@ -93,7 +94,7 @@ export default function LogMaker({
   const go = (next: typeof step) => {
     setStep(next);
     setError('');
-    requestAnimationFrame(() => top.current?.scrollIntoView({ block: 'start' }));
+    requestAnimationFrame(() => showFrom(top.current));
   };
 
   function send(shot: Shot) {
@@ -168,7 +169,7 @@ export default function LogMaker({
 
   if (step === 'done')
     return (
-      <div ref={top} className="now scroll-mt-24">
+      <div ref={top} className="now">
         <p className="why">{savedAs ? '올렸어요' : '아직 손님에게는 안 보여요'}</p>
         <h2>{savedAs ? '수고하셨어요!' : '나중에 올릴 글로 두었어요'}</h2>
         <p className="facts">
@@ -198,7 +199,7 @@ export default function LogMaker({
   if (step === 'read') {
     const fresh = before === null ? [] : freshWords(text, `${logSource(log)}\n${log.words}\n${before}`);
     return (
-      <div ref={top} className="grid max-w-[1000px] scroll-mt-24 gap-8 min-[900px]:grid-cols-[minmax(0,1fr)_340px]">
+      <div ref={top} className="grid max-w-[1000px] gap-8 min-[900px]:grid-cols-[minmax(0,1fr)_340px]">
         <div>
           <h2 className="q">
             이렇게 올라가요 <small>고칠 곳은 바로 고치세요</small>
@@ -263,7 +264,7 @@ export default function LogMaker({
   }
 
   return (
-    <div ref={top} className="log max-w-[820px] scroll-mt-24">
+    <div ref={top} className="log max-w-[820px]">
       {kept && (
         <div className="mb-8 flex flex-wrap items-center gap-3 border-l-4 border-brand pl-4">
           <p className="flex-1 basis-60">
@@ -414,8 +415,9 @@ export default function LogMaker({
         <textarea id="words" className="box" rows={4} value={log.words} onChange={(e) => set({ words: e.target.value })} placeholder="예) 물을 무서워하던 분이 마지막엔 먼저 들어가셨어요." />
       </section>
 
-      <div className="final">
-        <button type="button" className="act" onClick={read} disabled={!log.slug}>
+      {/* 사진을 고르기 전에는 노란 단추가 "사진 고르기" 하나뿐이게 */}
+      <div className="final" data-idle={shots.length ? undefined : ''}>
+        <button type="button" className={shots.length ? 'act' : 'act2'} onClick={read} disabled={!log.slug}>
           글 보기
         </button>
         {!log.slug && <p className="note">어떤 투어였는지만 고르면 돼요.</p>}

@@ -236,7 +236,7 @@ h1, h2, h3 { letter-spacing: -0.035em; }
   line-height: 1.4;
 }
 .practice b { font-weight: 800; }
-.practice button { min-height: 32px; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
+.practice button { min-height: 44px; margin-block: -7px; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
 
 /* ── 단추 ─────────────────────────────────────────── */
 .act {
@@ -379,6 +379,8 @@ h1, h2, h3 { letter-spacing: -0.035em; }
   .practice { justify-content: space-between; flex-wrap: nowrap; }
   .practice .more { display: none; }
   .now .list { display: none; }
+  .now .facts span:first-child { display: block; }
+  .now .facts span:first-child::after { content: none; }
   .now .act2 { flex: 1 1 auto; }
   .belt { display: flex; justify-content: center; padding: 0 10px; }
   .belt .home, .belt .side { display: none; }
@@ -404,10 +406,10 @@ h1, h2, h3 { letter-spacing: -0.035em; }
     display: flex;
   }
   /* 엄지 단추 뒤로 글이 비쳐 겹쳐 보이지 않게 */
-  .thumb::before {
+  .deck:has(.thumb)::after {
     content: '';
     position: fixed;
-    z-index: -1;
+    z-index: 38;
     inset: auto 0 0;
     height: calc(92px + env(safe-area-inset-bottom));
     background: linear-gradient(#f5f9fc00, #f5f9fc 34%);
@@ -490,7 +492,7 @@ h1, h2, h3 { letter-spacing: -0.035em; }
 .shot[data-wait] :is(img, video) { opacity: 0.55; }
 .shot .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--fin); transform-origin: 0 50%; }
 .shot .off { position: absolute; top: 0; right: 0; width: 44px; height: 44px; color: #fff; font-size: 26px; line-height: 1; text-shadow: 0 0 6px #000, 0 0 2px #000; }
-.shot .lead { position: absolute; left: 0; bottom: 0; min-height: 36px; padding: 0 12px; border-radius: 0 12px 0 0; background: rgb(6 24 43 / 0.78); color: #fff; font-size: 14px; }
+.shot .lead { position: absolute; left: 0; bottom: 0; min-height: 44px; padding: 0 14px; border-radius: 0 12px 0 0; background: rgb(6 24 43 / 0.78); color: #fff; font-size: 14px; }
 .shot .lead:disabled { background: var(--fin); color: var(--ink); font-weight: 800; }
 .shot[data-wait] .lead { display: none; }
 .shot .again { position: absolute; inset: 0; background: rgb(120 16 10 / 0.82); color: #fff; font-weight: 800; font-size: 16px; }
@@ -529,6 +531,7 @@ h1, h2, h3 { letter-spacing: -0.035em; }
   .paper { margin-inline: -6px; padding: 22px 18px 16px; }
   /* 올리는 단추는 엄지 자리에 붙어 다닌다 */
   .final { position: sticky; z-index: 30; bottom: 0; margin: 34px calc(var(--pad) * -1) 0; padding: 16px var(--pad) calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(#f5f9fc00, #f5f9fc 14px); }
+  .final[data-idle] { position: static; background: none; }
   .final { flex-wrap: wrap; gap: 10px; }
   .final .act { flex: 1 1 200px; min-height: 66px; font-size: 21px; padding: 0 12px; }
   .final .act2 { padding: 0 18px; min-height: 60px; }
@@ -613,6 +616,23 @@ h1, h2, h3 { letter-spacing: -0.035em; }
   /* 폰에서는 이름과 날짜만 — 적는 칸은 자세히를 눌러야 열린다 */
   .s-row:not([data-open]) :is(.s-date, .s-money) { display: none; }
   .s-row:not([data-open]) .s-sum { display: block; margin-top: 4px; font-size: 17px; font-weight: 800; }
+  .s-row dl { grid-template-columns: 1fr 1fr; }
+  .s-row dl > div:has(a, [data-long]) { grid-column: 1 / -1; }
+  .floor :is(button, summary):not(.practice *) { min-height: 44px; }
+  .floor :is(dd, td) a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* 전체 목록 — 표 대신 한 사람씩 */
+  .floor .inq { overflow: visible; background: none; box-shadow: none; border-width: 2px 0 0; border-color: var(--ink) !important; border-radius: 0; }
+  .inq table { min-width: 0 !important; }
+  .inq :is(table, tbody) { display: block; }
+  .inq thead { display: none; }
+  .inq tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; padding: 16px 0; background: none !important; }
+  .inq td { display: block; min-width: 0 !important; padding: 5px 0 !important; text-align: left !important; white-space: normal !important; overflow-wrap: anywhere; }
+  .inq td::before { content: attr(data-l); display: block; font-size: 15px; color: var(--soft); }
+  .inq td:is([data-l='이름'], [data-l='상품'], [data-l='이메일'], [data-l='연락처'], [data-l='확정일'], [data-l='요청사항'], [data-l='메모']) { grid-column: 1 / -1; }
+  .inq td[data-l='이름'] { order: -2; font-size: 21px; font-weight: 800; }
+  .inq td[data-l='상품'] { order: -1; }
+  .inq td:is([data-l='이름'], [data-l='상품'])::before { content: none; }
+  .inq td[data-l='관리'] > div { justify-content: flex-start; }
   .chip-s > span:first-child:not(:last-child) { display: block; margin: 0; white-space: nowrap; font-size: 12px; }
   .chip-s { padding: 1px 0 1px 3px; border-radius: 3px; font-size: 12.5px; letter-spacing: -0.06em; white-space: normal; word-break: break-all; }
   .floor .grid-cols-7 > * { padding: 3px !important; }
