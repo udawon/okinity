@@ -55,8 +55,9 @@ export function siteFacts(guide: AskGuide, tours: { slug: string; detail: TourDe
       return r ? `만${r.min}세 ~ 만${r.max}세` : '';
     })();
     if (age) add(`${of}참여할 수 있는 나이는 ${age}${josa(age, '이에요', '예요')}.`, name, 'age');
-    if (d.duration.trim()) add(`${of}시간은 ${d.duration.trim()} 걸려요.`, name, 'time');
-    const price = [d.price.trim(), d.priceMiddle.trim() && `미들 클래스 ${d.priceMiddle.trim()}`, d.priceLuxury.trim() && `럭셔리 클래스 ${d.priceLuxury.trim()}`].filter(Boolean).join(', ');
+    const time = d.duration.trim();
+    if (time) add(`${of}시간은 ${/[다요]\.?$/.test(time) ? sentence(time) : /가능$/.test(time) ? `${time}해요.` : `${time} 걸려요.`}`, name, 'time');
+    const price = [/본문\s?참조/.test(d.price) ? '' : d.price.trim(), d.priceMiddle.trim() && `미들 클래스 ${d.priceMiddle.trim()}`, d.priceLuxury.trim() && `럭셔리 클래스 ${d.priceLuxury.trim()}`].filter(Boolean).join(', ');
     // 가격은 앞세우지 않는다 — 물음이 가격을 찾을 때만
     if (price && guide.looks.includes('price')) add(`${of}요금은 ${price}${josa(price, '이에요', '예요')}.`, name, 'price');
     const included = splitLines(d.included).join(', ');

@@ -17,15 +17,15 @@ import type { Inquiry, InquiryStatus, InquiryStore, NewInquiry } from './inquiri
 const recent = new Map<string, string>();
 const RECENT_MAX = 80;
 
-const box = unstable_cache(
-  async (key: string): Promise<string> => {
-    const value = recent.get(key);
-    if (value === undefined) throw new Error('연습 기록 없음');
-    return value;
-  },
-  ['okinity-practice'],
-  { revalidate: false }
-);
+const fromRecent = async (key: string): Promise<string> => {
+  const value = recent.get(key);
+  if (value === undefined) throw new Error('연습 기록 없음');
+  return value;
+};
+// unstable_cache는 함수의 글자(toString)까지 열쇠에 섞는다. 실제 빌드에서는 그 글자가 화면 묶음마다 다르게 줄어들어
+// 저장한 곳과 읽는 곳의 열쇠가 어긋난다 → 이름을 고정한다(2026-12-29 빌드 시험에서 저장이 사라지던 까닭).
+fromRecent.toString = () => 'okinity-practice';
+const box = unstable_cache(fromRecent, ['okinity-practice'], { revalidate: false });
 
 async function put(key: string, value: string): Promise<void> {
   recent.set(key, value);

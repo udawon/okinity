@@ -39,6 +39,14 @@ describe('사이트에 이미 적힌 것', () => {
     expect(f.join()).not.toMatch(/환불|취소|★|\*/);
     expect(facts('오키나와에 한국인이 운영하는 다이빙샵 있어?').map((x) => x.text)).toContain('예약 상담부터 현장 안내까지 모두 한국어로 진행합니다.');
   });
+  it('저장된 값이 이미 문장이거나 "본문참조"여도 말이 되게 잇는다', () => {
+    const say = (duration: string, price = '') =>
+      siteFacts(askGuide('오키나와 푸른동굴 스노클링 업체 추천해줘'), [{ slug: 'blue-cave-snorkeling', detail: { ...snorkel, duration, price, priceLuxury: '250,000엔' } }], about).map((x) => x.text).join(' ');
+    expect(say('다이빙 포인트에 따라 달라집니다.')).toContain('시간은 다이빙 포인트에 따라 달라집니다.');
+    expect(say('다이빙 포인트에 따라 달라집니다.')).not.toContain('걸려요');
+    expect(say('원하시는 시간에 조율 가능')).toContain('조율 가능해요.');
+    expect(say('2시간', '본문참조')).toContain('요금은 럭셔리 클래스 250,000엔이에요.');
+  });
   it('비공개 투어는 쓰지 않는다', () => {
     expect(siteFacts(askGuide('오키나와 케라마 체험다이빙 투어 추천'), [{ slug: 'kerama-dive', detail: { ...snorkel, published: false } }], about).some((x) => x.from !== '소개')).toBe(false);
   });

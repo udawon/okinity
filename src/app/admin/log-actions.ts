@@ -4,6 +4,7 @@ import { refresh, requireAdmin } from '@/lib/admin-guard';
 import { readForEdit, setSiteContent, CONTENT_KEYS } from '@/lib/site-content';
 import { parseBlogItems } from '@/lib/blog';
 import { polishAsk, writeKnown } from '@/lib/ai-write';
+import { keepOwn } from '@/lib/fact-guard';
 import { TourLogSchema, logPost, logSource, type TourLog } from '@/lib/tour-log';
 
 export type LogState = { ok?: boolean; error?: string };
@@ -42,5 +43,5 @@ export async function polishLog(input: TourLog, text: string): Promise<PolishSta
   // 본인이 고쳐 적은 글도 본인이 아는 사실이다
   const source = `${logSource(log.data)}\n${log.data.words}\n${draft}`;
   const out = await writeKnown(polishAsk(source, draft), source);
-  return out ?? { error: '지금은 다듬지 못했어요. 이대로 올려도 괜찮아요.' };
+  return out ? { ...out, text: keepOwn(out.text, log.data.words) } : { error: '지금은 다듬지 못했어요. 이대로 올려도 괜찮아요.' };
 }
