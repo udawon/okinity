@@ -1,26 +1,17 @@
 'use server';
 
-import { cookies } from 'next/headers';
-import { revalidatePath } from 'next/cache';
-import { ADMIN_COOKIE, verifySession } from '@/lib/admin-auth';
-import { getSiteContent, setSiteContent, CONTENT_KEYS } from '@/lib/site-content';
+import { refresh, requireAdmin } from '@/lib/admin-guard';
+import { readForEdit, setSiteContent, CONTENT_KEYS } from '@/lib/site-content';
 import { NoticePostSchema, newNoticePost, parseNoticeItems, type NoticePost } from '@/lib/notice';
 
-async function requireAdmin(): Promise<void> {
-  const jar = await cookies();
-  if (!(await verifySession(jar.get(ADMIN_COOKIE)?.value))) {
-    throw new Error('unauthorized');
-  }
-}
-
 async function loadItems(): Promise<NoticePost[]> {
-  const value = await getSiteContent(CONTENT_KEYS.notice);
+  const value = await readForEdit(CONTENT_KEYS.notice);
   return parseNoticeItems(value?.items);
 }
 
 async function saveItems(items: NoticePost[]): Promise<void> {
   await setSiteContent(CONTENT_KEYS.notice, { items });
-  revalidatePath('/', 'layout'); // /notice·/notice/[id] 일괄 무효화
+  refresh('/', 'layout'); // /notice·/notice/[id] 일괄 무효화
 }
 
 export type NoticeActionState = { ok?: boolean; id?: string; error?: string };

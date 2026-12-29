@@ -168,6 +168,22 @@ export function aboutPageJsonLd(input: { locale: string; jobTitle: string; image
   };
 }
 
+/** 자주 묻는 질문(한국어 전용) — 화면에 보이는 물음과 답 그대로. */
+export function faqPageJsonLd(input: { url: string; items: { ask: string; answer: string }[] }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage' as const,
+    url: input.url,
+    inLanguage: 'ko',
+    about: { '@id': BUSINESS_ID },
+    mainEntity: input.items.map((i) => ({
+      '@type': 'Question' as const,
+      name: i.ask,
+      acceptedAnswer: { '@type': 'Answer' as const, text: i.answer }
+    }))
+  };
+}
+
 /** <script type="application/ld+json"> 에 넣을 문자열 — `<` 를 이스케이프해 어드민 입력의 `</script>` 로 스크립트가 닫히지 않게. */
 export function jsonLdHtml(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');

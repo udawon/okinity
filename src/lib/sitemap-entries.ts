@@ -8,7 +8,7 @@ export type SitemapPath = { path: string; locales: string[]; lastModified?: stri
 type Post = { id: string; date: string; published: boolean };
 
 export function sitemapPaths(
-  input: { tours: { slug: string; published: boolean }[]; blog: Post[]; notice: Post[] },
+  input: { tours: { slug: string; published: boolean }[]; blog: Post[]; notice: Post[]; faq?: boolean },
   locales: string[] = ['ko', 'en', 'ja']
 ): SitemapPath[] {
   const ko = ['ko'];
@@ -19,6 +19,7 @@ export function sitemapPaths(
     ...input.tours.filter((t) => t.published).map((t) => ({ path: `/tours/${t.slug}`, locales })),
     { path: '/blog', locales: ko },
     { path: '/notice', locales: ko },
+    ...(input.faq ? [{ path: '/faq', locales: ko }] : []),
     ...posts('/blog', input.blog),
     ...posts('/notice', input.notice)
   ];

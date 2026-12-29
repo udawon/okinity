@@ -1,18 +1,9 @@
 'use server';
 
-import { cookies } from 'next/headers';
-import { revalidatePath } from 'next/cache';
-import { ADMIN_COOKIE, verifySession } from '@/lib/admin-auth';
+import { refresh, requireAdmin } from '@/lib/admin-guard';
 import { syncItemFor, syncTranslations } from '@/lib/content-sync-server';
 import { translationEnabled } from '@/lib/translate';
 import type { SyncOutcome } from '@/lib/content-sync';
-
-async function requireAdmin(): Promise<void> {
-  const jar = await cookies();
-  if (!(await verifySession(jar.get(ADMIN_COOKIE)?.value))) {
-    throw new Error('unauthorized');
-  }
-}
 
 export type SyncItemState = { ok?: boolean; error?: string; sync?: SyncOutcome };
 
@@ -26,7 +17,7 @@ export async function syncTranslationItem(key: string): Promise<SyncItemState> {
   if (!item) return { error: '번역 대상이 아닙니다.' };
   if (!translationEnabled()) return { error: '자동 번역이 꺼져 있습니다(번역 API 키 미설정).' };
   const sync = await syncTranslations(item);
-  revalidatePath('/', 'layout');
+  refresh('/', 'layout');
   if (sync.error) return { error: sync.error, sync };
   return { ok: true, sync };
 }

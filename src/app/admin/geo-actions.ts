@@ -1,15 +1,8 @@
 'use server';
 
-import { cookies } from 'next/headers';
-import { revalidatePath } from 'next/cache';
-import { ADMIN_COOKIE, verifySession } from '@/lib/admin-auth';
+import { refresh, requireAdmin } from '@/lib/admin-guard';
 import { NewGeoCheckSchema } from '@/lib/geo-checks';
 import { replaceGeoChecks } from '@/lib/geo-store';
-
-async function requireAdmin(): Promise<void> {
-  const jar = await cookies();
-  if (!(await verifySession(jar.get(ADMIN_COOKIE)?.value))) throw new Error('unauthorized');
-}
 
 export type GeoActionState = { ok?: boolean; saved?: number; error?: string };
 
@@ -25,7 +18,7 @@ export async function saveGeoChecks(checkedOn: string, platform: string, rows: u
     return { error: '같은 질문이 두 번 들어 있습니다.' };
   try {
     await replaceGeoChecks(checkedOn, platform, items);
-    revalidatePath('/admin/geo');
+    refresh('/admin', 'layout'); // 빠진 질문·첫 화면의 할 일이 함께 바뀐다
     return { ok: true, saved: items.length };
   } catch (e) {
     return { error: e instanceof Error ? e.message : '저장 실패' };

@@ -1,26 +1,17 @@
 'use server';
 
-import { cookies } from 'next/headers';
-import { revalidatePath } from 'next/cache';
-import { ADMIN_COOKIE, verifySession } from '@/lib/admin-auth';
-import { getSiteContent, setSiteContent, CONTENT_KEYS } from '@/lib/site-content';
+import { refresh, requireAdmin } from '@/lib/admin-guard';
+import { readForEdit, setSiteContent, CONTENT_KEYS } from '@/lib/site-content';
 import { BlogPostSchema, newBlogPost, parseBlogItems, type BlogPost } from '@/lib/blog';
 
-async function requireAdmin(): Promise<void> {
-  const jar = await cookies();
-  if (!(await verifySession(jar.get(ADMIN_COOKIE)?.value))) {
-    throw new Error('unauthorized');
-  }
-}
-
 async function loadItems(): Promise<BlogPost[]> {
-  const value = await getSiteContent(CONTENT_KEYS.blog);
+  const value = await readForEdit(CONTENT_KEYS.blog);
   return parseBlogItems(value?.items);
 }
 
 async function saveItems(items: BlogPost[]): Promise<void> {
   await setSiteContent(CONTENT_KEYS.blog, { items });
-  revalidatePath('/', 'layout'); // 홈·/blog·/blog/[id] 일괄 무효화
+  refresh('/', 'layout'); // 홈·/blog·/blog/[id] 일괄 무효화
 }
 
 export type BlogActionState = { ok?: boolean; id?: string; error?: string };

@@ -17,7 +17,12 @@ describe('barForLocale — PC 메뉴 띠에 놓일 순서', () => {
   });
 
   it('어느 메뉴도 잃어버리지 않는다', () => {
-    const { tours, more } = barForLocale('ko');
+    const { tours, more } = barForLocale('ko', true);
     expect(tours.length + more.length).toBe(NAV.length);
+  });
+
+  it('자주 묻는 질문은 올린 답이 있을 때만, 한국어에만 나온다', () => {
+    expect(barForLocale('ko', true).more.map((i) => i.key)).toEqual(['about', 'notice', 'blog', 'faq']);
+    expect(barForLocale('ja', true).more.map((i) => i.key)).toEqual(['about']);
   });
 });

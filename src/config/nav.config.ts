@@ -29,8 +29,9 @@ export function navForLocale(locale: string): NavItem[] {
 }
 
 /** PC 메뉴 띠 — 앞에는 투어 종류, 구분선 뒤 "오키니티 소식"에는 나머지(소개·공지·블로그). */
-export function barForLocale(locale: string): { tours: NavItem[]; more: NavItem[] } {
-  const items = navForLocale(locale);
+export function barForLocale(locale: string, hasFaq = false): { tours: NavItem[]; more: NavItem[] } {
+  // 올린 답이 하나도 없으면 "자주 묻는 질문"은 메뉴에 없다(빈 화면으로 보내지 않는다)
+  const items = navForLocale(locale).filter((i) => i.key !== 'faq' || hasFaq);
   return { tours: items.filter((i) => i.children), more: items.filter((i) => !i.children) };
 }
 
@@ -80,5 +81,6 @@ export const NAV: NavItem[] = [
     ]
   },
   { key: 'notice', href: '/notice', koOnly: true },
-  { key: 'blog', href: '/blog', koOnly: true }
+  { key: 'blog', href: '/blog', koOnly: true },
+  { key: 'faq', href: '/faq', koOnly: true }
 ];

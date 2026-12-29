@@ -9,8 +9,8 @@ export default function GeoManual({ open }: { open: boolean }) {
   const h = 'mt-4 text-sm font-bold text-ink';
   const li = 'leading-relaxed';
   return (
-    <details open={open} className="mt-3 rounded-card border border-sky-200 bg-sky-50/60 p-4 text-sm text-ink">
-      <summary className="cursor-pointer font-bold text-sky-800">기록 매뉴얼 — 처음이면 먼저 읽어 주세요</summary>
+    <details open={open} className="mt-3 max-w-[900px] text-sm text-ink">
+      <summary className="cursor-pointer py-2 font-bold underline underline-offset-4">묻는 법 자세히 보기</summary>
 
       <p className={h}>1. 무엇을 하나요?</p>
       <p className={li}>
