@@ -27,6 +27,6 @@ export const STORIES: Moment[] = [
 ];
 
 /** 화면 끝에서 끝까지 한 장 */
-export const FINALE: Moment = { id: 'cave-two', w: 1600, h: 900, sw: 900, tour: 'blue-cave-dive', phone: 'cave-two-phone' }; // 푸른동굴 2026-11
+export const FINALE: Moment = { id: 'cave-two', w: 2000, h: 1030, sw: 1000, tour: 'blue-cave-dive', phone: 'cave-two-phone' }; // 푸른동굴 2026-09-01, 물색을 바다에 맞춤
 
 export const MOMENTS: Moment[] = [...LEAD, ...STORIES, FINALE];

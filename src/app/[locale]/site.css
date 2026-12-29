@@ -542,7 +542,7 @@ h2.on-water {
   font-size: 16px;
   color: var(--fin);
 }
-/* 푸른동굴은 화면 끝에서 끝까지, 위아래를 물에 녹여 바닷속 장면처럼 */
+/* 푸른동굴은 화면 끝에서 끝까지. 사진의 동굴 벽을 바다와 같은 파랑으로 맞춰 두었고, 둘레를 둥글게 녹여 한 장면으로 잇는다 */
 .cave-two {
   position: relative;
   grid-area: 5 / 1 / 6 / 13;
@@ -552,7 +552,7 @@ h2.on-water {
   height: min(104svh, 62vw);
   border-radius: 0;
   box-shadow: none;
-  mask-image: linear-gradient(#0000, #000 20%, #000 74%, #0000);
+  mask-image: radial-gradient(50% 52% at 50% 53%, #000 42%, #000d 56%, #0008 71%, #0002 86%, #0000);
 }
 .moments .cave-two button:hover img {
   transform: none;
