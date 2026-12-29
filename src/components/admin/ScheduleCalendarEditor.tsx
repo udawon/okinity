@@ -349,6 +349,7 @@ export default function ScheduleCalendarEditor({
                     </option>
                   ))}
                 </select>
+                <span className="text-sm text-muted">여러 날이면 끝나는 날</span>
                 <input
                   type="date"
                   aria-label="종료일(선택)"

@@ -32,8 +32,8 @@ const smallBtn =
 
 const PRICE_MODE_LABEL: Record<PriceMode, string> = {
   text: '가격 안내 글 그대로 (계산 없음)',
-  perPerson: '1인당 요금 (+ 1인 단독 요금) — 스노클링 · 체험다이빙',
-  boat: '배 1척 · 인원 구간별 — 낚시 · 요트',
+  perPerson: '1인당 요금과 1인 단독 요금 (스노클링 · 체험다이빙)',
+  boat: '배 한 척, 인원 구간별 (낚시 · 요트)',
   inquiry: '가격 문의'
 };
 
@@ -770,7 +770,7 @@ export default function TourEditor({
           상세 본문
         </label>
         <details className="mt-1 text-xs text-muted">
-          <summary className="cursor-pointer text-brand">표기법 보기 — 이렇게 쓰면 페이지에서 자동으로 정리돼요</summary>
+          <summary className="cursor-pointer text-brand">이렇게 쓰면 손님 화면에서 저절로 정리돼요</summary>
           <ul className="mt-2 space-y-1 rounded-card border border-line bg-bg/40 p-3 leading-relaxed">
             <li><code>★제목★</code> → 섹션 제목 (환불·안전·규정이 들어간 제목은 아래 ‘규정 안내’에 접혀서 보여요)</li>
             <li><code>*항목</code> 또는 <code>-항목</code> → 목록 · 바로 다음 줄은 같은 항목으로 이어져요</li>

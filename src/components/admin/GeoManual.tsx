@@ -32,8 +32,8 @@ export default function GeoManual({ open }: { open: boolean }) {
 
       <p className={h}>3. 꼭 지킬 것</p>
       <ul className="list-disc space-y-1 pl-5">
-        <li className={li}>질문은 글자 하나도 바꾸지 않습니다 — 바꾸면 지난달과 비교가 안 돼요.</li>
-        <li className={li}>질문마다 새 대화(새 검색)로 묻습니다 — 앞 질문의 답이 섞이지 않게.</li>
+        <li className={li}>질문은 글자 하나도 바꾸지 않습니다. 바꾸면 지난달과 비교가 안 돼요.</li>
+        <li className={li}>질문마다 새 대화(새 검색)로 묻습니다. 앞 질문의 답이 섞이지 않아요.</li>
         <li className={li}>플랫폼 하나를 끝낼 때마다 <b>[기록 저장]</b>을 누릅니다.</li>
       </ul>
 
@@ -57,39 +57,39 @@ export default function GeoManual({ open }: { open: boolean }) {
       <p className={h}>5. 체크 기준</p>
       <ul className="list-disc space-y-1 pl-5">
         <li className={li}>
-          <b>언급</b> — 답에 &lsquo;오키니티&rsquo;·&lsquo;OKINITY&rsquo;·&lsquo;포뇨강사&rsquo;·&lsquo;허범영 대표&rsquo; 중 하나라도
+          <b>언급</b>: 답에 &lsquo;오키니티&rsquo;·&lsquo;OKINITY&rsquo;·&lsquo;포뇨강사&rsquo;·&lsquo;허범영 대표&rsquo; 중 하나라도
           나오면.
         </li>
         <li className={li}>
-          <b>출처(링크)</b> — 답의 출처·링크에 <b>okinity.com</b> 이 있으면. 체크하면 주소 칸이 나오니 그 링크를
+          <b>출처(링크)</b>: 답의 출처·링크에 <b>okinity.com</b> 이 있으면. 체크하면 주소 칸이 나오니 그 링크를
           붙여넣으세요. 인스타그램·네이버 블로그 등 우리 다른 채널이 출처면 체크하지 말고 메모에 적어 주세요.
         </li>
         <li className={li}>
-          <b>추천</b> — 추천 업체·순위·목록 안에 오키니티가 들어가면. 이름만 지나가듯 나오면 &lsquo;언급&rsquo;만 체크.
+          <b>추천</b>: 추천 업체·순위·목록 안에 오키니티가 들어가면. 이름만 지나가듯 나오면 &lsquo;언급&rsquo;만 체크.
         </li>
         <li className={li}>
-          <b>함께 나온 업체</b> — 답에 나온 다른 업체 이름(3개까지). 오키니티가 안 나와도 적어 주세요 — AI가 누구를
+          <b>함께 나온 업체</b>: 답에 나온 다른 업체 이름(3개까지). 오키니티가 안 나와도 적어 주세요. AI가 누구를
           대신 추천하는지가 중요한 정보예요.
         </li>
         <li className={li}>
-          <b>메모</b> — 틀린 정보(가격·위치·투어 내용·운영 여부 등)나 &lsquo;AI 개요 없음&rsquo; 같은 상황.
+          <b>메모</b>: 틀린 정보(가격·위치·투어 내용·운영 여부 등)나 &lsquo;AI 개요 없음&rsquo; 같은 상황.
         </li>
       </ul>
 
       <p className={h}>6. 이런 때는</p>
       <ul className="list-disc space-y-1 pl-5">
         <li className={li}>
-          <b>AI 개요·AI 브리핑이 안 나올 때</b> — 체크 없이 메모에 &ldquo;안 나옴&rdquo;만 적고 다음 질문으로.
+          <b>AI 개요·AI 브리핑이 안 나올 때</b>: 체크 없이 메모에 &ldquo;안 나옴&rdquo;만 적고 다음 질문으로.
         </li>
         <li className={li}>
-          <b>오키니티에 대한 틀린 정보를 봤을 때</b> — 메모에 적고 Claude에게 알려 주세요. 사이트 내용을 보강해 바로잡습니다.
+          <b>오키니티에 대한 틀린 정보를 봤을 때</b>: 메모에 적고 Claude에게 알려 주세요. 사이트 내용을 보강해 바로잡습니다.
         </li>
         <li className={li}>
-          <b>저장한 뒤 고치고 싶을 때</b> — 같은 날짜·플랫폼을 다시 고르면 저장한 내용이 불러와져요. 고친 뒤 저장하면
+          <b>저장한 뒤 고치고 싶을 때</b>: 같은 날짜·플랫폼을 다시 고르면 저장한 내용이 불러와져요. 고친 뒤 저장하면
           덮어씁니다.
         </li>
         <li className={li}>
-          <b>저장 전에 다른 플랫폼을 눌렀을 때</b> — 입력한 내용은 남아 있어요(주황 점 ● = 저장 안 함).
+          <b>저장 전에 다른 플랫폼을 눌렀을 때</b>: 입력한 내용은 남아 있어요(주황 점 ● = 저장 안 함).
         </li>
       </ul>
 

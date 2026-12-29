@@ -32,7 +32,7 @@ export default function AdminShell({
   return (
     <>
       <PracticeStrip />
-      <div className="deck" data-tall={tall ? '' : undefined}>
+      <div className="deck" data-tall={tall ? '' : undefined} data-low={wide ? '' : undefined}>
         <DeckWater />
         <AdminBelt />
         <header className="sky">
@@ -47,7 +47,7 @@ export default function AdminShell({
           <AdminTabs />
         </header>
         <div className="rail" aria-hidden />
-        <main className={`floor ${wide ? 'wide' : ''}`}>
+        <main className="floor">
           {!isSupabaseEnabled() && (
             <p className="mb-8 rounded-card border-2 border-amber-500 bg-amber-50 p-4 text-amber-950">
               <b>저장소가 연결되지 않아 저장할 수 없어요.</b> <code>.env.local</code>에 <code>SUPABASE_URL</code>과{' '}

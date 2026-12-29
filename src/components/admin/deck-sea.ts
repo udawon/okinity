@@ -41,6 +41,7 @@ void main(){
     glint=smoothstep(.62,.86,s)*smoothstep(.015,.16,d)*(.25+.75*path);
   }
   vec3 c=texture(pic,u).rgb;
+  c=mix(vec3(dot(c,vec3(.299,.587,.114))),c,1.22); // 한낮의 물빛 — 뒤에 깔린 그림의 saturate(1.22)와 같은 값
   c+=glint*vec3(1.,.98,.92)*.9;
   o=vec4(min(c,1.),1.);
 }`;

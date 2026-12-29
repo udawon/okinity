@@ -65,7 +65,7 @@ export default function PostList({
       {posts.length === 0 ? (
         <p className="note mt-8">아직 올린 {name}이 없어요.</p>
       ) : (
-        <ul className="lines posts mt-8">
+        <ul className="lines posts">
           {posts.map((p) => (
             <li key={p.id}>
               <Link href={`/admin/${kind}/${p.id}`}>
