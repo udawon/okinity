@@ -57,10 +57,16 @@ function sentences(line: string): string[] {
 const PLAIN =
   /^(그리고|그래서|하지만|그런데|오늘|이날|이번|저희|우리|함께|모두|정말|아주|조금|많이|더욱|다음|손님|여러분|투어|기록|안내|진행|바다|오키니티|오키나와|했습|했어|있었|있어|있습|이에|예요|입니|합니|해요|하고|하는|하며|에서|으로|까지|부터|처럼|수도|드려|주세|보세|만났|만나|즐거|즐기|준비|시작|마무)/;
 
-/** 근거에 없던 말(두 글자 이상) — 사실은 아니어도 본인이 확인하게 밑줄로 보인다. */
+/** 한 글자 말 뒤에 붙는 조사와 말끝 — "물을", "때는", "먹었어요" */
+const ENDING = /^[은는이가을를도에의와과만었았였어아음고지던다]/;
+
+/** 근거에 없던 말(두 글자 이상) — 사실은 아니어도 본인이 확인하게 밑줄로 보인다. 조사나 말끝만 바뀐 말은 새 말이 아니다. */
 export function freshWords(text: string, source: string): string[] {
   const has = source.replace(/\s+/g, '');
-  const out = (text.match(/[가-힣]{2,}/g) ?? []).filter((w) => !PLAIN.test(w) && !has.includes(w.slice(0, 2)));
+  const tokens = source.match(/[가-힣]+/g) ?? [];
+  const said = (w: string) => (w.length === 2 ? ENDING.test(w[1]) : /^.(?:[었았였]|[어아][요서])/.test(w)) && tokens.some((t) => t.endsWith(w[0]) || (t[0] === w[0] && ENDING.test(t.slice(1))));
+  // 숫자에 붙은 세는 말("5세부터")은 숫자 검사가 본다
+  const out = (text.replace(NUMBER, ' ').match(/[가-힣]{2,}/g) ?? []).filter((w) => !PLAIN.test(w) && !has.includes(w.slice(0, 2)) && !said(w));
   return [...new Set(out)];
 }
 

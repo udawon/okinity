@@ -3,9 +3,7 @@
 import { refresh, requireAdmin } from '@/lib/admin-guard';
 import { readForEdit, setSiteContent, CONTENT_KEYS } from '@/lib/site-content';
 import { parseBlogItems } from '@/lib/blog';
-import { polishAsk, writeKnown } from '@/lib/ai-write';
-import { keepOwn } from '@/lib/fact-guard';
-import { TourLogSchema, logPost, logSource, type TourLog } from '@/lib/tour-log';
+import { TourLogSchema, logPost, type TourLog } from '@/lib/tour-log';
 
 export type LogState = { ok?: boolean; error?: string };
 
@@ -30,18 +28,4 @@ export async function saveLog(id: string, input: TourLog, title: string, text: s
   } catch (e) {
     return { error: e instanceof Error ? e.message : '저장하지 못했어요.' };
   }
-}
-
-export type PolishState = { text?: string; removed?: string[]; error?: string };
-
-/** AI가 문장을 다듬는다. 고른 것·적은 말·지금 글에 없는 사실이 끼면 그 문장은 빠져서 돌아온다. */
-export async function polishLog(input: TourLog, text: string): Promise<PolishState> {
-  await requireAdmin();
-  const log = TourLogSchema.safeParse(input);
-  if (!log.success) return { error: '적은 내용을 읽지 못했어요.' };
-  const draft = text.slice(0, 6000);
-  // 본인이 고쳐 적은 글도 본인이 아는 사실이다
-  const source = `${logSource(log.data)}\n${log.data.words}\n${draft}`;
-  const out = await writeKnown(polishAsk(source, draft), source);
-  return out ? { ...out, text: keepOwn(out.text, log.data.words) } : { error: '지금은 다듬지 못했어요. 이대로 올려도 괜찮아요.' };
 }

@@ -1,13 +1,19 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
-import { askReader, draftAnswer, saveAnswer } from '@/app/admin/faq-actions';
+import { useEffect, useRef, useState } from 'react';
+import { askReader, saveAnswer } from '@/app/admin/faq-actions';
 import { aiEye, type EyeId } from '@/lib/ai-eye';
 import { freshWords } from '@/lib/fact-guard';
+import { answerPrompt, takeReply } from '@/lib/polish';
 import { safeAction } from '@/lib/safe-action';
 import { fillLooks, type SiteFact } from '@/lib/site-facts';
-import { showFrom } from './show-from';
+import GeminiHelp from './GeminiHelp';
+import { grow, showFrom } from './show-from';
+
+/** Gemini에 다녀오는 사이 폰이 이 화면을 닫아도 쓰던 답이 남게 — 30분 안에 돌아오면 이어 쓴다 */
+const TRIP_KEY = 'okinity-answer';
+const TRIP = 30 * 60_000;
 
 /** 빠진 질문에 답 쓰기 — 이미 적힌 사실을 누르면 답에 들어가고, 다시 누르면 빠진다. */
 export default function AnswerMaker({
@@ -15,6 +21,7 @@ export default function AnswerMaker({
   ask,
   looks,
   facts,
+  ground,
   start,
   live,
   places,
@@ -26,22 +33,48 @@ export default function AnswerMaker({
   ask: string;
   looks: EyeId[];
   facts: SiteFact[];
+  /** 사실 검사의 근거 — 줄마다 어느 투어의 것인지 붙어 있다 */
+  ground: string;
   start: string;
   live: boolean;
   /** 올리면 보이는 손님 화면들 */
   places: string[];
   missed: { asked: string[]; rivals: string[] } | null;
   next: { question: string; ask: string } | null;
+  /** 손님 AI에게 실제로 물어볼 수 있는지(열쇠가 있는지) */
   ai: boolean;
 }) {
   const [text, setText] = useState(start);
   const [before, setBefore] = useState<string | null>(null);
+  const [asked, setAsked] = useState(false);
   const [removed, setRemoved] = useState<string[]>([]);
   const [reply, setReply] = useState<{ of: string; text: string } | null>(null);
-  const [busy, setBusy] = useState<'' | 'post' | 'draft' | 'down' | 'ai' | 'read'>('');
+  const [busy, setBusy] = useState<'' | 'post' | 'draft' | 'down' | 'read'>('');
   const [error, setError] = useState('');
   const [done, setDone] = useState<'' | 'post' | 'draft' | 'down'>('');
   const top = useRef<HTMLDivElement>(null);
+  const paper = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => grow(paper.current), [text]);
+
+  useEffect(() => {
+    try {
+      const trip = JSON.parse(localStorage.getItem(TRIP_KEY) ?? 'null') as { question: string; text: string; at: number } | null;
+      if (trip?.question !== question || Date.now() - trip.at > TRIP) return;
+      setText(trip.text);
+      setAsked(true);
+    } catch {
+      // 저장 공간이 막힌 폰
+    }
+  }, [question]);
+  function away(on: boolean) {
+    setAsked(on);
+    try {
+      if (on) localStorage.setItem(TRIP_KEY, JSON.stringify({ question, text, at: Date.now() }));
+      else localStorage.removeItem(TRIP_KEY);
+    } catch {
+      // 이어 쓰기만 안 될 뿐 다듬기는 된다
+    }
+  }
 
   const has = (f: SiteFact) => text.includes(f.text);
   const toggle = (f: SiteFact) =>
@@ -58,19 +91,19 @@ export default function AnswerMaker({
     const res = await safeAction(() => saveAnswer(question, text, kind === 'post'));
     setBusy('');
     if (res.error) return setError(res.error);
+    away(false);
     setDone(kind);
     requestAnimationFrame(() => showFrom(top.current));
   }
 
-  async function draft() {
-    setBusy('ai');
+  function take(reply: string) {
+    const res = takeReply(reply, `${ground}\n${text}`);
+    if ('error' in res) return setError(res.error);
     setError('');
-    const res = await safeAction(() => draftAnswer(question, text));
-    setBusy('');
-    if (res.error || !res.text) return setError(res.error ?? '지금은 AI가 쓰지 못했어요.');
     setBefore(text);
     setText(res.text);
-    setRemoved(res.removed ?? []);
+    setRemoved(res.removed);
+    away(false);
   }
 
   async function read() {
@@ -179,7 +212,7 @@ export default function AnswerMaker({
           </label>
           <div className="paper">
             <h4>{ask}</h4>
-            <textarea id="answer" value={text} rows={8} maxLength={3000} onChange={(e) => setText(e.target.value)} placeholder="첫 문장에 바로 답하고, 오키니티라는 이름을 넣어 주세요." />
+            <textarea id="answer" ref={paper} value={text} rows={8} maxLength={3000} onChange={(e) => setText(e.target.value)} placeholder="첫 문장에 바로 답하고, 오키니티라는 이름을 넣어 주세요." />
           </div>
           {removed.length > 0 && (
             <p className="note mt-3" role="status">
@@ -191,15 +224,38 @@ export default function AnswerMaker({
               적은 적 없는 말이 있어요. 맞는지 봐 주세요: <b className="text-ink">{fresh.join(', ')}</b>
             </p>
           )}
+          {before === null ? (
+            <GeminiHelp
+              label={text.trim() ? 'Gemini로 문장 다듬기' : 'Gemini로 초안 쓰기'}
+              prompt={answerPrompt(ask, facts.map((f) => f.text).join('\n'), text)}
+              asked={asked}
+              onAsk={() => {
+                setError('');
+                away(true);
+              }}
+              onReply={take}
+              disabled={Boolean(busy)}
+            />
+          ) : (
+            <p className="note mt-3" role="status">
+              Gemini가 쓴 글이에요.{' '}
+              <button
+                type="button"
+                className="font-extrabold text-ink underline underline-offset-4"
+                onClick={() => {
+                  setText(before);
+                  setBefore(null);
+                  setRemoved([]);
+                }}
+              >
+                그 전 글로
+              </button>
+            </p>
+          )}
           {ai && (
-            <div className="mt-4 flex flex-wrap gap-3">
-              <button type="button" className="act2" onClick={draft} disabled={Boolean(busy)}>
-                {busy === 'ai' ? '쓰는 중… 10초쯤 걸려요' : text.trim() ? 'AI로 문장 다듬기' : 'AI로 초안 쓰기'}
-              </button>
-              <button type="button" className="act2 quiet" onClick={read} disabled={Boolean(busy) || !text.trim()}>
-                {busy === 'read' ? '읽고 답하는 중…' : '이 답만 읽은 AI에게 물어보기'}
-              </button>
-            </div>
+            <button type="button" className="act2 quiet mt-4" onClick={read} disabled={Boolean(busy) || !text.trim()}>
+              {busy === 'read' ? '읽고 답하는 중…' : '이 답만 읽은 AI에게 물어보기'}
+            </button>
           )}
           {reply && (
             <blockquote className="reply" data-old={reply.of !== text || undefined}>

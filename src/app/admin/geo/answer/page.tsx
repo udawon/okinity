@@ -22,6 +22,9 @@ export default async function AdminAnswerPage({ searchParams }: { searchParams: 
   const saved = parseFaq(map[FAQ_KEY]).find((i) => i.question === question);
   const missed = missedQuestions(geo.checks);
   const mine = missed.find((m) => m.question === question);
+  // 줄마다 어느 투어의 것인지 붙인다 — 다른 투어의 숫자를 가져다 쓴 문장을 가려내게
+  const names = guide.tours.map((slug) => getTourCatalogEntry(slug)?.name);
+  const ground = ['오키니티', ...facts.map((f) => (names.includes(f.from) ? `[${f.from}] ${f.text}` : f.text))].join('\n');
   const live = new Set(parseFaq(map[FAQ_KEY]).filter((i) => i.published).map((i) => i.question));
   const next = missed.find((m) => m.question !== question && !live.has(m.question));
 
@@ -33,6 +36,7 @@ export default async function AdminAnswerPage({ searchParams }: { searchParams: 
         ask={guide.ask}
         looks={guide.looks}
         facts={facts}
+        ground={ground}
         start={saved?.answer ?? ''}
         live={Boolean(saved?.published)}
         places={['자주 묻는 질문', ...guide.tours.flatMap((s) => getTourCatalogEntry(s)?.name ?? [])]}

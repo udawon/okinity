@@ -5,12 +5,10 @@ import { parseBlogItems } from '@/lib/blog';
 import { recentTours } from '@/lib/admin-next';
 import { getTourCatalogEntry } from '@/lib/tour';
 import { jstDateKey } from '@/lib/visit-key';
-import { aiReady } from '@/lib/ai-write';
 import AdminShell from '@/components/admin/AdminShell';
 import LogMaker from '@/components/admin/LogMaker';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 60;
 
 /** 투어 기록 남기기 — 폰에서 사진을 고르고 몇 번 누르면 글이 된다. */
 export default async function AdminLogPage({
@@ -36,7 +34,7 @@ export default async function AdminLogPage({
 
   return (
     <AdminShell title="투어 기록 남기기">
-      <LogMaker today={today} start={start} fixed={Boolean(asked)} tours={tours} ai={aiReady()} />
+      <LogMaker today={today} start={start} fixed={Boolean(asked)} tours={tours} />
     </AdminShell>
   );
 }

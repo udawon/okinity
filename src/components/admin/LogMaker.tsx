@@ -1,17 +1,19 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { polishLog, saveLog } from '@/app/admin/log-actions';
+import { saveLog } from '@/app/admin/log-actions';
 import { LOG_LOOKS } from '@/lib/ai-eye';
 import type { RecentTour } from '@/lib/admin-next';
 import { koDateLabel } from '@/lib/blog';
 import { freshWords } from '@/lib/fact-guard';
+import { polishPrompt, takeReply } from '@/lib/polish';
 import { safeAction } from '@/lib/safe-action';
 import { TOUR_CATALOG, getTourCatalogEntry } from '@/lib/tour';
 import { LOG_MET, LOG_PLACES, LOG_SIGHTS, LOG_WAVES, emptyLog, logSource, logText, logTitle, type TourLog } from '@/lib/tour-log';
 import { uploadMediaFile } from '@/lib/upload-client';
 import AiEye from './AiEye';
-import { showFrom } from './show-from';
+import GeminiHelp from './GeminiHelp';
+import { grow, showFrom } from './show-from';
 
 type Shot = {
   key: string;
@@ -24,7 +26,11 @@ type Shot = {
   failed?: boolean;
   file?: File;
 };
-type Draft = { id: string; log: TourLog; shots: Shot[] };
+/** 읽는 화면에서 쓰던 것. askedAt: Gemini를 열어 둔 때(다녀오는 중이 아니면 0) */
+type Page = { title: string; text: string; before: string | null; askedAt: number };
+type Draft = { id: string; log: TourLog; shots: Shot[]; page?: Page };
+
+const TRIP = 30 * 60_000; // 이 안에 돌아오면 Gemini에 다녀온 것으로 보고 보던 화면을 바로 연다
 
 const KEEP = 'okinity-log'; // 쓰던 기록 — 폰이 꺼지거나 화면을 닫아도 이어 쓴다
 const newId = () => `b-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6) || 'a'}`;
@@ -54,15 +60,13 @@ export default function LogMaker({
   today,
   start,
   fixed,
-  tours,
-  ai
+  tours
 }: {
   today: string;
   start: { date: string; slug: string };
   /** 첫 화면에서 투어를 정해 들어왔는지 */
   fixed: boolean;
   tours: RecentTour[];
-  ai: boolean;
 }) {
   const [id, setId] = useState(newId);
   const [log, setLog] = useState<TourLog>(() => emptyLog(start.date, start.slug));
@@ -73,21 +77,41 @@ export default function LogMaker({
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [removed, setRemoved] = useState<string[]>([]);
-  /** AI가 다듬기 직전의 글 — 그 뒤에 새로 생긴 말을 짚어 준다 */
+  /** 다듬기 직전의 글 — 그 뒤에 새로 생긴 말을 짚어 주고, 되돌릴 수 있게 한다 */
   const [before, setBefore] = useState<string | null>(null);
-  const [busy, setBusy] = useState<'' | 'post' | 'draft' | 'ai'>('');
+  const [askedAt, setAskedAt] = useState(0);
+  const [busy, setBusy] = useState<'' | 'post' | 'draft'>('');
   const [error, setError] = useState('');
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const top = useRef<HTMLDivElement>(null);
+  const paper = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => grow(paper.current), [text, step]);
 
   useEffect(() => {
     const d = readKept();
-    if (d && (d.shots.length || d.log.words || d.log.met.length)) setKept(d);
+    if (!d) return;
+    if (d.page?.askedAt && Date.now() - d.page.askedAt < TRIP) resume(d);
+    else if (d.shots.length || d.log.words || d.log.met.length) setKept(d);
   }, []);
   useEffect(() => {
     if (step === 'done') return keep(null);
-    if (shots.length || log.words || log.met.length || log.places.length) keep({ id, log, shots });
-  }, [id, log, shots, step]);
+    const page = step === 'read' ? { title, text, before, askedAt } : undefined;
+    if (page || shots.length || log.words || log.met.length || log.places.length) keep({ id, log, shots, page });
+  }, [id, log, shots, step, title, text, before, askedAt]);
+
+  /** 쓰다 만 기록을 그 화면 그대로 다시 연다 */
+  function resume(d: Draft) {
+    setId(d.id);
+    setLog(d.log);
+    setShots(d.shots);
+    setKept(null);
+    if (!d.page) return;
+    setTitle(d.page.title);
+    setText(d.page.text);
+    setBefore(d.page.before);
+    setAskedAt(d.page.askedAt);
+    setStep('read');
+  }
 
   const set = (p: Partial<TourLog>) => setLog((l) => ({ ...l, ...p }));
   const patchShot = (key: string, p: Partial<Shot>) => setShots((all) => all.map((s) => (s.key === key ? { ...s, ...p } : s)));
@@ -139,6 +163,7 @@ export default function LogMaker({
     setText(logText(log));
     setRemoved([]);
     setBefore(null);
+    setAskedAt(0);
     go('read');
   }
 
@@ -154,15 +179,24 @@ export default function LogMaker({
   }
   const [savedAs, setSavedAs] = useState(true);
 
-  async function polish() {
-    setBusy('ai');
+  // 고른 것과 적은 말, 그리고 본인이 고쳐 적은 글까지가 우리가 아는 사실이다
+  const picked = `${logSource(log)}\n${log.words}`;
+  const known = `${picked}\n${before ?? text}`;
+
+  function take(reply: string) {
+    const res = takeReply(reply, `${picked}\n${text}`, log.words);
+    if ('error' in res) return setError(res.error);
     setError('');
-    const res = await safeAction(() => polishLog(ready, text));
-    setBusy('');
-    if (res.error || !res.text) return setError(res.error ?? '다듬지 못했어요.');
     setBefore(text);
     setText(res.text);
-    setRemoved(res.removed ?? []);
+    setRemoved(res.removed);
+    setAskedAt(0);
+    requestAnimationFrame(() => showFrom(top.current));
+  }
+  function undo() {
+    setText(before ?? text);
+    setBefore(null);
+    setRemoved([]);
   }
 
   const tourName = getTourCatalogEntry(log.slug)?.name;
@@ -197,7 +231,7 @@ export default function LogMaker({
     );
 
   if (step === 'read') {
-    const fresh = before === null ? [] : freshWords(text, `${logSource(log)}\n${log.words}\n${before}`);
+    const fresh = before === null ? [] : freshWords(text, known);
     return (
       <div ref={top} className="grid max-w-[1000px] gap-8 min-[900px]:grid-cols-[minmax(0,1fr)_340px]">
         <div>
@@ -209,17 +243,20 @@ export default function LogMaker({
             <p>
               {koDateLabel(log.date)} · {tourName} · 포뇨강사
             </p>
-            <textarea aria-label="글" value={text} onChange={(e) => setText(e.target.value)} ref={grow} />
+            <textarea aria-label="글" value={text} onChange={(e) => setText(e.target.value)} ref={paper} />
             <div className="strip">
               {shots.map((s) => (
                 <Thumb key={s.key} shot={s} />
               ))}
             </div>
           </div>
-          {ai && (
-            <button type="button" className="act2 mt-4" onClick={polish} disabled={Boolean(busy) || !text.trim()}>
-              {busy === 'ai' ? '다듬는 중… 10초쯤 걸려요' : 'AI로 문장 다듬기'}
-            </button>
+          {before !== null && (
+            <p className="note mt-3" role="status">
+              Gemini가 다듬은 글이에요.{' '}
+              <button type="button" className="font-extrabold text-ink underline underline-offset-4" onClick={undo}>
+                다듬기 전으로
+              </button>
+            </p>
           )}
           {removed.length > 0 && (
             <p className="note mt-3" role="status">
@@ -230,6 +267,19 @@ export default function LogMaker({
             <p className="note mt-3">
               적은 적 없는 말이 있어요. 맞는지 봐 주세요: <b className="text-ink">{fresh.join(', ')}</b>
             </p>
+          )}
+          {before === null && (
+            <GeminiHelp
+              label="Gemini로 문장 다듬기"
+              prompt={polishPrompt(picked, text)}
+              asked={askedAt > 0}
+              onAsk={() => {
+                setError('');
+                setAskedAt(Date.now());
+              }}
+              onReply={take}
+              disabled={Boolean(busy) || !text.trim()}
+            />
           )}
         </div>
         <div className="min-[900px]:col-start-2 min-[900px]:row-span-2 min-[900px]:row-start-1">
@@ -274,12 +324,7 @@ export default function LogMaker({
           <button
             type="button"
             className="act2"
-            onClick={() => {
-              setId(kept.id);
-              setLog(kept.log);
-              setShots(kept.shots);
-              setKept(null);
-            }}
+            onClick={() => resume(kept)}
           >
             이어 쓰기
           </button>
@@ -424,13 +469,6 @@ export default function LogMaker({
       </div>
     </div>
   );
-}
-
-/** 글 길이만큼 칸이 늘어난다 */
-function grow(el: HTMLTextAreaElement | null) {
-  if (!el) return;
-  el.style.height = 'auto';
-  el.style.height = `${el.scrollHeight + 4}px`;
 }
 
 function dayWord(date: string, today: string): string {
