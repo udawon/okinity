@@ -12,7 +12,7 @@ export default function LogRow({ post }: { post: BlogPost }) {
   const tour = slug ? getTourCatalogEntry(slug)?.name : undefined;
   const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(post.date);
   return (
-    <Link href={`/blog/${post.id}`} aria-label={[post.date, tour, title].filter(Boolean).join(' ')}>
+    <Link href={`/blog/${post.id}`} data-edit={`go:blog/${post.id}`} aria-label={[post.date, tour, title].filter(Boolean).join(' ')}>
       {cover ? (
         <Photo className="thumb" src={cdnMedia(cover)} alt="" sizes="(max-width: 860px) 62vw, 32vw" loading="lazy" decoding="async" />
       ) : (

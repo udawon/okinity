@@ -2,21 +2,22 @@
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
 import {
   ADMIN_COOKIE,
   SESSION_MAX_AGE_S,
   createSession,
-  verifyPassword,
-  verifySession
+  verifyPassword
 } from '@/lib/admin-auth';
+import { refresh, requireAdmin } from '@/lib/admin-guard';
+import { practiceMode } from '@/lib/practice-mode';
+import { resetPractice } from '@/lib/practice';
 import {
   getInquiryStore,
   INQUIRY_STATUSES,
   NewInquirySchema,
   type InquiryStatus
 } from '@/lib/inquiries';
-import { getSiteContent, setSiteContent, CONTENT_KEYS } from '@/lib/site-content';
+import { readForEdit, setSiteContent, CONTENT_KEYS } from '@/lib/site-content';
 import {
   InquirySettlementSchema,
   parseSettlementMap,
@@ -34,31 +35,44 @@ export async function login(
     return { error: 'invalid' };
   }
 
-  const token = await createSession();
-  const jar = await cookies();
-  jar.set(ADMIN_COOKIE, token, {
+  await openSession(process.env.NODE_ENV === 'production');
+  redirect(adminPath(formData));
+}
+
+async function openSession(secure: boolean): Promise<void> {
+  (await cookies()).set(ADMIN_COOKIE, await createSession(), {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure,
     sameSite: 'lax',
     path: '/',
     maxAge: SESSION_MAX_AGE_S
   });
+}
 
-  // open-redirect 방지: /admin 하위 경로만 허용
+/** open-redirect 방지: /admin 하위 경로만 허용 */
+function adminPath(formData: FormData): string {
   const from = String(formData.get('from') ?? '');
-  redirect(from.startsWith('/admin') ? from : '/admin');
+  return /^\/admin(\/|$|\?)/.test(from) ? from : '/admin';
+}
+
+/** 연습판은 비밀번호 없이 들어간다(본 사이트에서는 아무 일도 하지 않는다). */
+export async function enterPractice(formData: FormData): Promise<void> {
+  if (!practiceMode()) redirect('/admin/login');
+  await openSession(Boolean(process.env.VERCEL_ENV));
+  redirect(adminPath(formData));
+}
+
+/** 연습으로 저장한 것을 모두 버리고 처음 상태로. */
+export async function startPracticeOver(): Promise<void> {
+  await requireAdmin();
+  if (practiceMode()) await resetPractice();
+  redirect('/admin');
 }
 
 export async function logout(): Promise<void> {
   const jar = await cookies();
   jar.delete(ADMIN_COOKIE);
   redirect('/admin/login');
-}
-
-async function requireAdmin(): Promise<void> {
-  const jar = await cookies();
-  const ok = await verifySession(jar.get(ADMIN_COOKIE)?.value);
-  if (!ok) throw new Error('unauthorized');
 }
 
 export async function updateInquiryStatus(
@@ -72,8 +86,8 @@ export async function updateInquiryStatus(
   }
   const store = await getInquiryStore();
   await store.updateStatus(id, status as InquiryStatus);
-  revalidatePath('/admin', 'layout'); // 오늘·예약 관리 등 어드민 하위 전체
-  revalidatePath('/admin/board');
+  refresh('/admin', 'layout'); // 오늘·예약 관리 등 어드민 하위 전체
+  refresh('/admin/board');
 }
 
 export async function updateInquiryNote(id: string, note: string): Promise<void> {
@@ -81,8 +95,8 @@ export async function updateInquiryNote(id: string, note: string): Promise<void>
   if (note.length > 2000) throw new Error('note too long');
   const store = await getInquiryStore();
   await store.updateNote(id, note);
-  revalidatePath('/admin', 'layout'); // 오늘·예약 관리 등 어드민 하위 전체
-  revalidatePath('/admin/board');
+  refresh('/admin', 'layout'); // 오늘·예약 관리 등 어드민 하위 전체
+  refresh('/admin/board');
 }
 
 export async function updateScheduledTime(id: string, time: string): Promise<void> {
@@ -91,8 +105,8 @@ export async function updateScheduledTime(id: string, time: string): Promise<voi
   if (time && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error('invalid time');
   const store = await getInquiryStore();
   await store.updateScheduledTime(id, time);
-  revalidatePath('/admin', 'layout'); // 오늘·예약 관리 등 어드민 하위 전체
-  revalidatePath('/admin/board');
+  refresh('/admin', 'layout'); // 오늘·예약 관리 등 어드민 하위 전체
+  refresh('/admin/board');
 }
 
 export async function updateInquiry(id: string, input: unknown): Promise<void> {
@@ -101,8 +115,8 @@ export async function updateInquiry(id: string, input: unknown): Promise<void> {
   if (!parsed.success) throw new Error('invalid inquiry');
   const store = await getInquiryStore();
   await store.update(id, parsed.data);
-  revalidatePath('/admin', 'layout'); // 오늘·예약 관리 등 어드민 하위 전체
-  revalidatePath('/admin/board');
+  refresh('/admin', 'layout'); // 오늘·예약 관리 등 어드민 하위 전체
+  refresh('/admin/board');
 }
 
 /**
@@ -118,7 +132,7 @@ export async function saveInquirySettlement(id: string, input: unknown): Promise
   const cd = parsed.data.confirmedDate.trim();
   if (cd && !/^\d{4}-\d{2}-\d{2}$/.test(cd)) throw new Error('invalid date');
 
-  const map = parseSettlementMap(await getSiteContent(CONTENT_KEYS.inquirySettlement));
+  const map = parseSettlementMap(await readForEdit(CONTENT_KEYS.inquirySettlement));
   const next: InquirySettlement = {
     confirmedDate: cd,
     amountJPY: parsed.data.amountJPY != null ? Math.round(parsed.data.amountJPY) : undefined,
@@ -131,8 +145,8 @@ export async function saveInquirySettlement(id: string, input: unknown): Promise
     map[id] = next;
   }
   await setSiteContent(CONTENT_KEYS.inquirySettlement, { items: map });
-  revalidatePath('/admin', 'layout'); // 오늘·예약 관리 등 어드민 하위 전체
-  revalidatePath('/admin/board');
+  refresh('/admin', 'layout'); // 오늘·예약 관리 등 어드민 하위 전체
+  refresh('/admin/board');
 }
 
 export async function deleteInquiry(id: string): Promise<void> {
@@ -140,6 +154,6 @@ export async function deleteInquiry(id: string): Promise<void> {
   await requireAdmin();
   const store = await getInquiryStore();
   await store.delete(id);
-  revalidatePath('/admin', 'layout'); // 오늘·예약 관리 등 어드민 하위 전체
-  revalidatePath('/admin/board');
+  refresh('/admin', 'layout'); // 오늘·예약 관리 등 어드민 하위 전체
+  refresh('/admin/board');
 }

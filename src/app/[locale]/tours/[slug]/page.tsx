@@ -25,6 +25,7 @@ import {
 } from '@/lib/tour';
 import { parseTourBody, isRuleSection, withoutFlowBlocks, type BodyBlock, type ParsedBody } from '@/lib/tour-body';
 import { activeNoticeIds, parseTourNotices, sectionCoveredByNotice } from '@/lib/tour-notices';
+import { FAQ_KEY, faqForTour, parseFaq } from '@/lib/faq';
 import { parseTourTimes } from '@/lib/tour-times';
 import { getJpyKrwRate } from '@/lib/exchange-rate';
 import { cdnMedia } from '@/lib/media';
@@ -113,7 +114,7 @@ export default async function TourDetailPage({
   const localizedKey = localizedContentKey(tourKey, locale);
   const noticesKey = localizedContentKey(CONTENT_KEYS.tourNotices, locale);
   const contentMap = await getSiteContentMap(
-    Array.from(new Set([tourKey, localizedKey, CONTENT_KEYS.tourTimes, noticesKey]))
+    Array.from(new Set([tourKey, localizedKey, CONTENT_KEYS.tourTimes, noticesKey, ...(locale === 'ko' ? [FAQ_KEY] : [])]))
   );
   // 텍스트는 로케일 우선(없으면 ko 폴백). 사진·요금 숫자·공통 안내 켜기는 언어 중립이라 항상 ko 키 값.
   const detail = resolveTourDetail(slug, contentMap[localizedKey] ?? contentMap[tourKey] ?? null);
@@ -151,6 +152,9 @@ export default async function TourDetailPage({
     ...active.map((id) => ({ title: notices![id].title, blocks: flattenBody(parseTourBody(notices![id].body)) })),
     ...bodySections.filter((s) => isRuleSection(s.title))
   ];
+
+  // 어드민이 답을 올린 물음 — 한국어만(lib/faq). 전체는 /ko/faq
+  const asked = showDetail && locale === 'ko' ? faqForTour(parseFaq(contentMap[FAQ_KEY]), slug) : [];
 
   // ── 요약 타일(값이 있는 것만) ──
   const age = detail.age.trim() || (() => {
@@ -196,6 +200,7 @@ export default async function TourDetailPage({
     showDetail && steps.length > 0 && { id: 'steps', label: t('stepsTitle') },
     showDetail && included.length > 0 && { id: 'included', label: t('includesTitle') },
     ...mainSections.map((s, i) => ({ id: `s${i}`, label: s.title })),
+    asked.length > 0 && { id: 'asked', label: tNav('faq') },
     rules.length > 0 && { id: 'rules', label: t('rulesTitle') }
   ].filter(Boolean) as { id: string; label: string }[];
 
@@ -231,19 +236,21 @@ export default async function TourDetailPage({
                 <Link href="/#activities">{categoryName}</Link>
               </nav>
               <h1>{tourName}</h1>
-              {showDetail && detail.summary && <p className="lead">{detail.summary}</p>}
+              {showDetail && detail.summary && <p className="lead" data-edit={`tour/${slug}:summary`}>{detail.summary}</p>}
             </header>
 
-            {showDetail && images.length > 0 && <TourGallery images={images} alt={tourName} />}
+            {showDetail && images.length > 0 && <TourGallery images={images} alt={tourName} edit={`tour/${slug}:images.`} />}
 
-            <TourFacts facts={facts} />
+            <div data-edit={`tour/${slug}:#facts`}>
+              <TourFacts facts={facts} />
+            </div>
 
             {toc.length >= 2 && (
               <TourSectionNav items={[{ id: 'overview', label: t('tocOverview') }, ...toc]} label={t('tocLabel')} />
             )}
 
             {parsed.intro.length > 0 && (
-              <div className="mt-9">
+              <div className="mt-9" data-edit={`tour/${slug}:#body`}>
                 <TourBlocks blocks={parsed.intro} />
               </div>
             )}
@@ -251,28 +258,34 @@ export default async function TourDetailPage({
             {fishingClasses && (
               <>
                 <SectionTitle id="class">{t('classPick')}</SectionTitle>
-                <TourClassCards classes={fishingClasses} classPrices={booking.classPrices} />
+                <div data-edit="go:classes">
+                  <TourClassCards classes={fishingClasses} classPrices={booking.classPrices} />
+                </div>
               </>
             )}
 
             {options.length > 0 && (
               <>
                 <SectionTitle id="option">{t('optionPick')}</SectionTitle>
-                <TourOptionCards options={options} />
+                <div data-edit={`tour/${slug}:#price`}>
+                  <TourOptionCards options={options} />
+                </div>
               </>
             )}
 
             {showDetail && steps.length > 0 && (
               <>
                 <SectionTitle id="steps">{t('stepsTitle')}</SectionTitle>
-                <TourSteps steps={steps} />
+                <div data-edit={`tour/${slug}:#steps`}>
+                  <TourSteps steps={steps} />
+                </div>
               </>
             )}
 
             {showDetail && included.length > 0 && (
               <>
                 <SectionTitle id="included">{t('includesTitle')}</SectionTitle>
-                <ul className="rows two" data-panel>
+                <ul className="rows two" data-panel data-edit={`tour/${slug}:#included`}>
                   {included.map((it) => (
                     <li key={it}>
                       <span className="flex items-center gap-3.5 font-extrabold">
@@ -286,16 +299,35 @@ export default async function TourDetailPage({
             )}
 
             {mainSections.map((s, i) => (
-              <section key={`${i}-${s.title}`}>
+              <section key={`${i}-${s.title}`} data-edit={`tour/${slug}:#body`}>
                 <SectionTitle id={`s${i}`}>{s.title}</SectionTitle>
                 <TourBlocks blocks={s.blocks} />
               </section>
             ))}
 
+            {asked.length > 0 && (
+              <>
+                <SectionTitle id="asked">{tNav('faq')}</SectionTitle>
+                <div className="rules" data-panel data-edit="go:faq">
+                  {asked.map((q) => (
+                    <details key={q.question} open className="group">
+                      <summary>
+                        {q.ask}
+                        <Icon name="chevron" className="h-6 w-6 shrink-0 transition-transform group-open:rotate-180" strokeWidth={2.6} />
+                      </summary>
+                      <div className="in">
+                        <p className="user-text whitespace-pre-line pb-5 text-[17px] leading-[1.75]">{q.answer}</p>
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              </>
+            )}
+
             {rules.length > 0 && (
               <>
                 <SectionTitle id="rules">{t('rulesTitle')}</SectionTitle>
-                <div className="rules" data-panel>
+                <div className="rules" data-panel data-edit="go:notices">
                   {rules.map((r, i) => (
                     <details key={`${i}-${r.title}`} open={i === 0} className="group">
                       <summary>
@@ -314,7 +346,7 @@ export default async function TourDetailPage({
             {!showDetail && <p className="on-water mt-8 text-[17px] leading-relaxed">{t('preparing')}</p>}
           </div>
 
-          <aside aria-label={t('bookAside')} className="tour-book">
+          <aside aria-label={t('bookAside')} className="tour-book" data-edit={`tour/${slug}:#price`}>
             <BookingCard info={booking} />
           </aside>
         </div>

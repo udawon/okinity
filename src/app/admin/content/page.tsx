@@ -18,41 +18,12 @@ import TourImagesForm from '@/components/admin/TourImagesForm';
 import TestimonialsForm from '@/components/admin/TestimonialsForm';
 import AssurancesForm from '@/components/admin/AssurancesForm';
 import TourCopyForm from '@/components/admin/TourCopyForm';
-import SectionPreview from '@/components/admin/SectionPreview';
-import { type ReactNode } from 'react';
+import Part from '@/components/admin/Part';
+import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 // 갤러리·홈 문구 저장 시 EN/JA 자동 번역 — 번역 대기 시간 확보
 export const maxDuration = 60;
-
-const sectionCls = 'rounded-card border border-line bg-surface p-5 sm:p-6';
-const sectionTitleCls = 'text-lg font-bold text-ink';
-
-/** 편집기(좌) + 랜딩 적용 위치 미리보기(우) 2열 레이아웃 섹션 래퍼. */
-function EditSection({
-  title,
-  desc,
-  preview,
-  children
-}: {
-  title: string;
-  desc: ReactNode;
-  preview: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section className={sectionCls}>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_240px]">
-        <div className="min-w-0">
-          <h2 className={sectionTitleCls}>{title}</h2>
-          <p className="mb-4 mt-1 text-sm text-muted">{desc}</p>
-          {children}
-        </div>
-        <div className="lg:border-l lg:border-line lg:pl-6">{preview}</div>
-      </div>
-    </section>
-  );
-}
 
 export default async function AdminContentPage() {
   const enabled = isSupabaseEnabled();
@@ -119,82 +90,46 @@ export default async function AdminContentPage() {
   const testimonialDefaults: TestimonialItem[] = testimonialOv.items;
 
   return (
-    <AdminShell title="사이트 편집">
-      <div className="space-y-6">
-        <EditSection
-          title="Hero (홈 첫 화면)"
-          desc={
-            <>
-              홈 첫 화면의 <strong>배경 영상/이미지</strong>와 <strong>제목·부제 문구</strong>를
-              교체합니다. 비우면 기본값이 사용됩니다. 동영상은 자동재생(무음 루프)됩니다. 문구는 저장할 때
-              English·日本語로 자동 번역됩니다.
-            </>
-          }
-          preview={
-            <SectionPreview highlight="hero" note="홈 맨 위 전체화면 배경·문구에 적용됩니다." />
-          }
-        >
-          <HeroForm defaults={hero} disabled={!enabled} />
-        </EditSection>
+    <AdminShell title="홈">
+      <div className="max-w-[980px]">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="note max-w-[34em]">글 한 줄이나 사진 한 장은 손님 화면에서 눌러 고치는 편이 빨라요. 더하고 빼고 차례를 바꾸는 일은 여기서 해요.</p>
+          <Link href="/admin/screen" className="act2">
+            눌러서 고치기
+          </Link>
+        </div>
 
-        <EditSection
-          title="투어 카테고리 이미지 (홈 캐러셀)"
-          desc="홈 투어 카테고리 카드(다이빙·PADI·낚시·스노클링)의 이미지. 비운 항목은 기본 이미지를 사용합니다."
-          preview={
-            <SectionPreview
-              highlight="tours"
-              note="홈 '네 가지 방법으로 만나는 바다' 캐러셀 카드 이미지."
+        <div className="parts">
+          <Part id="hero" title="첫 화면" desc="바다 영상, 제목, 소개, 단추, 강조 글">
+            <HeroForm defaults={hero} disabled={!enabled} />
+          </Part>
+          <Part id="tour-photos" title="투어 사진" desc="홈에서 투어마다 보이는 사진">
+            <TourImagesForm defaults={tourImages} disabled={!enabled} />
+          </Part>
+          <Part id="tour-copy" title="투어 소개 글" desc="홈의 투어 이름과 한마디, 설명">
+            <TourCopyForm
+              categories={tourCats}
+              defaults={tourCopyDefaults}
+              defaultTitle={tourCopyOv.sectionTitle}
+              defaultIntro={tourCopyOv.sectionIntro}
+              disabled={!enabled}
             />
-          }
-        >
-          <TourImagesForm defaults={tourImages} disabled={!enabled} />
-        </EditSection>
-
-        <EditSection
-          title="투어 카드 텍스트 (홈 캐러셀)"
-          desc="홈 투어 카드의 카테고리명·태그라인·설명과 섹션 제목/소개. 비운 칸은 기본 문구를 사용합니다. 저장할 때 English·日本語로 자동 번역됩니다."
-          preview={<SectionPreview highlight="tours" note="홈 투어 캐러셀 카드의 텍스트." />}
-        >
-          <TourCopyForm
-            categories={tourCats}
-            defaults={tourCopyDefaults}
-            defaultTitle={tourCopyOv.sectionTitle}
-            defaultIntro={tourCopyOv.sectionIntro}
-            disabled={!enabled}
-          />
-        </EditSection>
-
-        <EditSection
-          title="신뢰 영역 (왜 우리인가)"
-          desc="홈 '안심하고 맡기세요' 4개 카드의 제목·설명. 아이콘은 고정입니다. 저장할 때 English·日本語로 자동 번역됩니다."
-          preview={<SectionPreview highlight="assurance" note="홈 신뢰 배지 4종 카드." />}
-        >
-          <AssurancesForm
-            defaults={assuranceDefaults}
-            defaultTitle={assuranceOv.sectionTitle}
-            disabled={!enabled}
-          />
-        </EditSection>
-
-        <EditSection
-          title="갤러리"
-          desc="홈 갤러리(반응형 그리드)와 /갤러리 페이지에 올린 순서대로 노출됩니다. 이미지를 추가/삭제하세요. 사진 설명은 저장할 때 English·日本語로 자동 번역됩니다."
-          preview={<SectionPreview highlight="gallery" note="홈 갤러리 그리드 + /gallery 페이지." />}
-        >
-          <GalleryForm defaults={galleryDefaults} disabled={!enabled} />
-        </EditSection>
-
-        <EditSection
-          title="후기"
-          desc="홈 '다녀온 분들의 이야기'. 평소에는 구글맵 후기가 자동으로 보이고, 여기 적은 후기는 구글 후기를 불러오지 못할 때만 한국어 홈에 보입니다. 동의받은 실제 손님 후기만 적으세요(가짜·예시 후기는 광고법 위반 소지). 비워 두면 그때는 후기 섹션을 숨깁니다."
-          preview={<SectionPreview highlight="reviews" note="홈 후기 카드 3열 그리드." />}
-        >
-          <TestimonialsForm
-            defaults={testimonialDefaults}
-            defaultTitle={testimonialOv.sectionTitle}
-            disabled={!enabled}
-          />
-        </EditSection>
+          </Part>
+          <Part id="assurance" title="안심하고 맡기세요" desc="네 가지 약속의 제목과 설명">
+            <AssurancesForm defaults={assuranceDefaults} defaultTitle={assuranceOv.sectionTitle} disabled={!enabled} />
+          </Part>
+          <Part id="gallery" title="갤러리" desc="사진 더하기, 빼기, 차례 바꾸기">
+            <GalleryForm defaults={galleryDefaults} disabled={!enabled} />
+          </Part>
+          <Part id="reviews" title="후기" desc="구글 후기를 불러오지 못할 때 대신 보일 글">
+            <p className="note mb-5">
+              평소에는 구글 지도의 후기가 저절로 보여요. 여기 적은 글은 그 후기를 불러오지 못할 때만 한국어 홈에 보여요. 허락받은 실제 손님의 글만
+              적어 주세요. 지어낸 후기는 광고법에 걸릴 수 있어요. 비워 두면 그때는 후기 자리를 숨겨요.
+            </p>
+            <TestimonialsForm defaults={testimonialDefaults} defaultTitle={testimonialOv.sectionTitle} disabled={!enabled} />
+          </Part>
+        </div>
+        <p className="note mt-6">저장하면 영어와 일본어도 함께 번역돼요. 비운 칸에는 처음 글과 사진이 보여요.</p>
       </div>
     </AdminShell>
   );

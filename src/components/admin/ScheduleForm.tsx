@@ -77,7 +77,7 @@ export default function ScheduleForm({
     <div className="space-y-4">
       {/* 보기 전환 */}
       <div className="inline-flex gap-0.5 rounded-button border border-line bg-surface p-0.5">
-        {toggleBtn('calendar', '캘린더 보기')}
+        {toggleBtn('calendar', '달력으로 보기')}
         {toggleBtn('list', '목록 보기')}
       </div>
 

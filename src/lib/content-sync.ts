@@ -48,7 +48,8 @@ export const SYNC_PATHS = {
   // 홈 — 배경 미디어·숨김 여부는 언어 공통(한국어 저장본 그대로)
   homeHero: ['eyebrow', 'title', 'subtitle', 'badge1', 'badge2', 'badge3', 'ctaReserve', 'ctaExplore'],
   homeTourCopy: ['sectionTitle', 'sectionIntro', 'cards{}.title', 'cards{}.tagline', 'cards{}.desc'],
-  homeAssurances: ['sectionTitle', 'items[].title', 'items[].desc']
+  homeAssurances: ['sectionTitle', 'items[].title', 'items[].desc'],
+  homeMoments: ['title', 'desc', 'originalTitle', 'originalDesc', 'premiumTitle', 'premiumDesc']
 } as const;
 export type SyncKind = keyof typeof SYNC_PATHS;
 

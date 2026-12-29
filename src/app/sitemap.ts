@@ -5,6 +5,7 @@ import { TOUR_CATALOG, isTourPublished, resolveTourDetail } from '@/lib/tour';
 import { getSiteContentMap, CONTENT_KEYS } from '@/lib/site-content';
 import { parseBlogItems } from '@/lib/blog';
 import { parseNoticeItems } from '@/lib/notice';
+import { FAQ_KEY, liveFaq, parseFaq } from '@/lib/faq';
 import { sitemapPaths } from '@/lib/sitemap-entries';
 
 // 글·투어 공개 여부를 읽으므로 한 시간마다 다시 만든다.
@@ -16,7 +17,7 @@ export const revalidate = 3600;
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const tourKeys = TOUR_CATALOG.map((t) => CONTENT_KEYS.tour(t.slug));
-  const map = await getSiteContentMap([...tourKeys, CONTENT_KEYS.blog, CONTENT_KEYS.notice]);
+  const map = await getSiteContentMap([...tourKeys, CONTENT_KEYS.blog, CONTENT_KEYS.notice, FAQ_KEY]);
   // 저장소를 못 읽었으면(빈 map) 투어를 빼지 않는다 — 일시 장애로 투어가 sitemap 에서 사라지지 않게.
   const known = Object.keys(map).length > 0;
   const paths = sitemapPaths(
@@ -26,7 +27,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         published: !known || isTourPublished(resolveTourDetail(t.slug, map[CONTENT_KEYS.tour(t.slug)] ?? null))
       })),
       blog: parseBlogItems(map[CONTENT_KEYS.blog]?.items),
-      notice: parseNoticeItems(map[CONTENT_KEYS.notice]?.items)
+      notice: parseNoticeItems(map[CONTENT_KEYS.notice]?.items),
+      faq: liveFaq(parseFaq(map[FAQ_KEY])).length > 0
     },
     [...routing.locales]
   );

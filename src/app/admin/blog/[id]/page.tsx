@@ -20,7 +20,7 @@ export default async function AdminBlogEditPage({
   if (!post) notFound();
 
   return (
-    <AdminShell title="글 편집" back={{ href: '/admin/blog', label: '블로그 목록' }}>
+    <AdminShell title="글 편집" back={{ href: '/admin/blog', label: '올린 글' }}>
       <BlogEditor post={post} disabled={!enabled} />
     </AdminShell>
   );

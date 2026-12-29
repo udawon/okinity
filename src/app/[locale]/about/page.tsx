@@ -52,18 +52,19 @@ export default async function AboutPage({
     <section className="page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       <header className="on-water">
-        <h1 className="long">
+        <h1 className="long" data-edit="about:title">
           {titleLines.map((line, i) => (
             <span key={i} className="block">
               {line}
             </span>
           ))}
         </h1>
-        {about.intro && <p className="lead user-text">{about.intro}</p>}
+        {about.intro && <p className="lead user-text" data-edit="about:intro">{about.intro}</p>}
       </header>
 
       {about.heroImage && (
         <Photo
+          data-edit="about:heroImage"
           src={cdnMedia(about.heroImage)}
           sizes="(max-width: 860px) 66vw, 100vw"
           alt={about.instructorName || '소개 이미지'}
@@ -72,7 +73,7 @@ export default async function AboutPage({
       )}
 
       {bodyParas.length > 0 && (
-        <div className="user-text on-water reading mt-9 grid gap-4">
+        <div className="user-text on-water reading mt-9 grid gap-4" data-edit="about:body">
           {bodyParas.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
@@ -84,8 +85,8 @@ export default async function AboutPage({
         <div className="why strengths on-water mt-14">
           {about.strengths.map((s, i) => (
             <div key={i}>
-              <h3>{s.title}</h3>
-              <p>{s.desc}</p>
+              <h3 data-edit={`about:strengths.${i}.title`}>{s.title}</h3>
+              <p data-edit={`about:strengths.${i}.desc`}>{s.desc}</p>
             </div>
           ))}
         </div>
@@ -95,22 +96,22 @@ export default async function AboutPage({
       {(about.instructorName || about.instructorBody) && (
         <div className="who-card">
           {about.instructorPhoto && (
-            <Photo src={cdnMedia(about.instructorPhoto)} alt={about.instructorName} sizes="(max-width: 860px) 66vw, 40vw" loading="lazy" decoding="async" />
+            <Photo data-edit="about:instructorPhoto" src={cdnMedia(about.instructorPhoto)} alt={about.instructorName} sizes="(max-width: 860px) 66vw, 40vw" loading="lazy" decoding="async" />
           )}
           <div className="min-w-0">
             <div className="on-water">
-              {about.instructorName && <h2>{about.instructorName}</h2>}
-              {about.instructorRole && <p className="mt-2 text-[18px] font-extrabold">{about.instructorRole}</p>}
+              {about.instructorName && <h2 data-edit="about:instructorName">{about.instructorName}</h2>}
+              {about.instructorRole && <p data-edit="about:instructorRole" className="mt-2 text-[18px] font-extrabold">{about.instructorRole}</p>}
             </div>
             {certs.length > 0 && (
-              <ul className="certs" data-panel>
+              <ul className="certs" data-panel data-edit="about:instructorCerts">
                 {certs.map((c, i) => (
                   <li key={i}>{c}</li>
                 ))}
               </ul>
             )}
             {about.instructorBody && (
-              <p className="user-text on-water reading mt-6">{about.instructorBody}</p>
+              <p className="user-text on-water reading mt-6" data-edit="about:instructorBody">{about.instructorBody}</p>
             )}
           </div>
         </div>

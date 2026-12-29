@@ -1,0 +1,229 @@
+'use client';
+
+import Link from 'next/link';
+import { useRef, useState } from 'react';
+import { askReader, draftAnswer, saveAnswer } from '@/app/admin/faq-actions';
+import { aiEye, type EyeId } from '@/lib/ai-eye';
+import { freshWords } from '@/lib/fact-guard';
+import { safeAction } from '@/lib/safe-action';
+import { fillLooks, type SiteFact } from '@/lib/site-facts';
+import { showFrom } from './show-from';
+
+/** 빠진 질문에 답 쓰기 — 이미 적힌 사실을 누르면 답에 들어가고, 다시 누르면 빠진다. */
+export default function AnswerMaker({
+  question,
+  ask,
+  looks,
+  facts,
+  start,
+  live,
+  places,
+  missed,
+  next,
+  ai
+}: {
+  question: string;
+  ask: string;
+  looks: EyeId[];
+  facts: SiteFact[];
+  start: string;
+  live: boolean;
+  /** 올리면 보이는 손님 화면들 */
+  places: string[];
+  missed: { asked: string[]; rivals: string[] } | null;
+  next: { question: string; ask: string } | null;
+  ai: boolean;
+}) {
+  const [text, setText] = useState(start);
+  const [before, setBefore] = useState<string | null>(null);
+  const [removed, setRemoved] = useState<string[]>([]);
+  const [reply, setReply] = useState<{ of: string; text: string } | null>(null);
+  const [busy, setBusy] = useState<'' | 'post' | 'draft' | 'down' | 'ai' | 'read'>('');
+  const [error, setError] = useState('');
+  const [done, setDone] = useState<'' | 'post' | 'draft' | 'down'>('');
+  const top = useRef<HTMLDivElement>(null);
+
+  const has = (f: SiteFact) => text.includes(f.text);
+  const toggle = (f: SiteFact) =>
+    setText((t) => (t.includes(f.text) ? t.replace(f.text, '').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim() : `${t.trimEnd()}${t.trim() ? ' ' : ''}${f.text}`));
+  const eye = new Map(aiEye(text, looks).map((i) => [i.id, i]));
+  const missing = looks.filter((id) => !eye.get(id)!.found).length;
+  const fills = fillLooks(looks, facts);
+  const more = facts.filter((f) => !fills.some((g) => g.fact === f));
+  const fresh = before === null ? [] : freshWords(text, `${ask}\n${facts.map((f) => f.text).join('\n')}\n${before}`);
+
+  async function save(kind: 'post' | 'draft' | 'down') {
+    setBusy(kind);
+    setError('');
+    const res = await safeAction(() => saveAnswer(question, text, kind === 'post'));
+    setBusy('');
+    if (res.error) return setError(res.error);
+    setDone(kind);
+    requestAnimationFrame(() => showFrom(top.current));
+  }
+
+  async function draft() {
+    setBusy('ai');
+    setError('');
+    const res = await safeAction(() => draftAnswer(question, text));
+    setBusy('');
+    if (res.error || !res.text) return setError(res.error ?? '지금은 AI가 쓰지 못했어요.');
+    setBefore(text);
+    setText(res.text);
+    setRemoved(res.removed ?? []);
+  }
+
+  async function read() {
+    setBusy('read');
+    setError('');
+    const res = await safeAction(() => askReader(question, text));
+    setBusy('');
+    if (res.error || !res.text) return setError(res.error ?? '지금은 물어보지 못했어요.');
+    setReply({ of: text, text: res.text });
+  }
+
+  if (done)
+    return (
+      <div ref={top} className="now">
+        <p className="why">{done === 'post' ? '손님 화면에 올렸어요' : done === 'down' ? '손님 화면에서 내렸어요' : '아직 손님에게는 안 보여요'}</p>
+        <h2>{done === 'post' ? '다음 달에 물어보면 달라졌는지 알 수 있어요' : done === 'down' ? '답은 지우지 않고 남겨 두었어요' : '쓰던 답을 남겨 두었어요'}</h2>
+        <div className="do">
+          {next ? (
+            <Link href={`/admin/geo/answer?q=${encodeURIComponent(next.question)}`} className="act">
+              다음 질문에 답하기
+            </Link>
+          ) : (
+            <Link href="/admin/geo" className="act">
+              빠진 질문으로
+            </Link>
+          )}
+          {done === 'post' && (
+            <a className="act2" href="/ko/faq" target="_blank" rel="noreferrer">
+              손님 화면에서 보기
+            </a>
+          )}
+          <button type="button" className="act2 quiet" onClick={() => setDone('')}>
+            더 고치기
+          </button>
+        </div>
+        {next && <p className="say">다음: “{next.ask}”</p>}
+      </div>
+    );
+
+  return (
+    <div ref={top} >
+      <div className="now">
+        <h2 className="small">“{ask}”</h2>
+        {missed && (
+          <p className="say">
+            {missed.asked.join(', ')}에 물었더니 오키니티가 안 나왔어요.
+            {missed.rivals.length > 0 && ` 대신 나온 곳: ${missed.rivals.slice(0, 4).join(', ')}`}
+          </p>
+        )}
+      </div>
+
+      <div className="mt-10 grid gap-10 min-[1000px]:grid-cols-2 min-[1000px]:gap-14">
+        <section>
+          <h3 className="q" aria-live="polite">
+            {missing ? `AI가 답에서 못 찾는 것 ${missing}가지` : 'AI가 다 찾을 수 있어요'}{' '}
+            {missing > 0 && <small>누르면 답에 들어가요</small>}
+          </h3>
+          <ul className="facts-list">
+            {fills.map(({ looks: ids, fact }) => {
+              const marks = ids.map((id) => {
+                const i = eye.get(id)!;
+                return (
+                  <i key={id} data-ok={i.found ? '' : undefined}>
+                    {i.label}
+                  </i>
+                );
+              });
+              const found = eye.get(ids[0])!.found;
+              return (
+                <li key={ids.join()}>
+                  {fact ? (
+                    <button type="button" aria-pressed={has(fact)} onClick={() => toggle(fact)}>
+                      <small>{marks}</small>
+                      <span>{fact.text}</span>
+                    </button>
+                  ) : (
+                    <p data-ok={found ? '' : undefined}>
+                      <small>{marks}</small>
+                      <span>{found ? `“${found}”` : `사이트에 적힌 것이 없어요. ${eye.get(ids[0])!.missing}`}</span>
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {more.length > 0 && (
+            <details className="mt-6">
+              <summary className="cursor-pointer py-2 text-[17px] font-extrabold">사이트에 적힌 것 {more.length}개 더 보기</summary>
+              <ul className="facts-list">
+                {more.map((f) => (
+                  <li key={f.text}>
+                    <button type="button" aria-pressed={has(f)} onClick={() => toggle(f)}>
+                      <small>{f.from}</small>
+                      <span>{f.text}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </section>
+
+        <div>
+          <label className="q" htmlFor="answer">
+            답 <small>손님에게 말하듯 더 적으세요</small>
+          </label>
+          <div className="paper">
+            <h4>{ask}</h4>
+            <textarea id="answer" value={text} rows={8} maxLength={3000} onChange={(e) => setText(e.target.value)} placeholder="첫 문장에 바로 답하고, 오키니티라는 이름을 넣어 주세요." />
+          </div>
+          {removed.length > 0 && (
+            <p className="note mt-3" role="status">
+              <b className="good">적혀 있지 않은 사실이 든 문장 {removed.length}개는 뺐어요.</b> {removed.join(' ')}
+            </p>
+          )}
+          {fresh.length > 0 && (
+            <p className="note mt-3">
+              적은 적 없는 말이 있어요. 맞는지 봐 주세요: <b className="text-ink">{fresh.join(', ')}</b>
+            </p>
+          )}
+          {ai && (
+            <div className="mt-4 flex flex-wrap gap-3">
+              <button type="button" className="act2" onClick={draft} disabled={Boolean(busy)}>
+                {busy === 'ai' ? '쓰는 중… 10초쯤 걸려요' : text.trim() ? 'AI로 문장 다듬기' : 'AI로 초안 쓰기'}
+              </button>
+              <button type="button" className="act2 quiet" onClick={read} disabled={Boolean(busy) || !text.trim()}>
+                {busy === 'read' ? '읽고 답하는 중…' : '이 답만 읽은 AI에게 물어보기'}
+              </button>
+            </div>
+          )}
+          {reply && (
+            <blockquote className="reply" data-old={reply.of !== text || undefined}>
+              {reply.text}
+              {reply.of !== text && <small>답을 고치기 전에 물어본 결과예요</small>}
+            </blockquote>
+          )}
+        </div>
+      </div>
+
+      <div className="final min-[1000px]:justify-end">
+        {error && (
+          <p role="alert" className="bad font-extrabold">
+            {error}
+          </p>
+        )}
+        <p className="note hidden min-[1000px]:block min-[1000px]:!w-auto">올리면 {places.join(', ')} 화면에 보여요.</p>
+        <button type="button" className="act2 quiet" onClick={() => save(live ? 'down' : 'draft')} disabled={Boolean(busy) || !text.trim()}>
+          {live ? (busy === 'down' ? '내리는 중…' : '내리기') : busy === 'draft' ? '두는 중…' : '나중에'}
+        </button>
+        <button type="button" className="act order-first min-[1000px]:order-none" onClick={() => save('post')} disabled={Boolean(busy) || !text.trim()}>
+          {busy === 'post' ? '올리는 중…' : live ? '고친 답 올리기' : '읽어 봤어요, 올리기'}
+        </button>
+      </div>
+    </div>
+  );
+}

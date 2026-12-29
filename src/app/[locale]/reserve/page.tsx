@@ -59,7 +59,7 @@ export default async function ReservePage({
   };
 
   return (
-    <section className="page" data-sea-floor>
+    <section className="page" data-sea-floor data-edit="go:schedule">
       <header className="on-water mb-7">
         <h1>{tr('heading')}</h1>
         <p className="lead">{tr('intro')}</p>

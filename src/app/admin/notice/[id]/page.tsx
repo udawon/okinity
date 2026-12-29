@@ -19,7 +19,7 @@ export default async function AdminNoticeEditPage({
   if (!post) notFound();
 
   return (
-    <AdminShell title="공지 편집" back={{ href: '/admin/notice', label: '공지사항 목록' }}>
+    <AdminShell title="공지 편집" back={{ href: '/admin/notice', label: '공지' }}>
       <NoticeEditor post={post} disabled={!enabled} />
     </AdminShell>
   );

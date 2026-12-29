@@ -1596,6 +1596,26 @@ h2.on-water {
   }
 }
 
+/* 자주 묻는 질문 — 물음이 크고, 답은 읽기 좋은 폭으로 바다 위에 그대로 */
+.asked {
+  display: grid;
+  gap: 58px;
+  margin-top: 46px;
+  max-width: 46em;
+}
+.asked h2 {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: clamp(25px, 2.3vw, 34px);
+  line-height: 1.35;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.asked h2 + p {
+  margin-top: 12px;
+  font-size: 18px;
+  line-height: 1.85;
+}
 /* ── 블로그·공지·소개 ─────────────────────────────── */
 .posts {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2310,6 +2330,9 @@ h2.on-water {
   .moments .cave-two button {
     height: 128vw;
     mask-image: none; /* 위아래를 녹인 사진(cave-two-phone)을 따로 쓴다 */
+  }
+  .moments .cave-two.own button {
+    mask-image: linear-gradient(#0000, #000 22%, #000 76%, #0000); /* 어드민이 바꾼 사진은 여기서 녹인다 */
   }
   .cave-two figcaption {
     position: static;

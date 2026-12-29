@@ -96,7 +96,7 @@ export default function GalleryForm({
             <input
               value={it.caption ?? ''}
               onChange={(e) => patch(i, { caption: e.target.value })}
-              placeholder="캡션 (선택)"
+              placeholder="사진 설명 (안 적어도 돼요)"
               disabled={disabled}
               className={inputCls}
             />

@@ -1,8 +1,6 @@
 'use server';
 
-import { cookies } from 'next/headers';
-import { revalidatePath } from 'next/cache';
-import { ADMIN_COOKIE, verifySession } from '@/lib/admin-auth';
+import { refresh, requireAdmin } from '@/lib/admin-guard';
 import { CONTENT_KEYS, isContentLocale } from '@/lib/site-content';
 import { TOUR_NOTICE_IDS, TourNoticeSchema, type TourNotices } from '@/lib/tour-notices';
 import { saveLocalizedContent } from '@/lib/content-sync-server';
@@ -14,13 +12,6 @@ import {
   type TourDetail,
   type TourClasses
 } from '@/lib/tour';
-
-async function requireAdmin(): Promise<void> {
-  const jar = await cookies();
-  if (!(await verifySession(jar.get(ADMIN_COOKIE)?.value))) {
-    throw new Error('unauthorized');
-  }
-}
 
 /** sync: 한국어 저장 뒤 EN/JA 자동 번역 결과(EN/JA 저장이면 없음). */
 export type TourActionState = { ok?: boolean; error?: string; sync?: SyncOutcome };
@@ -44,7 +35,7 @@ export async function saveTour(
       : parsed.data;
   try {
     const sync = await saveLocalizedContent({ kind: 'tour', key: CONTENT_KEYS.tour(slug) }, lang, value);
-    revalidatePath('/', 'layout'); // /tours/[slug]·홈 카드 무효화
+    refresh('/', 'layout'); // /tours/[slug]·홈 카드 무효화
     return { ok: true, sync };
   } catch (e) {
     return { error: e instanceof Error ? e.message : '저장 실패' };
@@ -65,7 +56,7 @@ export async function saveFishingClasses(
   if (!parsed.success) return { error: '입력 형식이 올바르지 않습니다.' };
   try {
     const sync = await saveLocalizedContent({ kind: 'fishingClasses', key: CONTENT_KEYS.fishingClasses }, lang, parsed.data);
-    revalidatePath('/', 'layout'); // 모든 낚시 /tours/[slug] 무효화
+    refresh('/', 'layout'); // 모든 낚시 /tours/[slug] 무효화
     return { ok: true, sync };
   } catch (e) {
     return { error: e instanceof Error ? e.message : '저장 실패' };
@@ -87,7 +78,7 @@ export async function saveTourNotices(input: TourNotices, lang: string = 'ko'): 
   }
   try {
     const sync = await saveLocalizedContent({ kind: 'tourNotices', key: CONTENT_KEYS.tourNotices }, lang, value);
-    revalidatePath('/', 'layout'); // 모든 /tours/[slug] 무효화
+    refresh('/', 'layout'); // 모든 /tours/[slug] 무효화
     return { ok: true, sync };
   } catch (e) {
     return { error: e instanceof Error ? e.message : '저장 실패' };

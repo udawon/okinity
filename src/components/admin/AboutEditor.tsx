@@ -78,7 +78,7 @@ export default function AboutEditor({
         <h3 className="mb-3 text-sm font-bold text-ink">상단 소개</h3>
         <div>
           <label className={labelCls} htmlFor="ab-eyebrow">
-            작은 라벨 (eyebrow)
+            제목 위 작은 글
           </label>
           <input
             id="ab-eyebrow"
@@ -93,7 +93,7 @@ export default function AboutEditor({
             제목
           </label>
           <p className="mb-1 mt-0.5 text-xs text-muted">
-            줄바꿈 시 마지막 줄이 강조색(오션)으로 표시됩니다.
+            엔터로 줄을 나눠요.
           </p>
           <textarea
             id="ab-title"

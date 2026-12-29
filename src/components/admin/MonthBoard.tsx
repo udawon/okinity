@@ -40,11 +40,11 @@ function Chip({ q }: { q: Inquiry }) {
         e.dataTransfer.effectAllowed = 'move';
       }}
       title={`${q.name} · ${q.product || ''}${q.scheduledTime ? ' · ' + q.scheduledTime : ''}`}
-      className={`flex cursor-grab items-center gap-1 truncate rounded px-1 py-0.5 text-[10px] leading-tight active:cursor-grabbing ${CHIP[q.status] ?? 'text-ink'}`}
-      style={{ borderLeft: `2px solid ${accent}` }}
+      className={`chip-s cursor-grab active:cursor-grabbing ${CHIP[q.status] ?? 'text-ink'}`}
+      style={{ borderLeft: `3px solid ${accent}` }}
     >
       {q.scheduledTime && <span className="font-semibold">{q.scheduledTime}</span>}
-      <span className="truncate">{cat}</span>
+      <span>{cat}</span>
     </div>
   );
 }
@@ -112,7 +112,8 @@ export default function MonthBoard({
   const daysInMonth = new Date(y, m + 1, 0).getDate();
   const cells: (number | null)[] = [
     ...Array.from({ length: firstWeekday }, () => null),
-    ...Array.from({ length: daysInMonth }, (_, i) => i + 1)
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+    ...Array.from({ length: (7 - ((firstWeekday + daysInMonth) % 7)) % 7 }, () => null)
   ];
   const shift = (delta: number) =>
     setYm(({ y, m }) => {
@@ -134,26 +135,26 @@ export default function MonthBoard({
     return sum;
   }, [byDate, prices, y, m]);
 
-  const btn = 'rounded-button border border-line px-3 py-1.5 text-sm text-muted hover:text-ink';
-
   return (
     <div>
       {/* 월 네비 */}
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => shift(-1)} className={btn}>
-          ‹ 이전 달
+      <div className="month">
+        <button type="button" onClick={() => shift(-1)} aria-label="이전 달">
+          ‹
         </button>
-        <button type="button" onClick={() => setYm({ y: ty, m: tm - 1 })} className={btn}>
-          이번 달
+        <h2>{monthTitle}</h2>
+        <button type="button" onClick={() => shift(1)} aria-label="다음 달">
+          ›
         </button>
-        <button type="button" onClick={() => shift(1)} className={btn}>
-          다음 달 ›
-        </button>
-        <span className="ml-1 text-base font-semibold text-ink">{monthTitle}</span>
+        {(y !== ty || m !== tm - 1) && (
+          <button type="button" className="now-month" onClick={() => setYm({ y: ty, m: tm - 1 })}>
+            이번 달로
+          </button>
+        )}
         {monthRevenue > 0 && (
-          <span className="ml-auto text-sm text-muted">
-            이달 예상매출 <strong className="text-emerald-600">{WON(monthRevenue)}</strong>
-          </span>
+          <p>
+            이달 예상 매출 <b>{WON(monthRevenue)}</b>
+          </p>
         )}
       </div>
 
@@ -200,21 +201,21 @@ export default function MonthBoard({
             >
               <div className="flex items-center justify-between">
                 <span
-                  className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-xs ${
+                  className={`day-no ${
                     isToday ? 'bg-brand font-semibold text-brand-contrast' : 'text-ink'
                   }`}
                 >
                   {day}
                 </span>
-                {items.length > 0 && <span className="text-[10px] text-muted">{items.length}</span>}
+                {items.length > 0 && <span className="chip-s text-muted">{items.length}</span>}
               </div>
 
               {blockedLabel && (
                 <span
                   title={blockedLabel}
-                  className="mt-1 inline-block max-w-full truncate rounded bg-rose-100 px-1 py-0.5 text-[10px] font-bold text-rose-600"
+                  className="chip-s mt-1 bg-rose-100 font-bold text-rose-700"
                 >
-                  🚫 {blockedLabel}
+                  {blockedLabel}
                 </span>
               )}
 
@@ -223,7 +224,7 @@ export default function MonthBoard({
                   <Chip key={q.id} q={q} />
                 ))}
                 {items.length > 3 && (
-                  <p className="text-[10px] text-muted">+{items.length - 3}건</p>
+                  <p className="chip-s text-muted">+{items.length - 3}건</p>
                 )}
               </div>
             </div>
@@ -232,7 +233,7 @@ export default function MonthBoard({
       </div>
 
       <p className="mt-2 text-xs text-muted">
-        날짜 클릭 → 하루 상세(시간 배치·수정·겹침) · 칩을 다른 날짜로 끌어 날짜 변경
+        예약을 다른 날짜로 끌어 놓으면 날짜가 바뀌어요.
       </p>
 
       {/* 날짜 미정 */}

@@ -60,17 +60,11 @@ export default async function AdminTourEditPage({
     : null;
 
   return (
-    <AdminShell title="투어 상세 편집" back={{ href: '/admin/tours', label: '투어 상세 목록' }}>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-muted">
-            {entry.categoryTitle} · {entry.categoryKicker}
-          </p>
-          <h2 className="mt-1 text-xl font-bold text-ink">{entry.name}</h2>
-          <p className="mt-1 text-xs text-muted">
-            공개 주소: <code>/tours/{slug}</code>
-          </p>
-        </div>
+    <AdminShell title={entry.name} back={{ href: '/admin/tours', label: '투어 상세' }}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <a href={`/ko/tours/${slug}`} target="_blank" rel="noreferrer" className="note underline underline-offset-4">
+          손님 화면에서 보기
+        </a>
         <LangTabs basePath={`/admin/tours/${slug}`} current={lang} />
       </div>
       <AutoTranslateNote lang={lang} className="mt-3" />

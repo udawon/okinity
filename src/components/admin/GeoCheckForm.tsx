@@ -108,20 +108,19 @@ export default function GeoCheckForm({ checks, today, disabled }: { checks: GeoC
   }
 
   const box = (checked: boolean, onChange: (v: boolean) => void, label: string) => (
-    <label className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-ink">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4" />
+    <button type="button" className="chip" aria-pressed={checked} onClick={() => onChange(!checked)}>
       {label}
-    </label>
+    </button>
   );
 
   const fields = (r: Row, set: (p: Partial<Row>) => void) => (
     <>
-      <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+      <div className="chips !mt-3">
         {box(r.mentioned, (v) => set({ mentioned: v }), '언급')}
         {box(r.cited, (v) => set({ cited: v }), '출처(링크)')}
         {box(r.recommended, (v) => set({ recommended: v }), '추천')}
       </div>
-      <div className={`mt-2 grid gap-2 ${r.cited ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+      <div className={`mt-3 grid gap-2 ${r.cited ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
         {/* 출처 주소는 '출처'를 체크했을 때만(입력 칸 줄이기). 체크를 풀면 저장 때 비운다. */}
         {r.cited && (
           <input
@@ -166,7 +165,7 @@ export default function GeoCheckForm({ checks, today, disabled }: { checks: GeoC
         </label>
         <div className="text-sm text-muted">
           플랫폼
-          <div className="mt-1 flex flex-wrap gap-1.5" role="radiogroup" aria-label="플랫폼">
+          <div className="chips !mt-1" role="radiogroup" aria-label="플랫폼">
             {GEO_PLATFORMS.map((p) => (
               <button
                 key={p}
@@ -174,9 +173,7 @@ export default function GeoCheckForm({ checks, today, disabled }: { checks: GeoC
                 role="radio"
                 aria-checked={platform === p}
                 onClick={() => setPlatform(p)}
-                className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${
-                  platform === p ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink'
-                }`}
+                className="chip"
               >
                 {p}
                 {unsaved(p) && platform !== p && <span className="ml-1 text-amber-600" title="저장 안 한 입력 있음">●</span>}
@@ -186,7 +183,7 @@ export default function GeoCheckForm({ checks, today, disabled }: { checks: GeoC
         </div>
       </div>
       {/* 고른 플랫폼에서 묻는 방법 — 매뉴얼과 같은 내용(lib/geo-checks GEO_PLATFORM_GUIDE) */}
-      <div className="mt-3 rounded-card border border-sky-200 bg-sky-50/60 p-3 text-[13px] text-ink">
+      <div className="mt-6 border-l-4 border-brand pl-4 text-[13px] text-ink">
         <p className="font-semibold">
           {platform}에서 묻는 법 <span className="font-normal text-muted">· {guide.where}</span>
         </p>
@@ -205,17 +202,17 @@ export default function GeoCheckForm({ checks, today, disabled }: { checks: GeoC
         {Object.keys(drafts).some((k) => k !== key) && ' 주황 점(●)은 저장하지 않은 플랫폼입니다.'}
       </p>
 
-      <ol className="mt-4 space-y-3">
+      <ol className="mt-6 border-t-2 border-ink">
         {rows.map((r, i) => (
-          <li key={r.question} className="rounded-card border border-line p-3">
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-sm font-semibold text-ink">
+          <li key={r.question} className="border-b border-line py-5">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[19px] font-extrabold leading-snug tracking-tight text-ink">
                 {i + 1}. {r.question}
               </p>
               <button
                 type="button"
                 onClick={() => copy(i, r.question)}
-                className="shrink-0 rounded-button border border-line px-2 py-1 text-xs text-muted"
+                className="act2 quiet shrink-0"
               >
                 {copied === i ? '복사됨' : '질문 복사'}
               </button>
@@ -223,12 +220,12 @@ export default function GeoCheckForm({ checks, today, disabled }: { checks: GeoC
             {fields(r, (p) => setRow(i, p))}
           </li>
         ))}
-        <li className="rounded-card border border-dashed border-line p-3">
+        <li className="py-5">
           <input
             className={inputCls}
             value={extra.question}
             onChange={(e) => setExtra({ question: e.target.value })}
-            placeholder="기타 질문 (선택 — 비워 두면 저장하지 않음)"
+            placeholder="기타 질문 (비워 두면 저장하지 않아요)"
             maxLength={200}
           />
           {extra.question.trim() && fields(extra, setExtra)}
@@ -240,7 +237,7 @@ export default function GeoCheckForm({ checks, today, disabled }: { checks: GeoC
           type="button"
           onClick={save}
           disabled={disabled || saving}
-          className="rounded-button bg-brand px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+          className="act"
         >
           {saving ? '저장 중…' : `${platform} 기록 저장`}
         </button>

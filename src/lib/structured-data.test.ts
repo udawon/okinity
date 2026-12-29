@@ -3,6 +3,7 @@ import {
   aboutPageJsonLd,
   blogPostingJsonLd,
   businessJsonLd,
+  faqPageJsonLd,
   firstYenAmount,
   jsonLdHtml,
   representativePerson,
@@ -189,5 +190,13 @@ describe('jsonLdHtml — <script> 안에 넣을 문자열(어드민 입력의 </
     const html = jsonLdHtml({ name: '</script><script>alert(1)</script>' });
     expect(html).not.toContain('</script>');
     expect(JSON.parse(html)).toEqual({ name: '</script><script>alert(1)</script>' });
+  });
+});
+
+describe('faqPageJsonLd — 자주 묻는 질문', () => {
+  it('화면의 물음과 답을 그대로 담고, 닫는 태그는 새지 않는다', () => {
+    const ld = faqPageJsonLd({ url: 'https://okinity.com/ko/faq', items: [{ ask: '수영을 못해도 되나요?', answer: '네. </script>' }] });
+    expect(ld.mainEntity).toEqual([{ '@type': 'Question', name: '수영을 못해도 되나요?', acceptedAnswer: { '@type': 'Answer', text: '네. </script>' } }]);
+    expect(jsonLdHtml(ld)).not.toContain('</script>');
   });
 });

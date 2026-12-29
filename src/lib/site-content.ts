@@ -2,6 +2,9 @@ import 'server-only';
 import { revalidateTag, unstable_cache } from 'next/cache';
 import { getSupabaseAdmin, MEDIA_BUCKET } from './supabase/server';
 import { localizedContentKey, normalizeContentKeys, orEmpty, rowsToContentMap } from './content-read';
+import { practiceMode } from './practice-mode';
+import { withPractice } from './practice-state';
+import { changePractice, readPractice } from './practice';
 
 /**
  * 콘텐츠 오버라이드 레이어 — content/*.md(기본값) 위에 어드민 편집분을 덮어쓴다.
@@ -98,8 +101,11 @@ const readContentMap = unstable_cache(
 
 /** 여러 키를 한 번에 조회(메인 페이지용). 키 생략 시 전체. */
 export async function getSiteContentMap(keys?: string[]): Promise<Record<string, Json>> {
-  if (!getSupabaseAdmin()) return {};
-  return orEmpty(() => readContentMap(normalizeContentKeys(keys)), {}, 'site_content');
+  const wanted = normalizeContentKeys(keys);
+  // 연습판 — 실제 글은 읽기만 하고, 이 브라우저가 연습으로 저장한 글을 그 위에 덮어 보인다
+  const practice = practiceMode() ? (await readPractice()).state : null;
+  const real = getSupabaseAdmin() ? await orEmpty(() => readContentMap(wanted), {}, 'site_content') : {};
+  return practice ? withPractice(real, practice, wanted) : real;
 }
 
 /** 단일 키 조회. 없으면 null. */
@@ -108,8 +114,22 @@ export async function getSiteContent(key: string): Promise<Json | null> {
   return map[key] ?? null;
 }
 
+/**
+ * 목록에 하나를 넣거나 고치기 전의 조회 — 캐시를 거치지 않고, 못 읽으면 던진다.
+ * getSiteContent 는 장애 때 빈 값을 주므로, 그 위에 저장하면 쌓인 글이 통째로 사라진다.
+ */
+export async function readForEdit(key: string): Promise<Json | null> {
+  if (practiceMode()) return getSiteContent(key);
+  const sb = getSupabaseAdmin();
+  if (!sb) throw new Error('Supabase가 설정되지 않았습니다.');
+  const res = await sb.from('site_content').select('key, value').eq('key', key);
+  if (res.error || !res.data) throw new Error('지금 저장된 글을 읽지 못해 저장을 멈췄어요. 잠시 뒤 다시 눌러 주세요.');
+  return (rowsToContentMap(res)[key] as Json | undefined) ?? null;
+}
+
 /** 단일 키 저장(upsert). 어드민 서버액션 전용. Supabase 미설정 시 에러. */
 export async function setSiteContent(key: string, value: Json): Promise<void> {
+  if (practiceMode()) return changePractice((s) => void (s.content[key] = value));
   const sb = getSupabaseAdmin();
   if (!sb) throw new Error('Supabase가 설정되지 않았습니다. (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)');
   const { error } = await sb.from('site_content').upsert({ key, value });
@@ -132,9 +152,13 @@ export async function createSignedUpload(
   filename: string,
   pathPrefix: string
 ): Promise<{ uploadUrl: string; publicUrl: string }> {
+  const safeExt = (filename.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (practiceMode()) {
+    const url = `/practice-media/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${safeExt}`;
+    return { uploadUrl: url, publicUrl: url };
+  }
   const sb = getSupabaseAdmin();
   if (!sb) throw new Error('Supabase가 설정되지 않았습니다.');
-  const safeExt = (filename.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
   const safePrefix = pathPrefix.replace(/[^a-z0-9/_-]/gi, '') || 'misc';
   const objectPath = `${safePrefix}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${safeExt}`;
   const { data, error } = await sb.storage.from(MEDIA_BUCKET).createSignedUploadUrl(objectPath);

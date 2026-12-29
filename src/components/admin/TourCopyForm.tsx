@@ -61,12 +61,12 @@ export default function TourCopyForm({
       <div className="grid gap-2 sm:grid-cols-2">
         <div>
           <label className="block text-sm font-medium text-ink">
-            섹션 제목 (선택) <span className="font-normal text-muted">· Enter로 줄바꿈</span>
+            구역 제목
           </label>
           <textarea
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="비우면 기본: 네 가지 방법으로 만나는 바다"
+            placeholder="비우면 네 가지 방법으로 만나는 바다"
             disabled={disabled}
             rows={2}
             className={`mt-1 ${textareaCls}`}
@@ -74,12 +74,12 @@ export default function TourCopyForm({
         </div>
         <div>
           <label className="block text-sm font-medium text-ink">
-            섹션 소개 (선택) <span className="font-normal text-muted">· Enter로 줄바꿈</span>
+            구역 소개
           </label>
           <textarea
             value={intro}
             onChange={(e) => setIntro(e.target.value)}
-            placeholder="비우면 기본 소개 문구"
+            placeholder="비우면 처음 글"
             disabled={disabled}
             rows={2}
             className={`mt-1 ${textareaCls}`}
@@ -96,21 +96,21 @@ export default function TourCopyForm({
               <input
                 value={c.title}
                 onChange={(e) => patch(id, { title: e.target.value })}
-                placeholder="카테고리명"
+                placeholder="투어 이름"
                 disabled={disabled}
                 className={inputCls}
               />
               <input
                 value={c.tagline}
                 onChange={(e) => patch(id, { tagline: e.target.value })}
-                placeholder="한 줄 태그라인"
+                placeholder="투어 한마디"
                 disabled={disabled}
                 className={inputCls}
               />
               <textarea
                 value={c.desc}
                 onChange={(e) => patch(id, { desc: e.target.value })}
-                placeholder="카드 설명"
+                placeholder="투어 설명"
                 rows={4}
                 disabled={disabled}
                 className={textareaCls}
@@ -127,11 +127,10 @@ export default function TourCopyForm({
           disabled={disabled || saving}
           className="rounded-button bg-brand px-5 py-2 text-sm font-semibold text-brand-contrast hover:bg-brand-dark disabled:opacity-50"
         >
-          {saving ? '저장 중…' : '투어 카드 텍스트 저장'}
+          {saving ? '저장 중…' : '투어 소개 글 저장'}
         </button>
         <SaveStatusBadge status={status} />
       </div>
-      <p className="text-xs text-muted">빈 칸은 기본 문구가 사용됩니다. (en/日은 번역본 표시)</p>
     </div>
   );
 }

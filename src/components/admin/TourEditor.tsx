@@ -16,6 +16,7 @@ import {
 import { isRuleSection, parseTourBody } from '@/lib/tour-body';
 import { TOUR_NOTICE_IDS, type TourNoticeId } from '@/lib/tour-notices';
 import { newOptionKey, type TourOption } from '@/lib/tour-options';
+import type { TourPart } from '@/lib/screen-fields';
 import MediaInput from './MediaInput';
 import { useSaveStatus, SaveStatusBadge } from './save-status';
 import { safeAction } from '@/lib/safe-action';
@@ -31,8 +32,8 @@ const smallBtn =
 
 const PRICE_MODE_LABEL: Record<PriceMode, string> = {
   text: '가격 안내 글 그대로 (계산 없음)',
-  perPerson: '1인당 요금 (+ 1인 단독 요금) — 스노클링 · 체험다이빙',
-  boat: '배 1척 · 인원 구간별 — 낚시 · 요트',
+  perPerson: '1인당 요금과 1인 단독 요금 (스노클링 · 체험다이빙)',
+  boat: '배 한 척, 인원 구간별 (낚시 · 요트)',
   inquiry: '가격 문의'
 };
 
@@ -59,6 +60,8 @@ export default function TourEditor({
   detail,
   lang = 'ko',
   baseOptions,
+  only,
+  onSaved,
   disabled = false
 }: {
   slug: string;
@@ -67,6 +70,9 @@ export default function TourEditor({
   baseOptions?: TourOption[];
   /** 편집 대상 언어(ko/en/ja) — 언어별 키에 저장된다. */
   lang?: string;
+  /** 이 구역만 보이기 — "눌러서 고치기"에서 누른 곳. 나머지 값은 그대로 저장된다. */
+  only?: TourPart;
+  onSaved?: () => void;
   disabled?: boolean;
 }) {
   const router = useRouter();
@@ -213,16 +219,20 @@ export default function TourEditor({
     else {
       showSaved('저장되었습니다.', res.sync);
       router.refresh();
+      onSaved?.();
     }
   }
 
   return (
-    <div className="space-y-5">
+    <div className={only ? 'only' : 'space-y-5'}>
+      {only && <style>{`.only [data-part]:not([data-part~='${only}']) { display: none; }`}</style>}
       {/* ── 기본 정보 ── */}
-      <section className={cardCls}>
-        <h3 className="text-base font-bold text-ink">기본 정보</h3>
+      <section className={cardCls} data-part="basic facts photos">
+        <h3 className="text-base font-bold text-ink" data-part="basic">
+          기본 정보
+        </h3>
         {isKo ? (
-          <label className="mt-3 flex items-center gap-2 text-sm font-medium text-ink">
+          <label data-part="basic" className="mt-3 flex items-center gap-2 text-sm font-medium text-ink">
             <input
               type="checkbox"
               checked={published}
@@ -230,15 +240,15 @@ export default function TourEditor({
               disabled={disabled}
               className="h-4 w-4"
             />
-            상세 내용 공개 (체크 해제 시 상세 페이지는 기본 정보 + 예약 문의만 노출 · 모든 언어에 적용)
+            손님에게 보이기 (끄면 모든 언어에서 기본 정보와 예약 문의만 보여요)
           </label>
         ) : (
-          <p className="mt-3 rounded-card border border-line bg-bg/40 p-3 text-xs text-muted">
+          <p data-part="basic" className="mt-3 rounded-card border border-line bg-bg/40 p-3 text-xs text-muted">
             공개 여부는 한국어 탭에서 정합니다. 모든 언어에 똑같이 적용돼요.
           </p>
         )}
 
-        <div className="mt-4">
+        <div className="mt-4" data-part="basic">
           <label className={labelCls} htmlFor="tour-summary">
             한 줄 요약
           </label>
@@ -252,9 +262,11 @@ export default function TourEditor({
           />
         </div>
 
-        <p className="mt-5 text-sm font-semibold text-ink">요약 타일</p>
-        <p className={hintCls}>제목 아래 네모 칸으로 보여요. 비워 둔 칸은 페이지에 나타나지 않아요.</p>
-        <div className="mt-2 grid gap-4 sm:grid-cols-2">
+        <p data-part="basic facts" className="mt-5 text-sm font-semibold text-ink">
+          요약 타일
+        </p>
+        <p data-part="basic facts" className={hintCls}>제목 아래 네모 칸으로 보여요. 비워 둔 칸은 페이지에 나타나지 않아요.</p>
+        <div data-part="basic facts" className="mt-2 grid gap-4 sm:grid-cols-2">
           <div>
             <label className={labelCls} htmlFor="tour-duration">
               소요 시간
@@ -308,14 +320,14 @@ export default function TourEditor({
             />
             <p className={hintCls}>
               <Link href="/admin/tour-times" className="text-brand hover:underline">
-                투어 시간대
+                출발 시간
               </Link>
-              가 입력돼 있으면 그 시간이 우선 표시돼요.
+              을 적어 두면 그 시간이 먼저 보여요.
             </p>
           </div>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-5" data-part="basic photos">
           <label className={labelCls}>사진 목록</label>
           {isKo ? (
             <>
@@ -372,7 +384,7 @@ export default function TourEditor({
       </section>
 
       {/* ── 요금 ── */}
-      <section className={cardCls}>
+      <section className={cardCls} data-part="price">
         <h3 className="text-base font-bold text-ink">요금</h3>
         <div className="mt-3">
           <label className={labelCls} htmlFor="tour-price">
@@ -645,11 +657,12 @@ export default function TourEditor({
       </section>
 
       {/* ── 포함 사항 · 진행 순서 ── */}
-      <section className={cardCls}>
-        <label className={labelCls} htmlFor="tour-included">
+      <section className={cardCls} data-part="included steps">
+        <label data-part="included" className={labelCls} htmlFor="tour-included">
           포함 사항 <span className="font-normal text-muted">(줄마다 한 항목 · 한 줄로 쓰면 쉼표로 구분)</span>
         </label>
         <textarea
+          data-part="included"
           id="tour-included"
           value={included}
           onChange={(e) => setIncluded(e.target.value)}
@@ -659,7 +672,7 @@ export default function TourEditor({
           className={`${inputCls} resize-y !rounded-card`}
         />
 
-        <div className="mt-6 flex flex-wrap items-end justify-between gap-2">
+        <div data-part="steps" className="mt-6 flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="text-sm font-semibold text-ink">진행 순서</p>
             <p className={hintCls}>
@@ -677,7 +690,7 @@ export default function TourEditor({
             </button>
           )}
         </div>
-        <div className="mt-2 space-y-2">
+        <div data-part="steps" className="mt-2 space-y-2">
           {steps.map((s, i) => (
             <div key={i} className="flex items-center gap-2">
               <span className="w-6 text-center text-sm font-semibold text-muted">{i + 1}</span>
@@ -720,7 +733,7 @@ export default function TourEditor({
       </section>
 
       {/* ── 공통 안내 ── */}
-      <section className={cardCls}>
+      <section className={cardCls} data-part="notices">
         <p className="text-sm font-semibold text-ink">
           공통 안내 붙이기 <span className="font-normal text-muted">(모든 언어 공통)</span>
         </p>
@@ -752,12 +765,12 @@ export default function TourEditor({
       </section>
 
       {/* ── 상세 본문 ── */}
-      <section className={cardCls}>
+      <section className={cardCls} data-part="body">
         <label className={labelCls} htmlFor="tour-body">
           상세 본문
         </label>
         <details className="mt-1 text-xs text-muted">
-          <summary className="cursor-pointer text-brand">표기법 보기 — 이렇게 쓰면 페이지에서 자동으로 정리돼요</summary>
+          <summary className="cursor-pointer text-brand">이렇게 쓰면 손님 화면에서 저절로 정리돼요</summary>
           <ul className="mt-2 space-y-1 rounded-card border border-line bg-bg/40 p-3 leading-relaxed">
             <li><code>★제목★</code> → 섹션 제목 (환불·안전·규정이 들어간 제목은 아래 ‘규정 안내’에 접혀서 보여요)</li>
             <li><code>*항목</code> 또는 <code>-항목</code> → 목록 · 바로 다음 줄은 같은 항목으로 이어져요</li>
@@ -798,10 +811,11 @@ export default function TourEditor({
           disabled={disabled || saving}
           className="rounded-button bg-brand px-6 py-2.5 text-sm font-semibold text-brand-contrast hover:bg-brand-dark disabled:opacity-50"
         >
-          {saving ? '저장 중…' : '투어 상세 저장'}
+          {saving ? '저장 중…' : only ? '저장하기' : '투어 상세 저장'}
         </button>
         <SaveStatusBadge status={status} />
         <a
+          data-part="basic"
           href={`/${lang}/tours/${slug}`}
           target="_blank"
           rel="noreferrer"

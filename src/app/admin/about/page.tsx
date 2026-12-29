@@ -32,11 +32,9 @@ export default async function AdminAboutPage({
   const about = resolveAbout(parseAbout(value ?? fallback));
 
   return (
-    <AdminShell title="소개 페이지">
+    <AdminShell title="소개">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">
-          저장한 내용은 <code>/about</code> 페이지에 표시됩니다. 비운 항목은 기본 문구로 대체됩니다.
-        </p>
+        <p className="note">비운 칸에는 기본 글이 보여요.</p>
         <LangTabs basePath="/admin/about" current={lang} />
       </div>
       <AutoTranslateNote lang={lang} className="mb-4" />

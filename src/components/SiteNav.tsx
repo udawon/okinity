@@ -14,10 +14,10 @@ import { LOCALE_LABELS, LOCALE_SHORT, useLocaleSwitch } from './use-locale-switc
  * 투어에 마우스를 올리면 투어 전체가 종류별로 한 번에 펼쳐진다. 마우스가 없으면(태블릿·키보드) 눌러서 펼친다.
  * 확정 시안: docs/design-mockups/20261227-menu/index.html
  */
-export default function SiteNav({ current, children }: { current: Locale; children: ReactNode }) {
+export default function SiteNav({ current, hasFaq, children }: { current: Locale; hasFaq: boolean; children: ReactNode }) {
   const t = useTranslations('nav');
   const tr = useTranslations('reservation');
-  const { tours, more } = barForLocale(current);
+  const { tours, more } = barForLocale(current, hasFaq);
   const { isPending, select } = useLocaleSwitch();
   const [open, setOpen] = useState<BarMenu | null>(null);
   const [mark, setMark] = useState<string | null>(null);

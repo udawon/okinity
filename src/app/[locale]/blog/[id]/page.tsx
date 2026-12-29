@@ -114,7 +114,7 @@ export default async function BlogPostPage({
   const photoAltBase = [title, koDateLabel(post.date)].filter(Boolean).join(' ');
 
   return (
-    <article className="page">
+    <article className="page" data-edit={`go:blog/${post.id}`}>
       {post.published && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       )}

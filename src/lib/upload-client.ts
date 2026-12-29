@@ -35,7 +35,8 @@ export async function compressImage(file: File, maxDim = 2000, quality = 0.82): 
     });
     const blob = await drawToWebp(img, img.width, img.height, maxDim, quality);
     if (!blob || blob.size >= file.size) return file; // 압축 이득 없으면 원본 유지
-    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
+    const ext = blob.type === 'image/webp' ? '.webp' : '.jpg';
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + ext, { type: blob.type });
   } catch {
     return file; // 압축 실패 시 원본으로 폴백
   } finally {
@@ -70,7 +71,7 @@ export async function captureVideoPoster(file: File): Promise<File | null> {
 
     const blob = await drawToWebp(video, video.videoWidth, video.videoHeight, 1280, 0.78);
     if (!blob) return null;
-    return new File([blob], 'poster.webp', { type: 'image/webp' });
+    return new File([blob], blob.type === 'image/webp' ? 'poster.webp' : 'poster.jpg', { type: blob.type });
   } catch {
     return null;
   } finally {
@@ -165,7 +166,10 @@ function readError(xhr: XMLHttpRequest): string | null {
   }
 }
 
-/** 이미지/영상 프레임을 지정 최대 크기로 줄여 WebP Blob 으로 인코딩. 미지원 브라우저면 null. */
+/**
+ * 이미지/영상 프레임을 지정 최대 크기로 줄여 WebP 로 인코딩.
+ * 아이폰 Safari 는 WebP 로 굽지 못해 PNG 를 돌려준다(원본보다 커서 못 줄인다) → 그때는 JPEG 로 굽는다.
+ */
 function drawToWebp(
   source: CanvasImageSource,
   width: number,
@@ -181,7 +185,13 @@ function drawToWebp(
   const ctx = canvas.getContext('2d');
   if (!ctx) return Promise.resolve(null);
   ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-  return new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+  return new Promise((resolve) =>
+    canvas.toBlob(
+      (blob) => (blob?.type === 'image/webp' ? resolve(blob) : canvas.toBlob(resolve, 'image/jpeg', quality)),
+      'image/webp',
+      quality
+    )
+  );
 }
 
 /** 미디어 엘리먼트의 특정 이벤트를 기다린다(타임아웃·error 시 reject). */

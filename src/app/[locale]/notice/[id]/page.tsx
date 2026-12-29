@@ -65,7 +65,7 @@ export default async function NoticePostPage({
   if (!post) notFound();
 
   return (
-    <article className="page">
+    <article className="page" data-edit={`go:notice/${id}`}>
       {!post.published && <DraftNotice editHref={`/admin/notice/${post.id}`} />}
 
       <header className="on-water">

@@ -14,7 +14,7 @@ import Icon from './icons';
  * 어느 사진이든 누르면 크게 보기(라이트박스). 첫 장만 즉시 로딩, 나머지는 lazy.
  * 가로 사진은 칸을 꽉 채우고, 세로 사진은 잘리지 않게 전체를 보여준다(GalleryPhoto).
  */
-export default function TourGallery({ images, alt }: { images: string[]; alt: string }) {
+export default function TourGallery({ images, alt, edit }: { images: string[]; alt: string; /** 어드민 "눌러서 고치기" 이름표의 앞부분 */ edit?: string }) {
   const t = useTranslations('tourDetail');
   const [open, setOpen] = useState<number | null>(null);
   const [slide, setSlide] = useState(0);
@@ -42,7 +42,7 @@ export default function TourGallery({ images, alt }: { images: string[]; alt: st
     />
   );
 
-  const img = (i: number) => <GalleryPhoto src={images[i]} alt={photos[i].alt} eager={i === 0} />;
+  const img = (i: number) => <GalleryPhoto src={images[i]} alt={photos[i].alt} eager={i === 0} edit={edit && `${edit}${i}`} />;
 
   if (count === 1) {
     return (
@@ -132,7 +132,7 @@ const SIZES = '(max-width: 860px) 66vw, 60vw';
  * 자르면 가운데 띠만 남으므로 전체를 보여주고 빈 좌우는 같은 사진을 흐리게 깔아 채운다
  * (같은 주소라 추가 다운로드 없음). 방향은 사진이 로드된 뒤에야 알 수 있다.
  */
-function GalleryPhoto({ src, alt, eager }: { src: string; alt: string; eager: boolean }) {
+function GalleryPhoto({ src, alt, eager, edit }: { src: string; alt: string; eager: boolean; edit?: string }) {
   const ref = useRef<HTMLImageElement>(null);
   const [portrait, setPortrait] = useState(false);
   const check = (el: HTMLImageElement | null) => {
@@ -142,7 +142,7 @@ function GalleryPhoto({ src, alt, eager }: { src: string; alt: string; eager: bo
   useEffect(() => check(ref.current), [src]);
 
   return (
-    <span className="relative block h-full w-full overflow-hidden bg-key">
+    <span className="relative block h-full w-full overflow-hidden bg-key" data-edit={edit}>
       {portrait && (
         <Photo src={src} sizes={SIZES} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
       )}

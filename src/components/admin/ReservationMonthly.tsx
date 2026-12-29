@@ -74,70 +74,37 @@ export default function ReservationMonthly({
 
   return (
     <div className="space-y-4">
-      {/* 월 네비게이터 + 수익 요약 */}
-      <div className="rounded-card border border-line bg-surface p-4 sm:p-5">
-        <div className="flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => shift(-1)}
-            aria-label="이전 달"
-            className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted hover:border-brand hover:text-ink"
-          >
-            ‹
+      {/* 달 고르기 + 그 달 한 줄 요약 */}
+      <div className="month">
+        <button type="button" onClick={() => shift(-1)} aria-label="이전 달">
+          ‹
+        </button>
+        <h2>
+          {ym.y}년 {ym.m}월
+        </h2>
+        <button type="button" onClick={() => shift(1)} aria-label="다음 달">
+          ›
+        </button>
+        {curKey !== todayKey.slice(0, 7) && (
+          <button type="button" className="now-month" onClick={() => setYm({ y: ty, m: tm })}>
+            이번 달로
           </button>
-          <div className="text-center">
-            <p className="text-lg font-bold text-ink">
-              {ym.y}년 {ym.m}월
-            </p>
-            <p
-              className="mt-0.5 text-[11px] font-medium text-muted"
-              title="확정일이 있으면 확정일, 미확정 예약은 희망일 기준으로 집계됩니다"
-            >
-              확정일 기준 예약건
-            </p>
-            <button
-              type="button"
-              onClick={() => setYm({ y: ty, m: tm })}
-              className="mt-1 text-xs text-muted hover:text-brand"
-            >
-              이번 달로
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => shift(1)}
-            aria-label="다음 달"
-            className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted hover:border-brand hover:text-ink"
-          >
-            ›
-          </button>
-        </div>
-
-        <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-          <div className="rounded-card bg-bg/60 px-3 py-2.5">
-            <div className="text-[11px] uppercase tracking-wider text-muted">예약</div>
-            <div className="mt-0.5 text-lg font-bold text-ink">{monthRows.length}건</div>
-          </div>
-          <div className="rounded-card bg-bg/60 px-3 py-2.5">
-            <div className="text-[11px] uppercase tracking-wider text-muted">수익 (엔)</div>
-            <div className="mt-0.5 text-lg font-bold text-ink">{yen(totals.jpy)}</div>
-          </div>
-          <div className="rounded-card bg-bg/60 px-3 py-2.5">
-            <div className="text-[11px] uppercase tracking-wider text-muted">수익 (원)</div>
-            <div className="mt-0.5 text-lg font-bold text-ink">{won(totals.krw)}</div>
-          </div>
-        </div>
-        {totals.counted > 0 && (
-          <p className="mt-2 text-center text-xs text-muted">
-            정산 입력 {totals.counted}건 기준 · 취소 제외
-          </p>
         )}
+        <p title="확정한 날이 있으면 확정일, 없으면 손님이 바란 날로 셉니다">
+          예약 <b>{monthRows.length}건</b>
+          {totals.counted > 0 && (
+            <>
+              {' '}
+              · 정산 <b>{yen(totals.jpy)}</b> <span>({won(totals.krw)})</span> · 금액을 적은 {totals.counted}건
+            </>
+          )}
+        </p>
       </div>
 
       {/* 그 달 예약 목록 */}
-      <div className="rounded-card border border-line bg-surface">
+      <div className="settle">
         {monthRows.length === 0 ? (
-          <p className="px-4 py-10 text-center text-sm text-muted">이 달에 예약(확정/희망일)이 없습니다.</p>
+          <p className="px-4 py-10 text-center text-sm text-muted">이 달에는 예약이 없어요.</p>
         ) : (
           monthRows.map((r) => (
             <SettlementRow key={r.q.id} inquiry={r.q} settlement={r.s} rate={rate} />
@@ -147,13 +114,8 @@ export default function ReservationMonthly({
 
       {/* 날짜 미정 — 확정일을 지정하면 해당 월로 들어간다 */}
       {undated.length > 0 && (
-        <div className="rounded-card border border-dashed border-line bg-surface">
-          <p className="border-b border-line px-4 py-2.5 text-sm font-semibold text-ink">
-            날짜 미정 <span className="text-muted">({undated.length}건)</span>
-            <span className="ml-2 font-normal text-xs text-muted">
-              확정일을 지정하면 해당 월에 표시됩니다
-            </span>
-          </p>
+        <div className="settle">
+          <p className="cap mt-10 pb-2">날짜를 아직 안 정한 예약 {undated.length}건. 확정일을 적으면 그 달로 옮겨져요.</p>
           {undated.map((r) => (
             <SettlementRow key={r.q.id} inquiry={r.q} settlement={r.s} rate={rate} />
           ))}

@@ -53,13 +53,13 @@ function TimelineCard({
 
       {/* 시간 배정 — 드롭다운(확실히 작동) */}
       <div className="mt-1.5 flex items-center gap-1">
-        <span className="text-[11px] text-muted">배정</span>
+        <span className="text-[11px] text-muted">출발</span>
         <select
           value={cur}
           onChange={(e) => onAssign(q.id, e.target.value)}
           className="rounded border border-line bg-bg px-1.5 py-1 text-[11px] text-ink focus:border-brand focus:outline-none"
         >
-          <option value="">미배정</option>
+          <option value="">안 정함</option>
           {opts.map((s) => (
             <option key={s} value={s}>
               {s}
@@ -144,10 +144,9 @@ export default function DayTimeline({
       >
         <div className="flex items-center justify-between border-b border-line bg-surface px-5 py-3">
           <div>
-            <h2 className="text-lg font-bold text-ink">{dayLabel} · 하루 상세</h2>
+            <h2 className="text-lg font-bold text-ink">{dayLabel}</h2>
             <p className="text-xs text-muted">
-              카드의 <strong>배정 드롭다운</strong>으로 시간을 정하세요(드래그도 가능). 같은 시간에
-              겹치면 표시됩니다.
+              예약마다 출발 시간을 골라 주세요. 같은 시간에 겹치면 알려 드려요.
             </p>
           </div>
           <button
@@ -165,9 +164,9 @@ export default function DayTimeline({
             {...drop('')}
             className="mb-4 rounded-card border border-dashed border-line bg-surface/50 p-3"
           >
-            <p className="mb-2 text-xs font-semibold text-muted">시간 미배정 ({unscheduled.length})</p>
+            <p className="mb-2 text-xs font-semibold text-muted">시간을 안 정한 예약</p>
             {unscheduled.length === 0 ? (
-              <p className="text-xs text-muted/60">모두 배정됨</p>
+              <p className="text-xs text-muted">없어요</p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {unscheduled.map((q) => (
@@ -188,12 +187,12 @@ export default function DayTimeline({
                   <div className="w-12 shrink-0 pt-1 text-xs font-medium text-muted">{slot(h)}</div>
                   <div className="flex-1">
                     {slotCards.length === 0 ? (
-                      <div className="py-2 text-[11px] text-muted/40">—</div>
+                      <div className="py-2" />
                     ) : (
                       <>
                         {overlap && (
                           <p className="mb-1 text-[11px] font-semibold text-amber-700">
-                            ⚠ 겹침 {slotCards.length}건 · 합계 예상 {WON(slotRev)} — 조율 필요
+                            {slotCards.length}건이 겹쳐요 · 예상 {WON(slotRev)}
                           </p>
                         )}
                         <div className="flex flex-wrap gap-2">

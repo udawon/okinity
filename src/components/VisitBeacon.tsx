@@ -13,6 +13,7 @@ import { rememberSource } from '@/lib/source-memory';
  */
 export default function VisitBeacon() {
   useEffect(() => {
+    if (window.top !== window.self) return; // 어드민이 고치려고 띄운 화면은 손님이 아니다
     const source = classifySource({
       referrer: document.referrer,
       url: location.href,

@@ -38,7 +38,6 @@ export default function TourImagesForm({
         {ACTIVITIES.map((a) => (
           <div key={a.id}>
             <label className="block text-sm font-medium text-ink">{a.title}</label>
-            <p className="mb-2 mt-0.5 text-xs text-muted">{a.kicker}</p>
             <MediaInput
               prefix="home-tours"
               accept="image/*"
@@ -57,7 +56,7 @@ export default function TourImagesForm({
           disabled={disabled || saving}
           className="rounded-button bg-brand px-5 py-2.5 text-sm font-semibold text-brand-contrast hover:bg-brand-dark disabled:opacity-50"
         >
-          {saving ? '저장 중…' : '투어 이미지 저장'}
+          {saving ? '저장 중…' : '투어 사진 저장'}
         </button>
         <SaveStatusBadge status={status} />
       </div>

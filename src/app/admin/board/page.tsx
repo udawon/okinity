@@ -32,12 +32,8 @@ export default async function AdminBoardPage() {
   }).format(new Date());
 
   return (
-    <AdminShell title="운영 보드">
-      <p className="mb-4 text-sm text-muted">
-        월 단위 달력으로 예약을 봅니다. <strong>날짜를 누르면 하루 상세</strong>(시간 배치·드래그·수정)로
-        들어갑니다. 카드를 다른 날짜로 끌어 옮길 수도 있어요. 예상매출은 단가×인원으로{' '}
-        <strong>고객에게 보이지 않습니다.</strong>
-      </p>
+    <AdminShell title="달력">
+      <p className="note mb-4">날짜를 누르면 그날의 예약을 시간대로 볼 수 있어요. 매출은 손님에게 보이지 않아요.</p>
       <MonthBoard inquiries={inquiries} prices={prices} todayKey={todayKey} blockedDates={blockedDates} />
     </AdminShell>
   );
