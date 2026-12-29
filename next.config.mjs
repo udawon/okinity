@@ -35,8 +35,9 @@ const nextConfig = {
       "font-src 'self' data:",
       "media-src 'self' blob: https://*.supabase.co",
       `connect-src 'self' https://*.supabase.co${isDev ? ' ws: http://localhost:*' : ''}`,
-      "frame-ancestors 'none'",
-      "frame-src 'none'",
+      // 어드민 "눌러서 고치기"가 우리 손님 화면을 안에 띄운다 — 다른 사이트에서는 여전히 띄울 수 없다
+      "frame-ancestors 'self'",
+      "frame-src 'self'",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",

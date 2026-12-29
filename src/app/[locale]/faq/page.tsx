@@ -44,7 +44,7 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
             return name ? [{ slug, name }] : [];
           });
           return (
-            <section key={i.question} className="on-water">
+            <section key={i.question} className="on-water" data-edit="go:faq">
               <h2 className="user-text">{i.ask}</h2>
               <p className="user-text whitespace-pre-line">{i.answer}</p>
               {tours.length > 0 && (

@@ -21,6 +21,7 @@ import {
   nonEmpty,
   ownBackdropUrl
 } from '@/lib/home-content';
+import { HOME_MOMENTS_KEY, parseHomeMoments } from '@/lib/home-moments';
 import OceanHome, { type HomeContent } from '@/components/OceanHome';
 import { cdnMedia, mediaKind } from '@/lib/media';
 
@@ -143,6 +144,8 @@ export default async function HomePage({
       badges: !!heroOv?.hideBadges
     },
     gallery: galleryImages,
+    // 인생샷 — 사진은 언어 공통, 글은 이 언어 저장본
+    moments: { ...parseHomeMoments(homeTextDoc(overrides, HOME_MOMENTS_KEY, locale)), photos: parseHomeMoments(overrides[HOME_MOMENTS_KEY]).photos },
     tours: tourImages
   };
 

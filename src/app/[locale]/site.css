@@ -2331,6 +2331,9 @@ h2.on-water {
     height: 128vw;
     mask-image: none; /* 위아래를 녹인 사진(cave-two-phone)을 따로 쓴다 */
   }
+  .moments .cave-two.own button {
+    mask-image: linear-gradient(#0000, #000 22%, #000 76%, #0000); /* 어드민이 바꾼 사진은 여기서 녹인다 */
+  }
   .cave-two figcaption {
     position: static;
     margin-top: -14vw;

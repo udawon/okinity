@@ -58,7 +58,7 @@ export default async function NoticeListPage({
         <ul className="face log notes" data-panel>
           {posts.map((p) => (
             <li key={p.id}>
-              <Link href={`/notice/${p.id}`}>
+              <Link href={`/notice/${p.id}`} data-edit={`go:notice/${p.id}`}>
                 <span className="c">
                   {formatDate(p.date, locale)}
                   {/* 첨부 여부만 표시 — 목록에서는 미디어를 로드하지 않는다(전송량 0). */}

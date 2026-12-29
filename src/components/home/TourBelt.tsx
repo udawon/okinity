@@ -31,7 +31,8 @@ export default function TourBelt({ rows }: { rows: BeltRow[] }) {
         const on = open === r.id;
         return (
           <li key={r.id} id={`tour-${r.id}`} className={on ? 'on' : undefined}>
-            <Photo className="pic" src={r.image} alt={r.imageAlt} sizes="(max-width: 860px) 62vw, 60vw" loading="lazy" decoding="async" />
+            {/* 접힌 사진은 누르면 펼쳐진다 — 이름표(data-edit)는 펼친 것에만 */}
+            <Photo data-edit={on ? `belt:images.${r.id}` : undefined} className="pic" src={r.image} alt={r.imageAlt} sizes="(max-width: 860px) 62vw, 60vw" loading="lazy" decoding="async" />
             <h3>
               <button
                 type="button"
@@ -40,15 +41,15 @@ export default function TourBelt({ rows }: { rows: BeltRow[] }) {
                 aria-controls={`fold-${r.id}`}
                 onClick={() => setOpen(r.id)}
               >
-                <b>{r.name}</b>
+                <b data-edit={on ? `card:cards.${r.id}.title` : undefined}>{r.name}</b>
                 {r.duration && <span className="t">{r.duration}</span>}
               </button>
             </h3>
             {/* data-nosnippet: 구글이 펼침 줄 문구를 검색 설명으로 발췌하지 않게(2026-08 스니펫 오염 대응) */}
             <div className="fold" id={`fold-${r.id}`} data-nosnippet="">
               <div>
-                <p className="tag">{r.tagline}</p>
-                <p className="desc">{r.desc}</p>
+                <p className="tag" data-edit={`card:cards.${r.id}.tagline`}>{r.tagline}</p>
+                <p className="desc" data-edit={`card:cards.${r.id}.desc`}>{r.desc}</p>
                 {r.photos && <p className="shot-tag">{r.photos}</p>}
                 <div className="links">
                   {r.tours.map((t) => (

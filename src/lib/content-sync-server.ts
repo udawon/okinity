@@ -21,6 +21,7 @@ import {
 import { translateTexts, translationEnabled, type TranslateTarget } from './translate';
 import { TOUR_CATALOG } from './tour';
 import { HOME_CONTENT_KEYS } from './home-content';
+import { HOME_MOMENTS_KEY } from './home-moments';
 import { TOUR_NOTICE_DEFAULTS, TOUR_NOTICE_IDS } from './tour-notices';
 
 /**
@@ -47,7 +48,8 @@ export function syncItems(): SyncItem[] {
     { kind: 'gallery', key: CONTENT_KEYS.gallery, label: '갤러리 사진 설명' },
     { kind: 'homeHero', key: CONTENT_KEYS.hero, label: '홈 첫 화면 문구' },
     { kind: 'homeTourCopy', key: HOME_CONTENT_KEYS.tourCopy, label: '홈 투어 카드 텍스트' },
-    { kind: 'homeAssurances', key: HOME_CONTENT_KEYS.assurances, label: '홈 신뢰 영역' }
+    { kind: 'homeAssurances', key: HOME_CONTENT_KEYS.assurances, label: '홈 신뢰 영역' },
+    { kind: 'homeMoments', key: HOME_MOMENTS_KEY, label: '홈 인생샷 글' }
   ];
 }
 

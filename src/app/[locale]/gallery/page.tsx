@@ -51,7 +51,7 @@ export default async function GalleryPage({
       {items.length === 0 ? (
         <p className="on-water text-[17px]">{t('empty')}</p>
       ) : (
-        <PhotoWall photos={items.map((it) => ({ src: cdnMedia(it.image), caption: it.caption }))} captions />
+        <PhotoWall photos={items.map((it) => ({ src: cdnMedia(it.image), caption: it.caption }))} captions edit />
       )}
     </section>
   );

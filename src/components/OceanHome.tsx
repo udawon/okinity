@@ -8,6 +8,7 @@ import { categoryBrief, type TourBrief } from '@/lib/tour-brief';
 import type { BlogPost } from '@/lib/blog';
 import type { HomeTestimonials, HomeAssurances, HomeTourCopy } from '@/lib/home-content';
 import { isSwipeHint } from '@/lib/home-content';
+import type { HomeMoments } from '@/lib/home-moments';
 import type { ScheduleItem } from '@/lib/content';
 import type { GoogleReviewsData } from '@/lib/google-reviews';
 import type { ReserveOption } from '@/lib/tour-options';
@@ -49,6 +50,8 @@ export type HomeMedia = {
   tours?: Record<string, string>;
   /** 갤러리 사진(어드민 gallery 키) */
   gallery?: string[];
+  /** 인생샷 사진·글(어드민 home_moments 키) */
+  moments?: HomeMoments;
 };
 
 /** 홈 문구 어드민 오버라이드. 비면 i18n 기본값 사용. */
@@ -80,11 +83,11 @@ function Hero({
   const badges = extra?.badges?.length ? extra.badges : [t('badge1'), t('badge2'), t('badge3')];
 
   return (
-    <section className="hero on-water" data-open-sea data-hide-book>
+    <section className="hero on-water" data-open-sea data-hide-book data-edit="hero:mediaUrl">
       <HeroFilm media={media ?? null} />
       <div className="words">
-        {showEyebrow && <p className="mb-3 text-[17px] font-extrabold">{eyebrow}</p>}
-        <h1>
+        {showEyebrow && <p data-edit="hero:eyebrow" className="mb-3 text-[17px] font-extrabold">{eyebrow}</p>}
+        <h1 data-edit="hero:title">
           {title.map((line, i) => (
             <span key={i} className="block">
               {line}
@@ -92,7 +95,7 @@ function Hero({
           ))}
         </h1>
         {!hide?.subtitle && (
-          <p className="lead">
+          <p className="lead" data-edit="hero:subtitle">
             {subtitle.map((line, i) => (
               <span key={i} className="block">
                 {line}
@@ -100,13 +103,17 @@ function Hero({
             ))}
           </p>
         )}
-        {!hide?.badges && <p className="mt-3 text-[16px] font-extrabold">{badges.join('  ·  ')}</p>}
+        {!hide?.badges && (
+          <p className="mt-3 text-[16px] font-extrabold" data-edit="go:badges">
+            {badges.join('  ·  ')}
+          </p>
+        )}
       </div>
       <div className="btns">
-        <Link href="/reserve" className="go">
+        <Link href="/reserve" className="go" data-edit="hero:ctaReserve">
           {extra?.ctaReserve?.trim() || t('ctaReserve')}
         </Link>
-        <a href="#activities" className="go go-alt">
+        <a href="#activities" className="go go-alt" data-edit="hero:ctaExplore">
           {extra?.ctaExplore?.trim() || t('ctaExplore')}
         </a>
       </div>
@@ -155,18 +162,20 @@ function Tours({
         title={(copy?.sectionTitle?.trim() || t('activitiesTitle')).replace(/ +\n/g, '\n')}
         // "옆으로 넘겨서…"는 예전 카드 방식 안내라 새 화면에서는 보이지 않게 한다
         intro={isSwipeHint(intro) ? undefined : intro}
+        edit={['card:sectionTitle', 'card:sectionIntro']}
       />
       <TourBelt rows={rows} />
     </section>
   );
 }
 
-function Head({ title, intro, action }: { title: string; intro?: string; action?: ReactNode }) {
+/** edit: 어드민 "눌러서 고치기"의 이름표 — [제목, 소개] */
+function Head({ title, intro, action, edit = [] }: { title: string; intro?: string; action?: ReactNode; edit?: string[] }) {
   return (
     <div className="head">
       <div className="on-water">
-        <h2>{title}</h2>
-        {intro && <p>{intro}</p>}
+        <h2 data-edit={edit[0]}>{title}</h2>
+        {intro && <p data-edit={edit[1]}>{intro}</p>}
       </div>
       {action}
     </div>
@@ -177,13 +186,13 @@ function Assurance({ data }: { data?: HomeAssurances }) {
   const t = useTranslations('ocean');
   return (
     <section className="zone">
-      <Head title={data?.sectionTitle?.trim() || t('assuranceTitle')} />
+      <Head title={data?.sectionTitle?.trim() || t('assuranceTitle')} edit={['assure:sectionTitle']} />
       {/* 누를 것이 없는 글이라 판 없이 물 위에 바로 놓는다 */}
       <div className="why on-water">
         {ASSURANCES.map((a, i) => (
           <div key={a.title}>
-            <h3>{data?.items?.[i]?.title?.trim() || t(`assurance${i + 1}Title`)}</h3>
-            <p>{data?.items?.[i]?.desc?.trim() || t(`assurance${i + 1}Desc`)}</p>
+            <h3 data-edit={`assure:items.${i}.title`}>{data?.items?.[i]?.title?.trim() || t(`assurance${i + 1}Title`)}</h3>
+            <p data-edit={`assure:items.${i}.desc`}>{data?.items?.[i]?.desc?.trim() || t(`assurance${i + 1}Desc`)}</p>
           </div>
         ))}
       </div>
@@ -231,7 +240,7 @@ function Gallery({ images }: { images?: string[] }) {
           </Link>
         }
       />
-      <PhotoWall photos={list.map((src) => ({ src }))} />
+      <PhotoWall photos={list.map((src) => ({ src }))} edit />
     </section>
   );
 }
@@ -245,7 +254,7 @@ function Voices({ data, google }: { data?: HomeTestimonials; google?: GoogleRevi
   if (!reviews.length && !own.length) return null;
   const title = data?.sectionTitle?.trim() || t('testimonialsTitle');
   return (
-    <section className="zone">
+    <section className="zone" data-edit="go:reviews">
       <Head title={title} />
       <div className="on-water">
         {google && reviews.length > 0 ? (
@@ -355,7 +364,7 @@ export default function OceanHome({
         hide={media?.heroHide}
         media={media?.hero}
       />
-      <Moments free={free} />
+      <Moments free={free} data={media?.moments} />
       <Tours copy={content?.tours} images={media?.tours} briefs={briefs} />
       <section className="open-sea" data-open-sea aria-hidden />
       <Assurance data={content?.assurances} />
@@ -364,7 +373,7 @@ export default function OceanHome({
       <section className="open-sea long" data-open-sea aria-hidden />
       <Gallery images={media?.gallery} />
       <Voices data={content?.testimonials} google={googleReviews} />
-      <section className="zone !pt-[78svh]" data-sea-floor data-hide-book>
+      <section className="zone !pt-[78svh]" data-sea-floor data-hide-book data-edit="go:schedule">
         <div className="absolute inset-x-0 top-0 h-[74svh]" data-open-sea aria-hidden />
         <Head title={t('reserveTitle')} intro={t('reserveIntro')} />
         <ReservePlanner

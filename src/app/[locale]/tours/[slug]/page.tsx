@@ -236,19 +236,21 @@ export default async function TourDetailPage({
                 <Link href="/#activities">{categoryName}</Link>
               </nav>
               <h1>{tourName}</h1>
-              {showDetail && detail.summary && <p className="lead">{detail.summary}</p>}
+              {showDetail && detail.summary && <p className="lead" data-edit={`tour/${slug}:summary`}>{detail.summary}</p>}
             </header>
 
-            {showDetail && images.length > 0 && <TourGallery images={images} alt={tourName} />}
+            {showDetail && images.length > 0 && <TourGallery images={images} alt={tourName} edit={`tour/${slug}:images.`} />}
 
-            <TourFacts facts={facts} />
+            <div data-edit={`tour/${slug}:#facts`}>
+              <TourFacts facts={facts} />
+            </div>
 
             {toc.length >= 2 && (
               <TourSectionNav items={[{ id: 'overview', label: t('tocOverview') }, ...toc]} label={t('tocLabel')} />
             )}
 
             {parsed.intro.length > 0 && (
-              <div className="mt-9">
+              <div className="mt-9" data-edit={`tour/${slug}:#body`}>
                 <TourBlocks blocks={parsed.intro} />
               </div>
             )}
@@ -256,28 +258,34 @@ export default async function TourDetailPage({
             {fishingClasses && (
               <>
                 <SectionTitle id="class">{t('classPick')}</SectionTitle>
-                <TourClassCards classes={fishingClasses} classPrices={booking.classPrices} />
+                <div data-edit="go:classes">
+                  <TourClassCards classes={fishingClasses} classPrices={booking.classPrices} />
+                </div>
               </>
             )}
 
             {options.length > 0 && (
               <>
                 <SectionTitle id="option">{t('optionPick')}</SectionTitle>
-                <TourOptionCards options={options} />
+                <div data-edit={`tour/${slug}:#price`}>
+                  <TourOptionCards options={options} />
+                </div>
               </>
             )}
 
             {showDetail && steps.length > 0 && (
               <>
                 <SectionTitle id="steps">{t('stepsTitle')}</SectionTitle>
-                <TourSteps steps={steps} />
+                <div data-edit={`tour/${slug}:#steps`}>
+                  <TourSteps steps={steps} />
+                </div>
               </>
             )}
 
             {showDetail && included.length > 0 && (
               <>
                 <SectionTitle id="included">{t('includesTitle')}</SectionTitle>
-                <ul className="rows two" data-panel>
+                <ul className="rows two" data-panel data-edit={`tour/${slug}:#included`}>
                   {included.map((it) => (
                     <li key={it}>
                       <span className="flex items-center gap-3.5 font-extrabold">
@@ -291,7 +299,7 @@ export default async function TourDetailPage({
             )}
 
             {mainSections.map((s, i) => (
-              <section key={`${i}-${s.title}`}>
+              <section key={`${i}-${s.title}`} data-edit={`tour/${slug}:#body`}>
                 <SectionTitle id={`s${i}`}>{s.title}</SectionTitle>
                 <TourBlocks blocks={s.blocks} />
               </section>
@@ -300,7 +308,7 @@ export default async function TourDetailPage({
             {asked.length > 0 && (
               <>
                 <SectionTitle id="asked">{tNav('faq')}</SectionTitle>
-                <div className="rules" data-panel>
+                <div className="rules" data-panel data-edit="go:faq">
                   {asked.map((q) => (
                     <details key={q.question} open className="group">
                       <summary>
@@ -319,7 +327,7 @@ export default async function TourDetailPage({
             {rules.length > 0 && (
               <>
                 <SectionTitle id="rules">{t('rulesTitle')}</SectionTitle>
-                <div className="rules" data-panel>
+                <div className="rules" data-panel data-edit="go:notices">
                   {rules.map((r, i) => (
                     <details key={`${i}-${r.title}`} open={i === 0} className="group">
                       <summary>
@@ -338,7 +346,7 @@ export default async function TourDetailPage({
             {!showDetail && <p className="on-water mt-8 text-[17px] leading-relaxed">{t('preparing')}</p>}
           </div>
 
-          <aside aria-label={t('bookAside')} className="tour-book">
+          <aside aria-label={t('bookAside')} className="tour-book" data-edit={`tour/${slug}:#price`}>
             <BookingCard info={booking} />
           </aside>
         </div>
