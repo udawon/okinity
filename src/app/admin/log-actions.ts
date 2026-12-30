@@ -3,7 +3,9 @@
 import { refresh, requireAdmin } from '@/lib/admin-guard';
 import { readForEdit, setSiteContent, CONTENT_KEYS } from '@/lib/site-content';
 import { parseBlogItems } from '@/lib/blog';
-import { TourLogSchema, logPost, type TourLog } from '@/lib/tour-log';
+import { askMac } from '@/lib/ask-mac';
+import { polishPrompt } from '@/lib/polish';
+import { TourLogSchema, logPost, logSource, type TourLog } from '@/lib/tour-log';
 
 export type LogState = { ok?: boolean; error?: string };
 
@@ -28,4 +30,13 @@ export async function saveLog(id: string, input: TourLog, title: string, text: s
   } catch (e) {
     return { error: e instanceof Error ? e.message : '저장하지 못했어요.' };
   }
+}
+
+/** 원님 맥의 Gemini가 다듬은 글. 맥이 쉬면 빈손으로 돌아오고, 화면은 복사하는 길로 넘어간다. 사실 검사는 가져온 글과 똑같이 화면에서 지난다. */
+export async function polishByMac(input: TourLog, text: string): Promise<{ text?: string; error?: string }> {
+  await requireAdmin();
+  const log = TourLogSchema.safeParse(input);
+  if (!log.success || !text.trim()) return {};
+  const reply = await askMac(polishPrompt(`${logSource(log.data)}\n${log.data.words}`, text.slice(0, 6000)));
+  return reply ? { text: reply } : {};
 }

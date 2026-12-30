@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { askReader, saveAnswer } from '@/app/admin/faq-actions';
+import { answerByMac, askReader, saveAnswer } from '@/app/admin/faq-actions';
 import { aiEye, type EyeId } from '@/lib/ai-eye';
 import { freshWords } from '@/lib/fact-guard';
 import { answerPrompt, takeReply } from '@/lib/polish';
@@ -49,7 +49,7 @@ export default function AnswerMaker({
   const [asked, setAsked] = useState(false);
   const [removed, setRemoved] = useState<string[]>([]);
   const [reply, setReply] = useState<{ of: string; text: string } | null>(null);
-  const [busy, setBusy] = useState<'' | 'post' | 'draft' | 'down' | 'read'>('');
+  const [busy, setBusy] = useState<'' | 'post' | 'draft' | 'down' | 'ai' | 'read'>('');
   const [error, setError] = useState('');
   const [done, setDone] = useState<'' | 'post' | 'draft' | 'down'>('');
   const top = useRef<HTMLDivElement>(null);
@@ -104,6 +104,16 @@ export default function AnswerMaker({
     setText(res.text);
     setRemoved(res.removed);
     away(false);
+  }
+
+  async function auto(): Promise<boolean> {
+    setBusy('ai');
+    setError('');
+    const res = await safeAction(() => answerByMac(question, text));
+    setBusy('');
+    if (!res.text) return false;
+    take(res.text);
+    return true;
   }
 
   async function read() {
@@ -212,7 +222,7 @@ export default function AnswerMaker({
           </label>
           <div className="paper">
             <h4>{ask}</h4>
-            <textarea id="answer" ref={paper} value={text} rows={8} maxLength={3000} onChange={(e) => setText(e.target.value)} placeholder="첫 문장에 바로 답하고, 오키니티라는 이름을 넣어 주세요." />
+            <textarea id="answer" ref={paper} readOnly={busy === 'ai'} value={text} rows={8} maxLength={3000} onChange={(e) => setText(e.target.value)} placeholder="첫 문장에 바로 답하고, 오키니티라는 이름을 넣어 주세요." />
           </div>
           {removed.length > 0 && (
             <p className="note mt-3" role="status">
@@ -228,6 +238,8 @@ export default function AnswerMaker({
             <GeminiHelp
               label={text.trim() ? 'Gemini로 문장 다듬기' : 'Gemini로 초안 쓰기'}
               prompt={answerPrompt(ask, facts.map((f) => f.text).join('\n'), text)}
+              waiting={busy === 'ai'}
+              onAuto={auto}
               asked={asked}
               onAsk={() => {
                 setError('');

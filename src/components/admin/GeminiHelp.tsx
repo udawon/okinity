@@ -22,12 +22,14 @@ function copyNow(text: string): boolean {
 }
 
 /**
- * Gemini로 다듬기 — 글을 복사해 각자의 Gemini를 열고, 나온 글을 가져와 넣는다.
+ * Gemini로 다듬기 — 누르면 원님 맥의 Gemini가 다듬어 준다(onAuto). 맥이 쉬면 글을 복사해 각자의 Gemini를 열고, 나온 글을 가져와 넣는다.
  * asked: Gemini에 다녀오는 중인지. 폰이 그 사이 이 화면을 닫을 수 있어서 부모가 기억한다.
  */
 export default function GeminiHelp({
   label,
   prompt,
+  waiting,
+  onAuto,
   asked,
   onAsk,
   onReply,
@@ -35,12 +37,18 @@ export default function GeminiHelp({
 }: {
   label: string;
   prompt: string;
+  /** 맥이 다듬는 중 */
+  waiting: boolean;
+  /** 맥에게 맡긴다. 못 했으면 false */
+  onAuto: () => Promise<boolean>;
   asked: boolean;
   onAsk: () => void;
   onReply: (reply: string) => void;
   disabled?: boolean;
 }) {
   /** 브라우저가 복사나 붙여 넣기를 막으면 손으로 하게 칸을 연다 */
+  /** 맥이 쉬고 있었다 — 손으로 하는 길을 연다 */
+  const [off, setOff] = useState(false);
   const [byHand, setByHand] = useState<'' | 'copy' | 'paste'>('');
 
   const open = () => {
@@ -68,14 +76,18 @@ export default function GeminiHelp({
   if (!asked)
     return (
       <div className="mt-4">
-        {disabled ? (
-          <button type="button" className="act2" disabled>
-            {label}
-          </button>
+        {off ? (
+          <>
+            <p className="note mb-3" role="status">
+              지금은 자동으로 다듬지 못했어요. 누르면 글이 복사되고 Gemini가 열려요. 붙여 넣고 보내세요.
+            </p>
+            {link('복사하고 Gemini 열기', false)}
+          </>
         ) : (
-          link(label, false)
+          <button type="button" className="act2" aria-busy={waiting} disabled={disabled && !waiting} onClick={async () => !waiting && setOff(!(await onAuto()))}>
+            {waiting ? 'Gemini가 쓰는 중… 10초쯤 걸려요' : label}
+          </button>
         )}
-        <p className="note mt-2">글이 복사되고 Gemini가 열려요. 붙여 넣고 보내세요.</p>
       </div>
     );
 

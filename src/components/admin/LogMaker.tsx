@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { saveLog } from '@/app/admin/log-actions';
+import { polishByMac, saveLog } from '@/app/admin/log-actions';
 import { LOG_LOOKS } from '@/lib/ai-eye';
 import type { RecentTour } from '@/lib/admin-next';
 import { koDateLabel } from '@/lib/blog';
@@ -80,7 +80,7 @@ export default function LogMaker({
   /** 다듬기 직전의 글 — 그 뒤에 새로 생긴 말을 짚어 주고, 되돌릴 수 있게 한다 */
   const [before, setBefore] = useState<string | null>(null);
   const [askedAt, setAskedAt] = useState(0);
-  const [busy, setBusy] = useState<'' | 'post' | 'draft'>('');
+  const [busy, setBusy] = useState<'' | 'post' | 'draft' | 'ai'>('');
   const [error, setError] = useState('');
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const top = useRef<HTMLDivElement>(null);
@@ -193,6 +193,15 @@ export default function LogMaker({
     setAskedAt(0);
     requestAnimationFrame(() => showFrom(top.current));
   }
+  async function auto(): Promise<boolean> {
+    setBusy('ai');
+    setError('');
+    const res = await safeAction(() => polishByMac(ready, text));
+    setBusy('');
+    if (!res.text) return false;
+    take(res.text);
+    return true;
+  }
   function undo() {
     setText(before ?? text);
     setBefore(null);
@@ -243,7 +252,7 @@ export default function LogMaker({
             <p>
               {koDateLabel(log.date)} · {tourName} · 포뇨강사
             </p>
-            <textarea aria-label="글" value={text} onChange={(e) => setText(e.target.value)} ref={paper} />
+            <textarea aria-label="글" value={text} onChange={(e) => setText(e.target.value)} ref={paper} readOnly={busy === 'ai'} />
             <div className="strip">
               {shots.map((s) => (
                 <Thumb key={s.key} shot={s} />
@@ -272,6 +281,8 @@ export default function LogMaker({
             <GeminiHelp
               label="Gemini로 문장 다듬기"
               prompt={polishPrompt(picked, text)}
+              waiting={busy === 'ai'}
+              onAuto={auto}
               asked={askedAt > 0}
               onAsk={() => {
                 setError('');

@@ -9,6 +9,7 @@ import AdminShell from '@/components/admin/AdminShell';
 import LogMaker from '@/components/admin/LogMaker';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60; // 원님 맥의 Gemini가 다듬는 동안 기다린다
 
 /** 투어 기록 남기기 — 폰에서 사진을 고르고 몇 번 누르면 글이 된다. */
 export default async function AdminLogPage({
