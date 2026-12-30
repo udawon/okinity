@@ -10,7 +10,8 @@ type Look = { label: string; missing: string; find: (text: string) => string | n
 
 const by = (re: RegExp) => (text: string) => re.exec(text)?.[0].trim() ?? null;
 const word = (groups: string[][]) => (text: string) => {
-  const names = groups.flatMap((g) => [...g].sort((a, b) => b.length - a.length).filter((n) => text.includes(n)).slice(0, 1));
+  const words = ` ${text.replace(/\s/g, ' ')}`; // 앞에 빈칸을 둔 이름은 낱말의 처음에서만 맞는다(lib/sea-words)
+  const names = groups.flatMap((g) => [...g].sort((a, b) => b.length - a.length).filter((n) => words.includes(n)).slice(0, 1)).map((n) => n.trim());
   return names.length ? names.join(', ') : null;
 };
 

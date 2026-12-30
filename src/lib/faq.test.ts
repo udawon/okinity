@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answerProgress, askGuide, faqForTour, liveFaq, missedQuestions, parseFaq, putFaq, rivalsOf, type FaqItem } from './faq';
+import { answerProgress, askGuide, dropFaq, faqForTour, isTracked, liveFaq, missedQuestions, parseFaq, putFaq, rivalsOf, toursOf, type FaqItem } from './faq';
 import { GEO_QUESTIONS, type GeoCheck } from './geo-checks';
 import { TOUR_CATALOG } from './tour';
 
@@ -71,5 +71,36 @@ describe('손님 화면', () => {
   it('잘못 저장된 항목은 건너뛴다', () => {
     expect(parseFaq({ items: [{ question: '' }, item(), 3] })).toHaveLength(1);
     expect(parseFaq(null)).toEqual([]);
+  });
+});
+
+describe('직접 적은 질문', () => {
+  const own = item({ question: '주차할 수 있나요?', ask: '주차할 수 있나요?', tours: ['kerama-dive', 'fun-dive'] });
+  it('고른 투어에 놓이고, 고르지 않은 질문은 정해 둔 투어에 놓인다', () => {
+    expect(faqForTour([own], 'fun-dive')).toEqual([own]);
+    expect(faqForTour([own], 'blue-cave-snorkeling')).toEqual([]);
+    expect(toursOf(item())).toEqual(['kerama-dive']);
+  });
+  it('투어를 고르면 정해 둔 투어보다 앞선다 — 하나도 안 고르면 투어 화면에는 놓지 않는다', () => {
+    expect(toursOf(item({ tours: ['fun-dive'] }))).toEqual(['fun-dive']);
+    expect(faqForTour([item({ tours: [] })], 'kerama-dive')).toEqual([]);
+  });
+  it('저장했다가 다시 읽어도 고른 투어가 남고, 예전에 저장한 답은 그대로 읽힌다', () => {
+    expect(parseFaq({ items: [own] })[0].tours).toEqual(['kerama-dive', 'fun-dive']);
+    expect('tours' in parseFaq({ items: [item()] })[0]).toBe(false);
+  });
+  it('AI에게 달마다 묻는 질문과 섞지 않는다', () => {
+    expect(isTracked(own.question, [])).toBe(false);
+    expect(isTracked(Q, [])).toBe(true);
+    expect(isTracked(own.question, [check({ question: own.question })])).toBe(true);
+  });
+  it('질문 속 낱말로 사이트에 적힌 것을 찾는다', () => {
+    const { words } = askGuide('안경을 쓰는데 렌즈가 필요한가요?');
+    expect(words!.test('도수 렌즈를 준비해 드려요')).toBe(true);
+    expect(words!.test('필요한 장비는 모두 있어요')).toBe(false);
+    expect(askGuide('되나요?').words).toBeNull();
+  });
+  it('지우면 그 질문만 사라진다', () => {
+    expect(dropFaq([own, item()], own.question)).toEqual([item()]);
   });
 });

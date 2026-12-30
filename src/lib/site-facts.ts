@@ -23,11 +23,13 @@ const clean = (line: string) => line.replace(/^[*@!★\s-]+|[!★\s]+$/g, '').tr
 /** 본문에서 이 물음과 맞는 줄 — 규정·제목·흐름 그림은 뺀다 */
 function linesAbout(text: string, words: RegExp | null, max: number): string[] {
   if (!words) return [];
+  // 환불·취소를 물은 것이면 그 규정이 곧 답이다
+  const rulesAsked = RULES.test(words.source);
   return text
     .split('\n')
     .filter((l) => !/^\s*★/.test(l) && !l.includes('->'))
     .map(clean)
-    .filter((l) => l.length >= 12 && l.length <= 160 && words.test(l) && !RULES.test(l))
+    .filter((l) => l.length >= 12 && l.length <= 160 && words.test(l) && (rulesAsked || !RULES.test(l)))
     .slice(0, max);
 }
 

@@ -28,6 +28,7 @@ export const ADMIN_MENU: MenuGroup[] = [
       { href: '/admin/screen', label: '눌러서 고치기' },
       { href: '/admin/content', label: '홈' },
       { href: '/admin/tours', label: '투어 상세' },
+      { href: '/admin/faq', label: '자주 묻는 질문' },
       { href: '/admin/tour-notices', label: '환불 · 안전' },
       { href: '/admin/about', label: '소개' }
     ]

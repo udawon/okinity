@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { cdnMedia } from '@/lib/media';
@@ -155,8 +155,38 @@ function PriceText({ value }: { value: string }) {
   );
 }
 
+export type Asked = { ask: string; answer: string };
+/** 처음에 보이는 물음 수 — 카카오톡 단추가 화면 밖으로 밀려나지 않게 */
+const ASKED_FIRST = 3;
+
+/** 카카오톡으로 묻기 바로 위에서 먼저 답한다. 하나를 열면 다른 하나는 닫힌다. */
+function AskedCell({ asked }: { asked: Asked[] }) {
+  const tNav = useTranslations('nav');
+  const [all, setAll] = useState(false);
+  if (!asked.length) return null;
+  return (
+    <section id="asked" className="cell asks" data-edit="go:faq">
+      <h2 className="field-label">{tNav('faq')}</h2>
+      {asked.map((q, i) => (
+        <details key={q.ask} name="asked" hidden={!all && i >= ASKED_FIRST}>
+          <summary>
+            {q.ask}
+            <Icon name="chevron" className="h-5 w-5 shrink-0" strokeWidth={2.6} />
+          </summary>
+          <p className="user-text whitespace-pre-line">{q.answer}</p>
+        </details>
+      ))}
+      {!all && asked.length > ASKED_FIRST && (
+        <button type="button" onClick={() => setAll(true)}>
+          질문 {asked.length - ASKED_FIRST}개 더 보기
+        </button>
+      )}
+    </section>
+  );
+}
+
 /** 오른쪽(휴대폰은 본문 끝) 예약 카드 — 다이브 컴퓨터 한 대. */
-export function BookingCard({ info }: { info: BookingInfo }) {
+export function BookingCard({ info, asked = [] }: { info: BookingInfo; asked?: Asked[] }) {
   const t = useTranslations('tourDetail');
   const { cls, setCls, option, selectOption, people, setPeople } = useBooking();
   const v = usePriceView(info);
@@ -165,8 +195,19 @@ export function BookingCard({ info }: { info: BookingInfo }) {
   const cap = v.optionMax ?? (v.max != null ? v.max + 1 : 20);
   const over = v.calculable && v.total == null && v.max != null && people > v.max;
 
+  // 카드가 화면보다 길면 아래쪽(예약·질문·카카오톡)이 화면에 붙어 있게 — 높이를 알려 주면 .tour-book 이 맞춘다
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    const aside = el?.parentElement;
+    if (!el || !aside) return;
+    const ro = new ResizeObserver(() => aside.style.setProperty('--h', `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   return (
-    <div data-panel>
+    <div data-panel ref={box}>
       <div className="unit">
         <div className="face meter">
           {info.options.length > 0 && (
@@ -271,6 +312,7 @@ export function BookingCard({ info }: { info: BookingInfo }) {
           <Link href={reserveHref(info, { cls, option, people }, v.calculable)} className="go go-flat">
             {t('bookCta')}
           </Link>
+          <AskedCell asked={asked} />
           {info.kakaoUrl && (
             <a href={info.kakaoUrl} target="_blank" rel="noreferrer" className="kakao">
               <Icon name="chat" className="h-5 w-5 fill-[#fee500] text-[#fee500]" />

@@ -56,6 +56,14 @@ describe('사이트에 이미 적힌 것', () => {
   });
 });
 
+describe('손님이 직접 물은 것', () => {
+  const ask = (q: string) => siteFacts({ ...askGuide(q), looks: [] }, [{ slug: 'blue-cave-snorkeling', detail: snorkel }], about).map((x) => x.text);
+  it('환불을 물었으면 환불 규정을 찾아 준다', () => {
+    expect(ask('환불은 언제 되나요?').join()).toContain('참여가 불가하신 분은 환불이 불가합니다.');
+    expect(ask('처음인데 괜찮나요?').join()).not.toMatch(/환불/);
+  });
+});
+
 describe('AI가 찾는 것마다 채울 문장', () => {
   it('한 문장이 채우는 것은 묶고, 없는 것은 비워 둔다', () => {
     const guide = askGuide('오키나와 푸른동굴 스노클링 업체 추천해줘');

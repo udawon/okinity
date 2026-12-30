@@ -1028,7 +1028,7 @@ h2.on-water {
 }
 .tour-book {
   position: sticky;
-  top: calc(var(--bar) + 12px);
+  top: min(calc(var(--bar) + 12px), calc(100svh - var(--h, 0px) - 14px));
   align-self: start;
 }
 .crumb a {
@@ -1453,6 +1453,59 @@ h2.on-water {
   min-height: 66px;
   font-size: 20px;
 }
+/* 카카오톡으로 묻기 바로 위 — 먼저 읽어 볼 답 */
+.asks {
+  scroll-margin-top: calc(var(--bar) + 74px);
+}
+.asks details {
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+.asks h2 + details {
+  margin-top: 6px;
+}
+.asks summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 9px 0;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  list-style: none;
+}
+.asks summary::-webkit-details-marker {
+  display: none;
+}
+.asks summary:hover {
+  color: var(--fin);
+}
+.asks summary svg {
+  transition: transform 0.2s;
+}
+.asks [open] summary svg {
+  transform: rotate(180deg);
+}
+.asks p {
+  padding: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.asks > button {
+  width: 100%;
+  min-height: 46px;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  color: var(--fog);
+  font-size: 15px;
+  font-weight: 800;
+  text-align: left;
+}
+.asks > button:hover {
+  color: #fff;
+}
 .meter .kakao {
   display: flex;
   align-items: center;
@@ -1596,25 +1649,35 @@ h2.on-water {
   }
 }
 
-/* 자주 묻는 질문 — 물음이 크고, 답은 읽기 좋은 폭으로 바다 위에 그대로 */
-.asked {
-  display: grid;
-  gap: 58px;
-  margin-top: 46px;
-  max-width: 46em;
+/* 자주 묻는 질문 — 고른 것의 물음만, 누르면 답이 열린다 */
+.faq-chips {
+  grid-template-columns: repeat(auto-fit, minmax(96px, max-content));
+  margin: 28px 0 14px;
 }
-.asked h2 {
-  font-family: var(--font-title);
-  font-weight: 700;
-  font-size: clamp(25px, 2.3vw, 34px);
-  line-height: 1.35;
-  letter-spacing: -0.04em;
-  text-wrap: balance;
+.faq-chips button {
+  padding-inline: 18px;
 }
-.asked h2 + p {
-  margin-top: 12px;
-  font-size: 18px;
-  line-height: 1.85;
+.page .rules {
+  max-width: 1000px;
+}
+.rules summary h2 {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.faq-tours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin-top: 14px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.faq-tours a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
 /* ── 블로그·공지·소개 ─────────────────────────────── */
 .posts {

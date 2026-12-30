@@ -117,3 +117,27 @@ describe('강사가 직접 적은 말은 사라지지 않는다', () => {
     expect(keepOwn('푸른동굴에 다녀왔어요.', '')).toBe('푸른동굴에 다녀왔어요.');
   });
 });
+
+describe('다른 말 속에 숨은 이름', () => {
+  it('"끝나고", "하나하나"를 나고와 나하로 읽지 않는다', () => {
+    expect(unknownFacts('투어가 끝나고 하나하나 알려 드려요. 만나고 지나고 나서요.', '투어')).toEqual([]);
+    expect(unknownFacts('나고에서 만나요. 나하 항구로 가요.', '투어')).toEqual(['나하', '나고']);
+  });
+  it('"환불 불가"라고 적었으면 "환불되지 않아요"라고 말해도 된다', () => {
+    expect(unknownFacts('예약금은 환불되지 않아요.', '투어 당일취소 : 예약금 환불 불가')).toEqual([]);
+    expect(unknownFacts('예약금은 환불되지 않아요.', '투어 7일전 : 예약금 환불')).toEqual(['없어']);
+  });
+});
+
+describe('쉼표로 늘어놓은 준비물', () => {
+  const source = '오키니티\n모든 장비 일체 포함. 단 펀다이빙은 제외.\n수건, 갈아입을 옷, 간식, 물, 점심식사 본인지참';
+  const kept = (t: string) => keepKnown(t, source).removed.length === 0;
+  it('적힌 것을 문장으로 풀어 쓰면 남는다', () => {
+    expect(kept('오키니티 투어에 참여하실 때는 수건, 갈아입을 옷, 간식, 물, 점심식사를 직접 챙겨 오시면 돼요.')).toBe(true);
+  });
+  it('적지 않은 것을 끼워 넣거나 우리가 준다고 하면 빠진다', () => {
+    expect(kept('수건과 간식은 무료로 드려요.')).toBe(false);
+    expect(kept('오실 때는 보험증을 챙겨 주세요.')).toBe(false);
+    expect(kept('샤워 시설도 챙겨 두었어요.')).toBe(false);
+  });
+});

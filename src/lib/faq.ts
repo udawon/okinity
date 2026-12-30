@@ -1,22 +1,26 @@
 import { z } from 'zod';
 import type { EyeId } from './ai-eye';
+import { starterOf } from './faq-starters';
 import { latestPerMonth, type GeoCheck } from './geo-checks';
 
 /**
- * 자주 묻는 질문 — AI가 우리를 못 찾은 질문에 답을 써 손님 화면(/ko/faq·투어 상세)에 올린다.
- * site_content 'faq' → { items: FaqItem[] }. 한국어만. 질문은 월 기록의 질문 그대로라 달마다 이어서 비교한다.
+ * 자주 묻는 질문 — 손님이 묻는 것과 AI가 우리를 못 찾은 질문에 답을 써 손님 화면(/ko/faq·투어 상세)에 올린다.
+ * site_content 'faq' → { items: FaqItem[] }. 한국어만.
+ * 월 기록의 질문은 그 글자 그대로가 열쇠라 달마다 이어서 비교한다. 미리 써 둔 초안은 lib/faq-starters.
  */
 export const FAQ_KEY = 'faq';
 
 export const FaqItemSchema = z.object({
-  /** 월 기록의 질문(lib/geo-checks GEO_QUESTIONS) 그대로 — 기록과 이어 주는 열쇠 */
+  /** 열쇠 — 월 기록의 질문(lib/geo-checks GEO_QUESTIONS)이거나, 어드민에서 직접 적은 물음 */
   question: z.string().trim().min(1).max(200),
   /** 손님에게 보이는 물음 */
   ask: z.string().trim().min(1).max(120),
   answer: z.string().trim().max(3000).default(''),
   published: z.boolean().default(false),
   /** 처음 올린 날(YYYY-MM-DD) — 이날 뒤의 기록과 견준다 */
-  publishedOn: z.string().default('')
+  publishedOn: z.string().default(''),
+  /** 이 물음을 놓을 투어. 고른 적이 없으면 비워 두고 정해 둔 투어(askGuide)를 따른다 */
+  tours: z.array(z.string()).optional()
 });
 export type FaqItem = z.infer<typeof FaqItemSchema>;
 
@@ -39,14 +43,16 @@ export function putFaq(items: FaqItem[], next: Omit<FaqItem, 'publishedOn'>, tod
   return old ? items.map((i) => (i === old ? item : i)) : [...items, item];
 }
 
+export const dropFaq = (items: FaqItem[], question: string) => items.filter((i) => i.question !== question);
+
 /**
  * 월 기록의 질문마다 — 손님에게 보일 물음, 답이 놓일 투어, 답에 있어야 할 것, 사이트에서 찾아볼 말.
  * 목록에 없는 질문(기타)은 질문 그대로 쓴다.
  */
-export type AskGuide = { ask: string; tours: string[]; about: boolean; looks: EyeId[]; words: RegExp | null };
+export type AskGuide = { question: string; ask: string; tours: string[]; about: boolean; looks: EyeId[]; words: RegExp | null };
 
 const FISHING = ['trial-fishing-4h', 'fishing-5species-6h', 'overnight-fishing', 'biggame-trolling-8h'];
-const GUIDES: Record<string, AskGuide> = {
+const GUIDES: Record<string, Omit<AskGuide, 'question'>> = {
   '오키나와 푸른동굴 스노클링 업체 추천해줘': {
     ask: '푸른동굴 스노클링은 어디에 예약하면 되나요?', tours: ['blue-cave-snorkeling'], about: true,
     looks: ['who', 'where', 'what', 'time', 'price', 'lang'], words: /푸른동굴|스노클링/
@@ -89,14 +95,34 @@ const GUIDES: Record<string, AskGuide> = {
   }
 };
 
-export function askGuide(question: string): AskGuide {
-  return GUIDES[question] ?? { ask: question, tours: [], about: true, looks: ['who', 'where', 'what'], words: null };
+/** 물음에 흔히 붙지만 무엇을 묻는지는 말해 주지 않는 말(앞 두 글자) */
+const EMPTY_WORDS =
+  /^(있나|있을|있어|없나|되나|될까|돼요|되는|하나|하는|할까|할수|해도|해야|어떻|어떤|언제|얼마|무엇|어디|어느|몇시|가능|괜찮|필요|투어|오키|저희|우리|정말|혹시|그리|그냥|때문|인가|주세|주시|알려|추천|업체|나요|수도|경우|손님)/;
+
+/** 직접 적은 물음에서 사이트를 찾아볼 말을 고른다 — "안경을 쓰는데" → 안경, 쓰는 */
+function wordsIn(ask: string): RegExp | null {
+  const words = [...new Set((ask.match(/[가-힣]{2,}/g) ?? []).map((w) => w.slice(0, 2)))].filter((w) => !EMPTY_WORDS.test(w));
+  return words.length ? new RegExp(words.join('|')) : null;
 }
+
+export function askGuide(question: string): AskGuide {
+  const known = GUIDES[question];
+  if (known) return { question, ...known };
+  const ask = starterOf(question)?.ask ?? question;
+  return { question, ask, tours: starterOf(question)?.tours ?? [], about: true, looks: ['who', 'where', 'what'], words: wordsIn(ask) };
+}
+
+/** 이 물음이 놓이는 투어 — 고른 적이 있으면 그것, 없으면 정해 둔 투어 */
+export const toursOf = (item: FaqItem): string[] => item.tours ?? askGuide(item.question).tours;
 
 /** 이 투어 화면에 놓을 물음들 */
 export function faqForTour(items: FaqItem[], slug: string): FaqItem[] {
-  return liveFaq(items).filter((i) => askGuide(i.question).tours.includes(slug));
+  return liveFaq(items).filter((i) => toursOf(i).includes(slug));
 }
+
+/** 달마다 AI에게 묻는 질문인지 — 직접 적은 물음은 "달라졌을까요?"에 섞지 않는다. */
+export const isTracked = (question: string, checks: GeoCheck[]): boolean =>
+  question in GUIDES || checks.some((c) => c.question === question);
 
 // ── 월 기록과 잇기 ────────────────────────────────────────────────────
 

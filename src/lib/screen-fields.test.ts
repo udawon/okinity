@@ -19,6 +19,7 @@ describe('손님 화면의 이름표 → 고칠 칸', () => {
   it('다른 곳에서 고치는 것은 그곳을 알려 준다', () => {
     expect(screenField('go:blog/b-1-a')).toMatchObject({ kind: 'go', href: '/admin/blog/b-1-a' });
     expect(screenField('go:reviews')).toMatchObject({ kind: 'go' });
+    expect(screenField('go:faq')).toMatchObject({ kind: 'go', href: '/admin/faq' });
   });
   it('이름표에 없는 칸은 열지도 저장하지도 않는다', () => {
     for (const id of ['', 'hero:hideBadges', 'hero:__proto__', 'tour/없는투어:summary', 'tour/kerama-dive:published', 'tour/kerama-dive:pricePerPerson', 'inquiry_settlement:items', 'card:cards.nothing.title', 'moments:photos.nothing.url', 'gallery:items.-1.image', 'gallery:items.999.image', 'go:javascript'])

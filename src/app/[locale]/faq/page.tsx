@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
-import { Link } from '@/i18n/routing';
+import FaqList from '@/components/FaqList';
 import { site } from '@/config/site.config';
-import { FAQ_KEY, askGuide, liveFaq, parseFaq } from '@/lib/faq';
+import { FAQ_KEY, liveFaq, parseFaq, toursOf } from '@/lib/faq';
 import { koOnlyAlternates } from '@/lib/seo';
 import { getSiteContent } from '@/lib/site-content';
 import { faqPageJsonLd, jsonLdHtml } from '@/lib/structured-data';
-import { getTourCatalogEntry } from '@/lib/tour';
+import { TOUR_CATALOG, getTourCatalogEntry } from '@/lib/tour';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,13 +20,20 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** 자주 묻는 질문 — 어드민 "빠진 질문"에서 올린 답이 모이는 곳. 한국어만, 올린 답이 없으면 화면도 없다. */
+/** 자주 묻는 질문 — 어드민에서 올린 답이 모이는 곳. 한국어만, 올린 답이 없으면 화면도 없다. */
 export default async function FaqPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (locale !== 'ko') redirect(`/${locale}`);
   setRequestLocale(locale);
   const items = liveFaq(parseFaq(await getSiteContent(FAQ_KEY)));
   if (!items.length) notFound();
+  const rows = items.map((i) => {
+    const tours = toursOf(i).flatMap((slug) => getTourCatalogEntry(slug) ?? []);
+    return { ask: i.ask, answer: i.answer, groups: [...new Set(tours.map((t) => t.categoryId))], tours: tours.map(({ slug, name }) => ({ slug, name })) };
+  });
+  const groups = [...new Map(TOUR_CATALOG.map((t) => [t.categoryId, t.categoryTitle]))]
+    .filter(([id]) => rows.some((r) => r.groups.includes(id)))
+    .map(([id, title]) => ({ id, title }));
 
   return (
     <article className="page">
@@ -37,29 +44,7 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
       <header className="on-water">
         <h1>자주 묻는 질문</h1>
       </header>
-      <div className="asked">
-        {items.map((i) => {
-          const tours = askGuide(i.question).tours.flatMap((slug) => {
-            const name = getTourCatalogEntry(slug)?.name;
-            return name ? [{ slug, name }] : [];
-          });
-          return (
-            <section key={i.question} className="on-water" data-edit="go:faq">
-              <h2 className="user-text">{i.ask}</h2>
-              <p className="user-text whitespace-pre-line">{i.answer}</p>
-              {tours.length > 0 && (
-                <p className="meta">
-                  {tours.map((t) => (
-                    <Link key={t.slug} href={`/tours/${t.slug}`}>
-                      {t.name}
-                    </Link>
-                  ))}
-                </p>
-              )}
-            </section>
-          );
-        })}
-      </div>
+      <FaqList rows={rows} groups={groups} />
     </article>
   );
 }

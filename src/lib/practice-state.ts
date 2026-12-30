@@ -3,6 +3,8 @@ import type { Inquiry } from './inquiries/types';
 import type { GeoCheck } from './geo-checks';
 import type { SettlementMap } from './inquiry-settlement';
 import { addDays } from './admin-dashboard';
+import { FAQ_KEY, type FaqItem } from './faq';
+import { STARTERS } from './faq-starters';
 import { buildProduct } from './inquiry-product';
 import { TOUR_CATALOG } from './tour';
 
@@ -35,6 +37,13 @@ export function publicContent(real: Record<string, Json>): Record<string, Json> 
   return out;
 }
 
+/** 처음 여는 연습판에 이미 올려 둔 답 — 스노클링 화면에 놓일 것만. 나머지는 읽고 올려 보게 남긴다. */
+const seedFaq = (): Json => ({
+  items: STARTERS.filter((s) => s.tours.includes('blue-cave-snorkeling')).map(
+    ({ question, ask, answer }): FaqItem => ({ question, ask, answer, published: true, publishedOn: '2026-12-30' })
+  )
+});
+
 /** 실제 글 위에 연습으로 저장한 글을 덮는다. keys 를 주면 그 키만. */
 export function withPractice(
   real: Record<string, Json>,
@@ -42,6 +51,7 @@ export function withPractice(
   keys: string[] | null
 ): Record<string, Json> {
   const out = publicContent(real);
+  if (!out[FAQ_KEY] && (!keys || keys.includes(FAQ_KEY))) out[FAQ_KEY] = seedFaq();
   for (const [key, value] of Object.entries(state.content)) if (!keys || keys.includes(key)) out[key] = value;
   return out;
 }

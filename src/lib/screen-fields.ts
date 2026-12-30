@@ -62,7 +62,7 @@ const GO: Record<string, [string, string, string]> = {
   reviews: ['/admin/content#reviews', '손님 후기', '구글 지도에 손님이 쓴 후기라 여기서 고칠 수 없어요. 후기를 불러오지 못할 때 대신 보일 글만 적을 수 있어요.'],
   notices: ['/admin/tour-notices', '환불 · 안전 안내', '모든 투어에 함께 쓰는 글이라 한 곳에서 고쳐요. 고치면 모든 투어에서 바뀌어요.'],
   classes: ['/admin/tours/trial-fishing-4h', '낚시 배', '낚시 투어 네 개가 함께 쓰는 글이에요. 투어 상세 맨 아래에서 고쳐요.'],
-  faq: ['/admin/geo', '자주 묻는 질문', '“AI 노출 › 빠진 질문”에서 쓴 답이에요.'],
+  faq: ['/admin/faq', '자주 묻는 질문', '“손님 화면 › 자주 묻는 질문”에서 올린 답이에요.'],
   gallery: ['/admin/content#gallery', '갤러리', '사진을 더 넣거나 순서를 바꾸는 일은 “홈”의 갤러리에서 해요.']
 };
 

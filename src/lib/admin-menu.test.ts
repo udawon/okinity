@@ -15,5 +15,6 @@ describe('어드민 메뉴', () => {
     expect(menuAt('/admin/geo/check').page.label).toBe('이달 물어보기');
     expect(menuAt('/admin/geo/3').group.label).toBe('AI 노출');
     expect(menuAt('/admin').group.label).toBe('오늘');
+    expect(menuAt('/admin/faq/answer').page.label).toBe('자주 묻는 질문');
   });
 });

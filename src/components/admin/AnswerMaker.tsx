@@ -1,21 +1,34 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { answerByMac, askReader, saveAnswer } from '@/app/admin/faq-actions';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useRef, useState, useTransition } from 'react';
+import { answerByMac, askReader, dropAnswer, saveAnswer } from '@/app/admin/faq-actions';
 import { aiEye, type EyeId } from '@/lib/ai-eye';
 import { freshWords } from '@/lib/fact-guard';
 import { answerPrompt, takeReply } from '@/lib/polish';
 import { safeAction } from '@/lib/safe-action';
 import { fillLooks, type SiteFact } from '@/lib/site-facts';
+import { tourLine } from '@/lib/tour-line';
 import GeminiHelp from './GeminiHelp';
+import TourPick from './TourPick';
 import { grow, showFrom } from './show-from';
 
 /** Gemini에 다녀오는 사이 폰이 이 화면을 닫아도 쓰던 답이 남게 — 30분 안에 돌아오면 이어 쓴다 */
 const TRIP_KEY = 'okinity-answer';
 const TRIP = 30 * 60_000;
 
-/** 빠진 질문에 답 쓰기 — 이미 적힌 사실을 누르면 답에 들어가고, 다시 누르면 빠진다. */
+const DONE = {
+  post: ['손님 화면에 올렸어요', '이제 손님이 묻기 전에 읽을 수 있어요'],
+  down: ['손님 화면에서 내렸어요', '답은 지우지 않고 남겨 두었어요'],
+  draft: ['아직 손님에게는 안 보여요', '쓰던 답을 남겨 두었어요'],
+  drop: ['지웠어요', '이 질문은 이제 없어요']
+};
+
+/** 사이트에 적힌 것이 많아도 처음에는 이만큼만 */
+const FIRST = 6;
+
+/** 답 쓰기 — 이미 적힌 사실을 누르면 답에 들어가고, 다시 누르면 빠진다. 고른 투어의 손님 화면에 놓인다. */
 export default function AnswerMaker({
   question,
   ask,
@@ -24,34 +37,47 @@ export default function AnswerMaker({
   ground,
   start,
   live,
-  places,
+  tours: startTours,
+  home,
   missed,
   next,
+  canDrop,
   ai
 }: {
   question: string;
   ask: string;
+  /** AI가 답에서 찾는 것들. 비어 있으면 사이트에 적힌 것만 보여 준다 */
   looks: EyeId[];
   facts: SiteFact[];
   /** 사실 검사의 근거 — 줄마다 어느 투어의 것인지 붙어 있다 */
   ground: string;
   start: string;
   live: boolean;
-  /** 올리면 보이는 손님 화면들 */
-  places: string[];
+  /** 이 물음을 놓을 투어 */
+  tours: string[];
+  /** 어디서 왔는지 — 다 쓰면 돌아갈 곳 */
+  home: { href: string; label: string };
   missed: { asked: string[]; rivals: string[] } | null;
   next: { question: string; ask: string } | null;
+  /** 직접 적은 질문이라 지울 수 있는지 */
+  canDrop: boolean;
   /** 손님 AI에게 실제로 물어볼 수 있는지(열쇠가 있는지) */
   ai: boolean;
 }) {
   const [text, setText] = useState(start);
+  const [tours, setTours] = useState(startTours);
+  /** 새 질문이면 고르는 칸을 열어 둔다. 하나 고른 뒤에도 닫히지 않게 처음 것을 기억한다 */
+  const [unplaced] = useState(!startTours.length && !looks.length);
   const [before, setBefore] = useState<string | null>(null);
   const [asked, setAsked] = useState(false);
   const [removed, setRemoved] = useState<string[]>([]);
   const [reply, setReply] = useState<{ of: string; text: string } | null>(null);
-  const [busy, setBusy] = useState<'' | 'post' | 'draft' | 'down' | 'ai' | 'read'>('');
+  const [busy, setBusy] = useState<'' | 'post' | 'draft' | 'down' | 'drop' | 'ai' | 'read'>('');
   const [error, setError] = useState('');
-  const [done, setDone] = useState<'' | 'post' | 'draft' | 'down'>('');
+  const [done, setDone] = useState<'' | 'post' | 'draft' | 'down' | 'drop'>('');
+  const router = useRouter();
+  const path = usePathname();
+  const [reading, startReading] = useTransition();
   const top = useRef<HTMLDivElement>(null);
   const paper = useRef<HTMLTextAreaElement>(null);
   useEffect(() => grow(paper.current), [text]);
@@ -76,24 +102,51 @@ export default function AnswerMaker({
     }
   }
 
+  /** 투어를 바꾸면 그 투어에 적힌 것을 다시 읽어 온다. 쓰던 답은 그대로 */
+  function place(next: string[]) {
+    setTours(next);
+    startReading(() => router.replace(`${path}?q=${encodeURIComponent(question)}&t=${next.join()}`, { scroll: false }));
+  }
+
   const has = (f: SiteFact) => text.includes(f.text);
   const toggle = (f: SiteFact) =>
     setText((t) => (t.includes(f.text) ? t.replace(f.text, '').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim() : `${t.trimEnd()}${t.trim() ? ' ' : ''}${f.text}`));
   const eye = new Map(aiEye(text, looks).map((i) => [i.id, i]));
   const missing = looks.filter((id) => !eye.get(id)!.found).length;
   const fills = fillLooks(looks, facts);
-  const more = facts.filter((f) => !fills.some((g) => g.fact === f));
+  const shown = looks.length ? [] : facts.slice(0, FIRST);
+  const more = facts.filter((f) => !shown.includes(f) && !fills.some((g) => g.fact === f));
+  const answerHref = (q: string) => `${path}?q=${encodeURIComponent(q)}`;
+  const row = (f: SiteFact) => (
+    <li key={f.text}>
+      <button type="button" aria-pressed={has(f)} onClick={() => toggle(f)}>
+        <small>{f.from}</small>
+        <span>{f.text}</span>
+      </button>
+    </li>
+  );
   const fresh = before === null ? [] : freshWords(text, `${ask}\n${facts.map((f) => f.text).join('\n')}\n${before}`);
 
   async function save(kind: 'post' | 'draft' | 'down') {
     setBusy(kind);
     setError('');
-    const res = await safeAction(() => saveAnswer(question, text, kind === 'post'));
+    const res = await safeAction(() => saveAnswer(question, text, kind === 'post', tours));
     setBusy('');
     if (res.error) return setError(res.error);
     away(false);
     setDone(kind);
     requestAnimationFrame(() => showFrom(top.current));
+  }
+
+  async function drop() {
+    if (!window.confirm('이 질문을 지울까요? 쓰던 답도 함께 지워져요.')) return;
+    setBusy('drop');
+    setError('');
+    const res = await safeAction(() => dropAnswer(question));
+    setBusy('');
+    if (res.error) return setError(res.error);
+    away(false);
+    setDone('drop');
   }
 
   function take(reply: string) {
@@ -109,7 +162,7 @@ export default function AnswerMaker({
   async function auto(): Promise<boolean> {
     setBusy('ai');
     setError('');
-    const res = await safeAction(() => answerByMac(question, text));
+    const res = await safeAction(() => answerByMac(question, text, tours));
     setBusy('');
     if (!res.text) return false;
     take(res.text);
@@ -128,16 +181,16 @@ export default function AnswerMaker({
   if (done)
     return (
       <div ref={top} className="now">
-        <p className="why">{done === 'post' ? '손님 화면에 올렸어요' : done === 'down' ? '손님 화면에서 내렸어요' : '아직 손님에게는 안 보여요'}</p>
-        <h2>{done === 'post' ? '다음 달에 물어보면 달라졌는지 알 수 있어요' : done === 'down' ? '답은 지우지 않고 남겨 두었어요' : '쓰던 답을 남겨 두었어요'}</h2>
+        <p className="why">{DONE[done][0]}</p>
+        <h2>{done === 'post' && looks.length ? '다음 달에 물어보면 달라졌는지 알 수 있어요' : DONE[done][1]}</h2>
         <div className="do">
           {next ? (
-            <Link href={`/admin/geo/answer?q=${encodeURIComponent(next.question)}`} className="act">
+            <Link href={answerHref(next.question)} className="act">
               다음 질문에 답하기
             </Link>
           ) : (
-            <Link href="/admin/geo" className="act">
-              빠진 질문으로
+            <Link href={home.href} className="act">
+              {home.label}으로
             </Link>
           )}
           {done === 'post' && (
@@ -145,9 +198,11 @@ export default function AnswerMaker({
               손님 화면에서 보기
             </a>
           )}
-          <button type="button" className="act2 quiet" onClick={() => setDone('')}>
-            더 고치기
-          </button>
+          {done !== 'drop' && (
+            <button type="button" className="act2 quiet" onClick={() => setDone('')}>
+              더 고치기
+            </button>
+          )}
         </div>
         {next && <p className="say">다음: “{next.ask}”</p>}
       </div>
@@ -165,12 +220,15 @@ export default function AnswerMaker({
         )}
       </div>
 
+      <TourPick value={tours} onChange={place} open={unplaced} />
+
       <div className="mt-10 grid gap-10 min-[1000px]:grid-cols-2 min-[1000px]:gap-14">
-        <section>
+        <section aria-busy={reading}>
           <h3 className="q" aria-live="polite">
-            {missing ? `AI가 답에서 못 찾는 것 ${missing}가지` : 'AI가 다 찾을 수 있어요'}{' '}
-            {missing > 0 && <small>누르면 답에 들어가요</small>}
+            {!looks.length ? (facts.length ? '사이트에 적힌 것' : '사이트에 적힌 것이 없어요') : missing ? `AI가 답에서 못 찾는 것 ${missing}가지` : 'AI가 다 찾을 수 있어요'}{' '}
+            {(looks.length ? missing : facts.length) > 0 && <small>누르면 답에 들어가요</small>}
           </h3>
+          {!looks.length && !facts.length && <p className="note mt-2">{tours.length ? '아는 대로 답을 적어 주세요.' : '투어를 고르면 그 투어에 적힌 것을 찾아 드려요.'}</p>}
           <ul className="facts-list">
             {fills.map(({ looks: ids, fact }) => {
               const marks = ids.map((id) => {
@@ -198,19 +256,13 @@ export default function AnswerMaker({
                 </li>
               );
             })}
+            {shown.map(row)}
           </ul>
           {more.length > 0 && (
             <details className="mt-6">
               <summary className="cursor-pointer py-2 text-[17px] font-extrabold">사이트에 적힌 것 {more.length}개 더 보기</summary>
               <ul className="facts-list">
-                {more.map((f) => (
-                  <li key={f.text}>
-                    <button type="button" aria-pressed={has(f)} onClick={() => toggle(f)}>
-                      <small>{f.from}</small>
-                      <span>{f.text}</span>
-                    </button>
-                  </li>
-                ))}
+                {more.map(row)}
               </ul>
             </details>
           )}
@@ -284,7 +336,14 @@ export default function AnswerMaker({
             {error}
           </p>
         )}
-        <p className="note hidden min-[1000px]:block min-[1000px]:!w-auto">올리면 {places.join(', ')} 화면에 보여요.</p>
+        <p className="note hidden min-[1000px]:block min-[1000px]:!w-auto">
+          올리면 자주 묻는 질문{tours.length > 0 && `과 ${tourLine(tours)}`} 화면에 보여요.
+        </p>
+        {canDrop && !live && (
+          <button type="button" className="act2 quiet warn" onClick={drop} disabled={Boolean(busy)}>
+            {busy === 'drop' ? '지우는 중…' : '지우기'}
+          </button>
+        )}
         <button type="button" className="act2 quiet" onClick={() => save(live ? 'down' : 'draft')} disabled={Boolean(busy) || !text.trim()}>
           {live ? (busy === 'down' ? '내리는 중…' : '내리기') : busy === 'draft' ? '두는 중…' : '나중에'}
         </button>

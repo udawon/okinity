@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { listGeoChecks } from '@/lib/geo-store';
-import { FAQ_KEY, answerProgress, askGuide, liveFaq, missedQuestions, parseFaq, type FaqItem } from '@/lib/faq';
+import { FAQ_KEY, answerProgress, askGuide, isTracked, liveFaq, missedQuestions, parseFaq, type FaqItem } from '@/lib/faq';
 import { monthMatrix, summarizeByMonth, type GeoCheck } from '@/lib/geo-checks';
 import { getSiteContentMap } from '@/lib/site-content';
 import AdminShell from '@/components/admin/AdminShell';
@@ -25,7 +25,8 @@ function progressLine(item: FaqItem, checks: GeoCheck[]): { state: string; tone:
 export default async function AdminGeoPage() {
   const [geo, map] = await Promise.all([listGeoChecks(), getSiteContentMap([FAQ_KEY])]);
   const items = parseFaq(map[FAQ_KEY]);
-  const live = liveFaq(items);
+  // 직접 적은 질문은 AI에게 묻지 않으니 여기서 견줄 것이 없다(/admin/faq)
+  const live = liveFaq(items).filter((i) => isTracked(i.question, geo.checks));
   const drafts = new Set(items.filter((i) => !live.includes(i) && i.answer.trim()).map((i) => i.question));
   const missed = missedQuestions(geo.checks).filter((m) => !live.some((i) => i.question === m.question));
   const [first, ...rest] = missed;

@@ -153,7 +153,7 @@ export default async function TourDetailPage({
     ...bodySections.filter((s) => isRuleSection(s.title))
   ];
 
-  // 어드민이 답을 올린 물음 — 한국어만(lib/faq). 전체는 /ko/faq
+  // 어드민이 답을 올린 물음 — 한국어만(lib/faq). 카카오톡 단추 바로 위에 놓는다. 전체는 /ko/faq
   const asked = showDetail && locale === 'ko' ? faqForTour(parseFaq(contentMap[FAQ_KEY]), slug) : [];
 
   // ── 요약 타일(값이 있는 것만) ──
@@ -200,8 +200,8 @@ export default async function TourDetailPage({
     showDetail && steps.length > 0 && { id: 'steps', label: t('stepsTitle') },
     showDetail && included.length > 0 && { id: 'included', label: t('includesTitle') },
     ...mainSections.map((s, i) => ({ id: `s${i}`, label: s.title })),
-    asked.length > 0 && { id: 'asked', label: tNav('faq') },
-    rules.length > 0 && { id: 'rules', label: t('rulesTitle') }
+    rules.length > 0 && { id: 'rules', label: t('rulesTitle') },
+    asked.length > 0 && { id: 'asked', label: tNav('faq') }
   ].filter(Boolean) as { id: string; label: string }[];
 
   // 구조화 데이터(공개 투어만) — 이름·요약·사진·가격. 시작 가격은 예약 카드와 같은 규칙(1인·배 요금 숫자 →
@@ -305,25 +305,6 @@ export default async function TourDetailPage({
               </section>
             ))}
 
-            {asked.length > 0 && (
-              <>
-                <SectionTitle id="asked">{tNav('faq')}</SectionTitle>
-                <div className="rules" data-panel data-edit="go:faq">
-                  {asked.map((q) => (
-                    <details key={q.question} open className="group">
-                      <summary>
-                        {q.ask}
-                        <Icon name="chevron" className="h-6 w-6 shrink-0 transition-transform group-open:rotate-180" strokeWidth={2.6} />
-                      </summary>
-                      <div className="in">
-                        <p className="user-text whitespace-pre-line pb-5 text-[17px] leading-[1.75]">{q.answer}</p>
-                      </div>
-                    </details>
-                  ))}
-                </div>
-              </>
-            )}
-
             {rules.length > 0 && (
               <>
                 <SectionTitle id="rules">{t('rulesTitle')}</SectionTitle>
@@ -347,7 +328,7 @@ export default async function TourDetailPage({
           </div>
 
           <aside aria-label={t('bookAside')} className="tour-book" data-edit={`tour/${slug}:#price`}>
-            <BookingCard info={booking} />
+            <BookingCard info={booking} asked={asked.map(({ ask, answer }) => ({ ask, answer }))} />
           </aside>
         </div>
         <MobileBookBar info={booking} />

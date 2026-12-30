@@ -22,3 +22,10 @@ describe('AI 눈 — 글에 없는 것은 없다고 말한다', () => {
     expect(missing('문의해 주세요', ['price', 'time', 'age', 'lang'])).toEqual(['price', 'time', 'age', 'lang']);
   });
 });
+
+describe('지명', () => {
+  it('글 맨 앞에 있어도 찾고, 다른 말 속에 숨은 글자는 지명으로 보지 않는다', () => {
+    expect(aiEye('나고에서 만나요', ['where'])[0].found).toBe('나고');
+    expect(aiEye('투어가 끝나고 하나하나 알려 드려요', ['where'])[0].found).toBeNull();
+  });
+});

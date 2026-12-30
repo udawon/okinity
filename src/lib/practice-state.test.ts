@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mergeGeo, publicContent, seedPractice, withPractice } from './practice-state';
+import { faqForTour, parseFaq } from './faq';
+import { unreadStarters } from './faq-starters';
 import { parseProduct } from './inquiry-product';
 import type { GeoCheck } from './geo-checks';
 
@@ -24,6 +26,21 @@ describe('연습판에 내보내는 실제 글', () => {
     expect(withPractice(real, state, ['hero']).hero).toEqual({ title: '연습 제목' });
     expect(withPractice(real, state, ['hero']).about).toBeUndefined();
     expect(withPractice(real, state, null).about).toEqual({ title: 'x' });
+  });
+});
+
+describe('연습판의 자주 묻는 질문', () => {
+  const state = { ...seed(), content: {} as Record<string, { items: unknown[] }> };
+  it('아직 올린 답이 없으면 스노클링 화면에 놓일 답만 올려 둔 것으로 보인다 — 나머지는 읽고 올려 보게', () => {
+    const faq = parseFaq(withPractice({}, state, ['faq']).faq);
+    expect(faqForTour(faq, 'blue-cave-snorkeling').length).toBeGreaterThan(5);
+    expect(unreadStarters(faq).length).toBeGreaterThan(5);
+    expect(withPractice({}, state, ['hero']).faq).toBeUndefined();
+  });
+  it('실제로 올린 답이나 연습으로 저장한 답이 있으면 그것을 따른다', () => {
+    const items = [{ question: 'a', ask: 'a', answer: 'b', published: true, publishedOn: '' }];
+    expect(withPractice({ faq: { items } }, state, null).faq).toEqual({ items });
+    expect(withPractice({}, { ...state, content: { faq: { items: [] } } }, null).faq).toEqual({ items: [] });
   });
 });
 
