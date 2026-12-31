@@ -259,7 +259,7 @@ export default function ReservationForm({
         <svg viewBox="0 0 24 24" className="h-14 w-14 text-fin" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="m4 13 5 5L20 6" />
         </svg>
-        <p className="mt-5 text-[30px] font-extrabold leading-tight tracking-tight">{t('successTitle')}</p>
+        <p className="phrase mt-5 text-[30px] font-extrabold leading-tight tracking-tight">{t('successTitle')}</p>
         <p className="mt-3 text-[16px] leading-relaxed text-[#d3dde1]">
           {done.dateLabel}
           {done.tourLabel ? ` · ${done.tourLabel}` : ''}

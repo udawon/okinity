@@ -49,6 +49,11 @@ h3 {
 body:lang(ko) {
   word-break: keep-all;
 }
+/* 일본어 제목·버튼은 문절 단위로 끊는다("ライ/センス"처럼 낱말 한가운데서 꺾이지 않게). 긴 본문에 걸면
+   줄 길이가 들쭉날쭉해져 읽기 나쁘므로 제목·버튼에만. 지원하지 않는 브라우저(사파리)는 원래 줄바꿈을 쓴다. */
+body:lang(ja) :is(h1, h2, h3, button, .go, .phrase) {
+  word-break: auto-phrase;
+}
 /* 어드민이 띄어쓰기 없는 긴 글·주소를 넣어도 화면 밖으로 넘치지 않게 */
 main :is(h1, h2, h3, p, li, b, blockquote, dd, a, button) {
   overflow-wrap: anywhere;

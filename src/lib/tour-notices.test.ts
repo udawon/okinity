@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   TOUR_NOTICE_DEFAULTS,
+  TOUR_NOTICE_IDS,
   activeNoticeIds,
   parseTourNotices,
   sectionCoveredByNotice
@@ -46,5 +47,12 @@ describe('sectionCoveredByNotice', () => {
     expect(sectionCoveredByNotice('安全管理について', ['safety'])).toBe(true);
     expect(sectionCoveredByNotice('환불 규정', ['safety'])).toBe(false);
     expect(sectionCoveredByNotice('투어 안내', ['refund', 'safety'])).toBe(false);
+  });
+});
+
+describe('공통 안내의 회사 이름', () => {
+  it('영어·일본어 기본 문구는 OKINITY 로만 적는다', () => {
+    for (const loc of ['en', 'ja'] as const)
+      for (const id of TOUR_NOTICE_IDS) expect(TOUR_NOTICE_DEFAULTS[loc][id].body).not.toMatch(/オキニティ|오키니티/);
   });
 });

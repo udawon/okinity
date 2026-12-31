@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Image from 'next/image';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { site } from '@/config/site.config';
@@ -84,6 +85,12 @@ function ContactRow({
   );
 }
 
+/** 하단 주소 — 같은 등록 주소를 읽는 사람의 순서로(영어·일본어), 한국어는 등록 표기 그대로. */
+function addressIn(locale: string): readonly string[] {
+  if (locale === 'en' || locale === 'ja') return site.address.local[locale];
+  return [site.address.postal, site.address.line];
+}
+
 /** 하단 대표 표기 — 언어별(한국·일본 이름 병기). 알 수 없는 언어는 한국어 표기. */
 function representativeIn(locale: string): string {
   const r = site.representative;
@@ -108,10 +115,12 @@ export default async function Footer() {
             className="h-10 w-auto sm:h-11"
           />
           <address className="mt-5 text-[16px] not-italic leading-[1.7] text-fog">
-            {site.address.postal}
-            <br />
-            {site.address.line}
-            <br />
+            {addressIn(locale).map((line) => (
+              <Fragment key={line}>
+                {line}
+                <br />
+              </Fragment>
+            ))}
             <a href={telHref} className="text-white transition-colors hover:text-fin">
               {site.phone}
             </a>

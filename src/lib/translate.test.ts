@@ -51,3 +51,17 @@ describe('retryWaitMs — 사용량 제한·일시 장애 때 기다렸다 재�
     expect(retryWaitMs(400, null, 40_000)).toBeNull();
   });
 });
+
+describe('용어 — 앞으로의 자동 번역도 다듬은 말과 같은 말로', () => {
+  it('일본어: 표준 표기와 섬 이름을 알려 준다', () => {
+    const s = buildTranslateRequest({ a: '가' }, 'ja', 'm').system;
+    for (const w of ['シュノーケリング', 'スキューバダイビング', '器材', '講習', 'チービシ']) expect(s).toContain(w);
+  });
+  it('영어: 체험다이빙·섬 이름·승선비', () => {
+    const s = buildTranslateRequest({ a: '가' }, 'en', 'm').system;
+    for (const w of ['discovery dive', 'Chibishi', 'boat fare']) expect(s).toContain(w);
+  });
+  it('한국 손님에게만 맞는 말(한국에서 가깝다, 전부 한국어로)은 그대로 옮기지 않게 한다', () => {
+    for (const l of ['en', 'ja'] as const) expect(buildTranslateRequest({ a: '가' }, l, 'm').system).toMatch(/not Korean guests/);
+  });
+});
