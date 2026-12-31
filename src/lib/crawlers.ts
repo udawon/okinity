@@ -74,3 +74,54 @@ export function summarizeCrawlers(rows: CrawlerRow[]): CrawlerSummary[] {
   });
   return out.sort((a, b) => (a.kind === b.kind ? b.hits - a.hits : a.kind === 'ai' ? -1 : 1));
 }
+
+/**
+ * AI 네 곳이 답에 쓸 글을 찾아 두는 로봇 — 이 로봇이 읽어 가야 답에 나올 수 있다.
+ * 근거: OpenAI "OAI-SearchBot is used to surface websites in search results in ChatGPT's search features"(developers.openai.com/api/docs/bots),
+ * Anthropic "Claude-SearchBot navigates the web to improve search result quality"(support.claude.com 8896518). 학습용(GPTBot·ClaudeBot)은 다르다.
+ */
+const ANSWER_BOTS = [
+  { ai: 'ChatGPT', bot: 'OAI-SearchBot' },
+  { ai: '구글 AI 개요', bot: 'Googlebot' },
+  { ai: '네이버 AI 브리핑', bot: 'Yeti(네이버)' },
+  { ai: 'Claude', bot: 'Claude-SearchBot' }
+] as const;
+
+export type AnswerBot = {
+  ai: string;
+  bot: string;
+  /** ok: 꾸준히 옴 · stopped: 오다가 이레 넘게 안 옴 · rare: 한 달에 사흘도 안 옴 · never: 온 적 없음 */
+  state: 'ok' | 'stopped' | 'rare' | 'never';
+  lastDay: string;
+  /** 마지막으로 온 뒤 지난 날 */
+  gap: number;
+  /** 최근 30일에 다녀간 날 수 */
+  days: number;
+};
+
+const STOPPED_AFTER = 7;
+const FEW_DAYS = 3;
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+
+export function answerBots(rows: CrawlerRow[], today: string): AnswerBot[] {
+  return ANSWER_BOTS.map(({ ai, bot }) => {
+    const all = [...new Set(rows.filter((r) => r.bot === bot).map((r) => r.day))].sort();
+    const lastDay = all.at(-1) ?? '';
+    if (!lastDay) return { ai, bot, state: 'never', lastDay, gap: 0, days: 0 };
+    const gap = daysBetween(lastDay, today);
+    const days = all.filter((d) => daysBetween(d, today) < 30).length;
+    const state = gap >= STOPPED_AFTER && all.length >= FEW_DAYS ? 'stopped' : days < FEW_DAYS ? 'rare' : 'ok';
+    return { ai, bot, state, lastDay, gap, days };
+  });
+}
+
+/** 이 주소들을 AI마다 마지막으로 읽어 간 날. after 를 주면 그날 뒤의 것만(올린 날은 아직 못 읽었을 수 있다). */
+export function lastReads(rows: CrawlerRow[], paths: string[], after = ''): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const r of rows) {
+    const ai = ANSWER_BOTS.find((b) => b.bot === r.bot)?.ai;
+    if (!ai || !paths.includes(r.path) || r.day <= after) continue;
+    if (!out[ai] || r.day > out[ai]) out[ai] = r.day;
+  }
+  return out;
+}

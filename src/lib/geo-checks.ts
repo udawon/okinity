@@ -74,7 +74,8 @@ export const NewGeoCheckSchema = z.object({
   cited: z.boolean().default(false),
   recommended: z.boolean().default(false),
   citedUrl: text(500).refine((v) => v === '' || /^https?:\/\//i.test(v), 'http(s) 주소만'),
-  competitors: text(300),
+  /** 함께 나온 업체와 참고한 사이트를 쉼표로 이은 것(lib/geo-places) */
+  competitors: text(1000),
   summary: text(2000)
 });
 export type NewGeoCheck = z.infer<typeof NewGeoCheckSchema>;
@@ -94,7 +95,11 @@ export type GeoCheck = {
 };
 
 export type GeoTally = { checks: number; mentioned: number; cited: number; recommended: number };
-export type GeoMonth = { month: string; total: GeoTally; byPlatform: Record<string, GeoTally> };
+/** total·byPlatform 은 이름 없이 물은 질문만, named 는 이름을 넣어 물은 질문 */
+export type GeoMonth = { month: string; total: GeoTally; byPlatform: Record<string, GeoTally>; named: GeoTally };
+
+/** 이름을 넣어 물은 질문인지 — 나오는 게 당연하니 따로 센다 */
+export const isNamed = (question: string): boolean => /오키니티|okinity/i.test(question);
 
 const empty = (): GeoTally => ({ checks: 0, mentioned: 0, cited: 0, recommended: 0 });
 const add = (t: GeoTally, c: GeoCheck) => {
@@ -121,9 +126,12 @@ export function summarizeByMonth(checks: GeoCheck[]): GeoMonth[] {
   const months = new Map<string, GeoMonth>();
   for (const c of latestPerMonth(checks)) {
     const month = c.checkedOn.slice(0, 7);
-    const m = months.get(month) ?? { month, total: empty(), byPlatform: {} };
-    add(m.total, c);
-    add((m.byPlatform[c.platform] ??= empty()), c);
+    const m = months.get(month) ?? { month, total: empty(), byPlatform: {}, named: empty() };
+    if (isNamed(c.question)) add(m.named, c);
+    else {
+      add(m.total, c);
+      add((m.byPlatform[c.platform] ??= empty()), c);
+    }
     months.set(month, m);
   }
   return [...months.values()].sort((a, b) => b.month.localeCompare(a.month));

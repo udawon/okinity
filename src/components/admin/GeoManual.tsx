@@ -54,7 +54,13 @@ export default function GeoManual({ open }: { open: boolean }) {
         ))}
       </div>
 
-      <p className={h}>5. 체크 기준</p>
+      <p className={h}>5. 답을 붙여 넣으면</p>
+      <p className={li}>
+        AI의 답을 복사해 질문 아래 칸에 붙여 넣으면 언급·출처·업체·사이트를 찾아 채웁니다. <b>추천</b>은 읽고 직접
+        눌러 주세요. 답과 출처 목록을 나누어 붙여도 쌓입니다. 붙여 넣은 글은 저장하지 않아요.
+      </p>
+
+      <p className={h}>6. 체크 기준</p>
       <ul className="list-disc space-y-1 pl-5">
         <li className={li}>
           <b>언급</b>: 답에 &lsquo;오키니티&rsquo;·&lsquo;OKINITY&rsquo;·&lsquo;포뇨강사&rsquo;·&lsquo;허범영 대표&rsquo; 중 하나라도
@@ -68,15 +74,19 @@ export default function GeoManual({ open }: { open: boolean }) {
           <b>추천</b>: 추천 업체·순위·목록 안에 오키니티가 들어가면. 이름만 지나가듯 나오면 &lsquo;언급&rsquo;만 체크.
         </li>
         <li className={li}>
-          <b>함께 나온 업체</b>: 답에 나온 다른 업체 이름(3개까지). 오키니티가 안 나와도 적어 주세요. AI가 누구를
-          대신 추천하는지가 중요한 정보예요.
+          <b>함께 나온 업체</b>: 답에 나온 다른 업체 이름. 오키니티가 안 나와도 적어 주세요. AI가 누구를 대신
+          추천하는지가 중요한 정보예요.
+        </li>
+        <li className={li}>
+          <b>AI가 참고한 다른 사이트</b>: 답의 출처·링크로 나온 곳(예: waug.com). 모이면 <b>빠진 질문</b> 화면에서
+          오키니티를 어디에 올려 볼지 보여 드려요.
         </li>
         <li className={li}>
           <b>메모</b>: 틀린 정보(가격·위치·투어 내용·운영 여부 등)나 &lsquo;AI 개요 없음&rsquo; 같은 상황.
         </li>
       </ul>
 
-      <p className={h}>6. 이런 때는</p>
+      <p className={h}>7. 이런 때는</p>
       <ul className="list-disc space-y-1 pl-5">
         <li className={li}>
           <b>AI 개요·AI 브리핑이 안 나올 때</b>: 체크 없이 메모에 &ldquo;안 나옴&rdquo;만 적고 다음 질문으로.
@@ -89,14 +99,16 @@ export default function GeoManual({ open }: { open: boolean }) {
           덮어씁니다.
         </li>
         <li className={li}>
-          <b>저장 전에 다른 플랫폼을 눌렀을 때</b>: 입력한 내용은 남아 있어요(주황 점 ● = 저장 안 함).
+          <b>저장 전에 다른 플랫폼을 누르거나 화면을 닫았을 때</b>: 입력한 내용은 이 기기에 두 주 동안 남아
+          있어요(주황 점 ● = 저장 안 함).
         </li>
       </ul>
 
-      <p className={h}>7. 결과 보는 법</p>
+      <p className={h}>8. 결과 보는 법</p>
       <p className={li}>
         위 <b>월별</b> 표의 숫자는 &ldquo;언급 · 출처 · 추천 / 물어본 질문 수&rdquo;입니다. 달마다 언급·출처가 늘면 GEO
-        작업이 효과를 내고 있다는 뜻이에요. 질문별 결과는 월별 표 아래에 있어요.
+        작업이 효과를 내고 있다는 뜻이에요. 이름을 넣어 물은 질문(&ldquo;오키니티 어때?&rdquo;)은 나오는 게 당연해서 따로
+        셉니다. 질문별 결과는 월별 표 아래에 있어요.
       </p>
     </details>
   );

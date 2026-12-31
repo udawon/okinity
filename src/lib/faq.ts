@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { EyeId } from './ai-eye';
 import { starterOf } from './faq-starters';
 import { latestPerMonth, type GeoCheck } from './geo-checks';
+import { rivalsOf } from './geo-places';
 
 /**
  * 자주 묻는 질문 — 손님이 묻는 것과 AI가 우리를 못 찾은 질문에 답을 써 손님 화면(/ko/faq·투어 상세)에 올린다.
@@ -141,25 +142,6 @@ function lastRound(checks: GeoCheck[], question: string): GeoCheck[] {
   const mine = latestPerMonth(checks).filter((c) => c.question === question);
   const month = mine.reduce((m, c) => (c.checkedOn.slice(0, 7) > m ? c.checkedOn.slice(0, 7) : m), '');
   return mine.filter((c) => c.checkedOn.startsWith(month));
-}
-
-const plainName = (s: string) => s.replace(/\s*[(（][^)）]*[)）]\s*/g, ' ').trim();
-/** 띄어쓰기·괄호가 달라도 같은 업체로 — "오키나와 블루다이브"와 "오키나와블루다이브 (okinawabluedive)" */
-const rivalKey = (s: string) => plainName(s).replace(/\s+/g, '').toLowerCase();
-
-export function rivalsOf(checks: GeoCheck[]): string[] {
-  const seen = new Map<string, { name: string; n: number }>();
-  for (const c of checks) {
-    for (const raw of (c.competitors ?? '').split(/,(?![^(（]*[)）])/)) {
-      const name = plainName(raw);
-      if (!name) continue;
-      const key = rivalKey(raw);
-      const r = seen.get(key) ?? { name, n: 0 };
-      r.n++;
-      seen.set(key, r);
-    }
-  }
-  return [...seen.values()].sort((a, b) => b.n - a.n).map((r) => r.name);
 }
 
 /** AI가 한 번도 우리를 말하지 않은 질문 — 여러 AI가 놓친 것부터, 같으면 물어본 차례대로. */

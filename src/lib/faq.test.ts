@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { answerProgress, askGuide, dropFaq, faqForTour, isTracked, liveFaq, missedQuestions, parseFaq, putFaq, rivalsOf, toursOf, type FaqItem } from './faq';
+import { answerProgress, askGuide, dropFaq, faqForTour, isTracked, liveFaq, missedQuestions, parseFaq, putFaq, toursOf, type FaqItem } from './faq';
 import { GEO_QUESTIONS, type GeoCheck } from './geo-checks';
+import { rivalsOf } from './geo-places';
 import { TOUR_CATALOG } from './tour';
 
 const Q = '오키나와 케라마 체험다이빙 투어 추천';
@@ -27,7 +28,7 @@ describe('빠진 질문', () => {
     expect(
       rivalsOf([
         check({ competitors: 'DIVEIN OKINAWA, 오키나와블루다이브 (okinawabluedive)' }),
-        check({ competitors: '홍스타다이브 (차탄, 나하), 오키나와 블루다이브' })
+        check({ platform: '구글 AI 개요', competitors: '홍스타다이브 (차탄, 나하), 오키나와 블루다이브' })
       ])
     ).toEqual(['오키나와블루다이브', 'DIVEIN OKINAWA', '홍스타다이브']);
   });

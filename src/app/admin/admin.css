@@ -326,6 +326,8 @@ h1, h2, h3 { letter-spacing: -0.035em; }
 .lines a:hover { background: #fff; box-shadow: -14px 0 #fff, 14px 0 #fff; }
 .lines b { font-weight: 800; }
 .lines small { font-size: 16px; color: var(--soft); letter-spacing: -0.02em; }
+.lines small.good { color: #0b6446; }
+.lines small.bad { color: #a3231b; }
 .lines i { font-style: normal; font-weight: 800; color: #a3231b; }
 .posts { margin-top: 28px; }
 .posts > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
@@ -464,6 +466,10 @@ h1, h2, h3 { letter-spacing: -0.035em; }
 .part > summary::after { content: '+'; position: absolute; right: 12px; top: 50%; translate: 0 -54%; font-size: 30px; line-height: 1; }
 .part[open] > summary::after { content: '−'; }
 .part > summary:hover { background: #fff; box-shadow: -14px 0 #fff, 14px 0 #fff; }
+.places .part { border: 0; }
+.places .part > summary { display: block; padding-block: 11px; text-decoration: none; }
+.places .part > summary b { font-size: 19px; }
+.box.paste { min-height: 56px; padding-block: 12px; resize: none; border-style: dashed; }
 .part > div { padding: 10px 0 40px; }
 
 /* ── 예약 목록 ─────────────────────────────────────── */
@@ -586,6 +592,17 @@ h1, h2, h3 { letter-spacing: -0.035em; }
 .tbl thead th { font-weight: 500; color: var(--soft); white-space: nowrap; }
 .tbl tbody th { font-weight: 800; }
 .tbl small { font-size: 15px; color: var(--soft); }
+/* 글마다 읽어 간 날 — 폰에서도 네 AI가 한눈에 */
+.reads table { min-width: 0; table-layout: fixed; }
+.reads :is(th, td):first-child { width: 42%; }
+.reads td { font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) {
+  .reads table { font-size: 15.5px; }
+  .reads :is(th, td) { padding-right: 6px; }
+  .reads :is(th, td):first-child { width: 30%; }
+  .reads :is(th, td):nth-child(2) { width: 22%; }
+  .reads thead th { font-size: 14px; letter-spacing: -0.03em; }
+}
 .bars { margin-top: 12px; border-top: 2px solid var(--ink); }
 .bars li { display: grid; grid-template-columns: minmax(110px, 180px) minmax(0, 1fr) 44px 48px; align-items: center; gap: 14px; min-height: 46px; border-bottom: 1px solid var(--seam); font-size: 17px; }
 .bars i { height: 10px; border-radius: 9px; background: #9db4c5; transform-origin: 0 50%; }

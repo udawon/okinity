@@ -9,7 +9,7 @@ import GeoSetup from '@/components/admin/GeoSetup';
 
 export const dynamic = 'force-dynamic';
 
-const tallyText = (t?: GeoTally) => (t ? `${t.mentioned} · ${t.cited} · ${t.recommended} / ${t.checks}` : '');
+const tallyText = (t?: GeoTally) => (t?.checks ? `${t.mentioned} · ${t.cited} · ${t.recommended} / ${t.checks}` : '');
 
 /** 이달 물어보기 — 한 달에 한 번, 같은 질문 10개를 AI 4곳에 묻고 나왔는지 표시한다. */
 export default async function AdminGeoCheckPage() {
@@ -25,7 +25,7 @@ export default async function AdminGeoCheckPage() {
       {enabled && !geo.ready && <GeoSetup />}
       <p className="max-w-[44em] text-[18px] leading-relaxed">
         질문을 복사해 AI에게 그대로 묻고, 답에 오키니티가 나왔는지만 표시해 주세요. <b>언급</b>은 이름이 나온 것, <b>출처</b>는 okinity.com이 링크로 나온 것,{' '}
-        <b>추천</b>은 추천 목록에 들어간 것이에요.
+        <b>추천</b>은 추천 목록에 들어간 것이에요. 답을 붙여 넣으면 추천만 빼고 채워 드려요.
       </p>
       <GeoManual open={geo.checks.length === 0} />
       <div className="mt-8">
@@ -36,7 +36,7 @@ export default async function AdminGeoCheckPage() {
         <>
           <section id="months" className="after scroll-mt-24">
             <h2 className="q">
-              달마다 <small>언급 · 출처 · 추천 / 물어본 수</small>
+              달마다 <small>언급 · 출처 · 추천 / 이름 없이 물은 수</small>
             </h2>
             <div className="tbl">
               <table>
@@ -47,6 +47,7 @@ export default async function AdminGeoCheckPage() {
                       <th key={p}>{p}</th>
                     ))}
                     <th>모두</th>
+                    <th>이름을 넣어 물으면</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -59,6 +60,7 @@ export default async function AdminGeoCheckPage() {
                       <td>
                         <b>{tallyText(m.total)}</b>
                       </td>
+                      <td>{m.named.checks ? tallyText(m.named) : '안 물어봄'}</td>
                     </tr>
                   ))}
                 </tbody>
