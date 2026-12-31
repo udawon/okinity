@@ -41,7 +41,7 @@ const TOPICS: Record<string, RegExp> = {
   glasses: /(?<!물)안경|도수|렌즈|시력|도수|눈이?(나쁘|나빠|안좋)|근시|난시/,
   photo: /사진|촬영|찍어|동영상|수중영상/,
   myCamera: /고프로|액션캠|카메라|방수팩|핸드폰|휴대폰|드론|셀카/,
-  alone: /혼자|1인|한명|혼여|나홀로|단독참여/,
+  alone: /(?<!학생|아이|애|아이들|애들|어린이)혼자|1인(?!당)|(?<!강사님?|가이드|선생님|중)한명(?!당|이몇)|혼여|나홀로|단독참여/,
   others: /다른팀|다른사람|모르는사람|다른손님|합류|프라이빗|우리만|저희만|우리끼리|저희끼리|우리팀|일행만|둘이서만|둘만|단독(?!참여)/,
   flight: /비행기|항공|출국|귀국|공항/,
   health: /임신|임산부|지병|질환|질병|천식|심장|당뇨|고혈압|간질|공황/,
@@ -82,14 +82,21 @@ const TOPICS: Record<string, RegExp> = {
   pay: /카드|현금|결제|페이|환전|송금|지불|어떻게내|원화로|엔화로/,
   change: /변경|바꾸|바꿀|바꿔|옮기|옮길|미루|미룰|연기/,
   water: /(?<![선동산건])물(을|도|은)?(주|줘|드리|제공)|생수|마실물|음료/,
-  life: /거북이|고래|상어|니모|만타(?!나|요|고|는|면)|산호/,
+  life: /거북이|고래|상어|니모|만타(?!나|요|고|는|면|도|기|려|실)|산호/,
   makeup: /화장(?!실)|메이크업/,
   noCar: /택시|버스|대중교통|모노레일|걸어서|차없이|카없이/,
   pet: /강아지|반려|고양이/,
   net: /와이파이|wifi/,
   drink: /(?<!미)술(?!관)|음주|맥주(?!병)|숙취/,
   smoke: /담배|흡연/,
-  depth: /몇미터|깊이|수심|몇m/
+  depth: /몇미터|깊(이|게|나|은|어|숙)|수심|몇m/,
+  /** 강사 한 사람이 돌보는 수 — 투어마다 다르다 */
+  perGuide: /(강사|가이드|선생님).{0,4}(한명|한분|1명|1인|당|몇명)|몇명(을|이나|씩)?(맡|담당|데리|돌보)|(일대일|1대1|1:1)/,
+  practice: /연습|훈련|바로(잠수|입수|들어가|내려가)|배우고들어|호흡법?(을|도)?(배|알려|가르)/,
+  guardian: /보호자|(부모님?|엄마|아빠)(이|가|도|과|와|랑|이랑)?(없이|꼭|동반|동행|(같이|함께)(들어|해야|타야))|(아이|애|학생|어린이)들?(만|혼자|끼리)/,
+  onBoat: /배에만|배만|구경만|보기만|안들어가(고|는사람|는가족)|안하는(사람|가족|일행|친구)|(배|보트)에서(기다|구경|대기)|따라만/,
+  capacity: /정원|(?<!강사.{0,9}|가이드.{0,9}|선생님.{0,9})몇(명|인|분)(까지|이나)?(?!부터|을?(맡|담당|데리|돌보)|이에|이예)|\d+명(이서|이|도|까지)?(탈|타)|최대인원|인원제한/,
+  species: /어종|(어떤|무슨)(물고기|고기|생선)(?!.{0,4}(볼|보|만나))|(뭐|뭘|무엇을)(를)?(잡|낚)|(5종|다섯종)(이|은|은요|류)/
 };
 
 const TOURS: [RegExp, string[]][] = [
@@ -100,6 +107,7 @@ const TOURS: [RegExp, string[]][] = [
   [/푸른동굴|블루케이브/, ['blue-cave-snorkeling', 'blue-cave-dive']],
   [/트롤링|참치|청새치/, ['biggame-trolling-8h']],
   [/체험낚시/, ['trial-fishing-4h']],
+  [/5종|다섯종/, ['fishing-5species-6h']],
   [/낚시|낚싯/, ['trial-fishing-4h', 'fishing-5species-6h', 'overnight-fishing', 'biggame-trolling-8h']],
   [/요트|크루징|크루즈/, ['luxury-yacht-cruise', 'middle-yacht-cruise']],
   [/어드밴스|aow/, ['aow-course', 'owaow-course']],
@@ -184,8 +192,8 @@ export function matchAsk(question: string, items: AskItem[], here?: string): Ask
   function aboutOther(item: AskItem): boolean {
     const named = toursIn(flat(item.ask));
     if (!named.length || named.length > 4) return false;
-    // "체험다이빙은 몇 시 출발이에요?" — 시간은 투어마다 다르니, 말한 투어 가운데 하나의 시간만 답하지 않는다
-    if (topics.includes('clock') && said.some((t) => !named.includes(t))) return true;
+    // "체험다이빙은 몇 시 출발이에요?" — 시간·인원·어종은 투어마다 다르니, 말한 투어 가운데 하나의 것만 답하지 않는다
+    if (['clock', 'capacity', 'species'].some((k) => topics.includes(k)) && said.some((t) => !named.includes(t))) return true;
     return !named.some((t) => said.includes(t) || t === here);
   }
 
