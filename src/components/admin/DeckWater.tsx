@@ -75,9 +75,9 @@ export default function DeckWater() {
   return (
     <div className="water" aria-hidden>
       <picture>
-        <source media="(max-width: 860px)" srcSet="/admin/sea-phone.webp" />
+        <source media="(max-width: 860px)" srcSet="/deck/sea-phone.webp" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={image} src="/admin/sea.webp" alt="" fetchPriority="high" />
+        <img ref={image} src="/deck/sea.webp" alt="" fetchPriority="high" />
       </picture>
       <canvas ref={canvas} style={{ height: `calc(100% + ${SPILL}px)` }} />
     </div>
