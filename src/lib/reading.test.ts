@@ -40,6 +40,7 @@ describe('priceHeadline — 긴 가격 문장에서 첫 금액만 크게', () =>
     ['1인 24,000엔~(2인이상), 2인이상 참가 가능. 추가 1회 다이빙 +5,000엔', '1인 24,000엔~'],
     ['¥105,000 (includes boarding fee for boat diving on day 3)', '¥105,000'],
     ['85,000円（3日目のボートダイビング乗船料込み）', '85,000円'],
+    ['From ¥24,000 per person (for 2 dives; varies by dive site)', 'From ¥24,000'],
     ['미들 클래스 130,000~150,000 엔 (4시간 기준 · 배 1척)', '130,000~150,000 엔']
   ])('%s', (value, head) => {
     expect(priceHeadline(value)).toEqual({ head, full: value });

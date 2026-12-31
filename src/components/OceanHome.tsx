@@ -95,7 +95,7 @@ function Hero({
           ))}
         </h1>
         {!hide?.subtitle && (
-          <p className="lead" data-edit="hero:subtitle">
+          <p className="lead phrase" data-edit="hero:subtitle">
             {subtitle.map((line, i) => (
               <span key={i} className="block">
                 {line}
@@ -317,6 +317,10 @@ function Stars({ n }: { n: number }) {
   );
 }
 
+/** 투어 이름 잇기 — 한국어는 가운뎃점, 영어·일본어는 문장 속에서 읽히게(Snorkeling and Scuba Diving · A、B). */
+const joinNames = (names: string[], locale: string) =>
+  locale === 'ko' ? names.join(' · ') : new Intl.ListFormat(locale, { type: 'conjunction' }).format(names);
+
 export default function OceanHome({
   posts,
   locale,
@@ -347,7 +351,7 @@ export default function OceanHome({
     count: sharedPhotoCount(a.tours.map((x) => briefs[x.slug]).filter(Boolean))
   })).filter((a): a is { name: string; count: number } => a.count != null);
   const free: FreePhotos = withPhotos.length
-    ? { count: Math.min(...withPhotos.map((a) => a.count)), tours: withPhotos.map((a) => a.name).join(' · ') }
+    ? { count: Math.min(...withPhotos.map((a) => a.count)), tours: joinNames(withPhotos.map((a) => a.name), locale) }
     : null;
   return (
     <>

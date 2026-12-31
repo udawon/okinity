@@ -30,10 +30,10 @@
         "specialty": "Specialty Course"
       },
       "fishing": {
-        "trial4": "4hr Trial Fishing",
-        "five6": "6hr 5-Species Fishing",
-        "overnight": "2-Day Full Fishing",
-        "biggame8": "8hr Big Game Trolling"
+        "trial4": "4-Hour Intro Fishing",
+        "five6": "6-Hour Five Species Fishing",
+        "overnight": "Overnight Fishing (2 Days)",
+        "biggame8": "8-Hour Big Game Trolling"
       },
       "snorkeling": {
         "cave": "Blue Cave Snorkeling"

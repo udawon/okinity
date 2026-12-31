@@ -33,6 +33,6 @@ export function splitReading(value: string): ReadingPart[] {
 export function priceHeadline(value: string): { head: string; full: string | null } {
   const v = value.trim();
   if (v.length <= 20) return { head: v, full: null };
-  const m = /(?:1인\s*)?(?:¥\s?)?\d{1,3}(?:,\d{3})+(?:\s?[~〜～–-]\s?¥?\d{1,3}(?:,\d{3})+)?\s?(?:엔|円|yen)?(?:부터|[~〜～]|から)?/i.exec(v);
+  const m = /(?:1인\s*|from\s+)?(?:¥\s?)?\d{1,3}(?:,\d{3})+(?:\s?[~〜～–-]\s?¥?\d{1,3}(?:,\d{3})+)?\s?(?:엔|円|yen)?(?:부터|[~〜～]|から)?/i.exec(v);
   return m ? { head: m[0].trim(), full: v } : { head: v, full: null };
 }
