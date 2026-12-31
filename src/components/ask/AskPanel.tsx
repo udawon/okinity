@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link } from '@/i18n/routing';
-import { matchAsk, suggestAsks, type AskItem } from '@/lib/ask-match';
+import { matchAsk, needsAi, suggestAsks, type AskItem, type AskMatch } from '@/lib/ask-match';
 import { getTourCatalogEntry } from '@/lib/tour';
 import Icon from '@/components/tour/icons';
 import Whale, { type WhaleMood } from './Whale';
@@ -15,7 +15,11 @@ type Line = {
   links?: { href: string; label: string }[];
   asks?: string[];
   kakao?: boolean;
+  /** AI가 사이트 글을 읽고 쓴 답 */
+  ai?: boolean;
 };
+type Next = { mood: WhaleMood; line: Line };
+type Asked = { items: AskItem[]; ai: boolean };
 
 /** 찾는 척이 아니라, 물음과 답이 한꺼번에 튀어나오지 않게 두는 틈 */
 const THINK_MS = 550;
@@ -34,8 +38,7 @@ const tourLinks = (slugs: string[], here?: string) =>
     return slug === here ? [{ href: '#book', label: '예약 칸으로 가기' }] : [{ href: `/tours/${slug}`, label: t.name }];
   });
 
-function reply(question: string, items: AskItem[], tour?: string): { mood: WhaleMood; line: Line } {
-  const m = matchAsk(question, items, tour);
+function reply(m: AskMatch, tour?: string): Next {
   switch (m.kind) {
     case 'answer':
       return { mood: 'hello', line: { title: m.item.ask, text: m.item.answer } };
@@ -78,7 +81,23 @@ function reply(question: string, items: AskItem[], tour?: string): { mood: Whale
   }
 }
 
-/** 물어보는 창 — 올려 둔 답만 보인다. 적은 말은 이 화면 밖으로 나가지 않는다. */
+/** 사이트 글을 읽은 AI의 답. 확인된 답이 없거나 부르지 못하면 null */
+async function askAi(question: string, before: string[], tour?: string): Promise<Next | null> {
+  try {
+    const res = await fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ question, before, tour }),
+      signal: AbortSignal.timeout(18_000)
+    });
+    const { answer } = (await res.json()) as { answer: string | null };
+    return answer ? { mood: 'hello', line: { text: answer, ai: true } } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 물어보는 창 — 올려 둔 답을 먼저 찾고(이 화면 안에서), 없을 때만 AI에게 읽힌다. */
 export default function AskPanel({
   open,
   onClose,
@@ -93,19 +112,23 @@ export default function AskPanel({
   const box = useRef<HTMLDialogElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const answers = useRef<Promise<AskItem[]> | null>(null);
-  const [items, setItems] = useState<AskItem[]>([]);
+  const answers = useRef<Promise<Asked> | null>(null);
+  /** 마지막으로 적은 물음 — "여기 없어요"를 누르면 이것을 AI에게 묻는다. tried: 이미 물어봤다 */
+  const pending = useRef<{ q: string; before: string[]; tried: boolean } | null>(null);
+  const [{ items, ai }, setAsked] = useState<Asked>({ items: [], ai: false });
   const [lines, setLines] = useState<Line[]>([HELLO]);
   const [seen, setSeen] = useState<string[]>([]);
   const [mood, setMood] = useState<WhaleMood>('hello');
   const [text, setText] = useState('');
+  /** AI가 글을 읽는 몇 초 — 멈춘 것이 아니라고 말해 준다 */
+  const [reading, setReading] = useState(false);
 
   const load = () => {
     answers.current ??= fetch('/api/asked')
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((d: { items: AskItem[] }) => {
-        setItems(d.items);
-        return d.items;
+      .then((d: Asked) => {
+        setAsked(d);
+        return d;
       })
       .catch((e) => {
         answers.current = null; // 다음 물음에서 다시 받아 본다
@@ -163,21 +186,34 @@ export default function AskPanel({
 
   const busy = mood === 'think';
 
+  const readSite = async (q: string, before: string[]) => {
+    setReading(true);
+    const found = await askAi(q, before, tour);
+    setReading(false);
+    return found;
+  };
+
   const ask = async (question: string) => {
     const q = question.trim().slice(0, 200);
     if (!q || busy) return;
     setText('');
+    const before = lines.filter((l) => l.me && l.text !== NOT_THESE).map((l) => l.text).slice(-2);
     setLines((l) => [...l, { me: true, text: q }]);
-    if (q === NOT_THESE) {
-      setMood('sorry');
-      setLines((l) => [...l, UNKNOWN]);
-      return;
-    }
     setMood('think');
     const wait = new Promise((r) => setTimeout(r, THINK_MS));
-    let next: { mood: WhaleMood; line: Line };
+    let next: Next;
     try {
-      next = reply(q, await load(), tour);
+      const asked = await load();
+      if (q === NOT_THESE) {
+        const p = pending.current;
+        next = (asked.ai && p && !p.tried && (await readSite(p.q, p.before))) || { mood: 'sorry', line: UNKNOWN };
+        pending.current = null;
+      } else {
+        const m = matchAsk(q, asked.items, tour);
+        const tried = asked.ai && needsAi(m);
+        pending.current = { q, before, tried };
+        next = (tried && (await readSite(q, before))) || reply(m, tour);
+      }
     } catch {
       next = { mood: 'sorry', line: OFFLINE };
     }
@@ -233,6 +269,14 @@ export default function AskPanel({
             <div key={i} className={l.me ? 'me' : 'it'}>
               {l.title && <b>{l.title}</b>}
               <p className="user-text whitespace-pre-line">{l.text}</p>
+              {l.ai && (
+                <small>
+                  AI가 사이트 글을 읽고 쓴 답이에요.{' '}
+                  <a href={kakaoUrl} target="_blank" rel="noreferrer">
+                    포뇨강사에게 확인하기
+                  </a>
+                </small>
+              )}
               {l.links?.map((k) =>
                 k.href.startsWith('#') ? (
                   <a key={k.href} href={k.href} className="to" onClick={onClose}>
@@ -255,10 +299,10 @@ export default function AskPanel({
           ))}
           {busy && (
             <div className="it wait">
-              <span className="sr-only">답을 찾고 있어요</span>
               <i />
               <i />
               <i />
+              <span className={reading ? undefined : 'sr-only'}>{reading ? '사이트 글을 읽고 있어요' : '답을 찾고 있어요'}</span>
             </div>
           )}
           {more.length > 0 && <div className="ask-chips">{more.map((i) => chip(i.ask))}</div>}
@@ -281,6 +325,12 @@ export default function AskPanel({
             </svg>
           </button>
         </form>
+        {ai && (
+          <p className="ask-note">
+            <span>올려 둔 답이 없으면 AI가 사이트 글을 읽고 답해요. </span>
+            <span>이름과 연락처는 적지 마세요.</span>
+          </p>
+        )}
       </div>
     </dialog>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchAsk, suggestAsks, type AskItem } from './ask-match';
+import { matchAsk, needsAi, suggestAsks, type AskItem } from './ask-match';
 import { STARTERS } from './faq-starters';
 
 const items: AskItem[] = STARTERS.map(({ ask, answer, tours }) => ({ ask, answer, tours }));
@@ -26,6 +26,8 @@ describe('matchAsk — 손님 말로 물어도 올려 둔 답을 찾는다', () 
     ['렌터카로 가도 되나요', '주차할 수 있나요?'],
     ['임산부도 가능한가요', '임신 중이거나 지병이 있어도 할 수 있나요?'],
     ['천식이 있는데 괜찮을까요', '임신 중이거나 지병이 있어도 할 수 있나요?'],
+    ['예약금은 언제 돌려받아요?', '예약금은 언제 돌려받나요?'],
+    ['예약금 언제 환불돼요', '예약금은 언제 돌려받나요?'],
     ['환불 규정이 어떻게 돼요', '취소하면 예약금은 얼마나 돌려받나요?'],
     ['3일 전에 취소하면 얼마 돌려줘요?', '취소하면 예약금은 얼마나 돌려받나요?'],
     ['지각하면 어떻게 돼요', '집합 시간에 늦으면 어떻게 되나요?'],
@@ -41,6 +43,15 @@ describe('matchAsk — 손님 말로 물어도 올려 둔 답을 찾는다', () 
     ['우리 팀만 타나요', '다른 팀과 함께 하나요?'],
     ['둘이서만 하고 싶어요', '다른 팀과 함께 하나요?'],
     ['예약금 어디로 보내요', '예약은 언제 확정되나요?'],
+    ['고프로 가져가도 되나요', '고프로 같은 제 카메라를 써도 되나요?'],
+    ['액션캠 써도 돼요?', '고프로 같은 제 카메라를 써도 되나요?'],
+    ['날짜 변경 가능한가요', '예약 날짜를 바꿀 수 있나요?'],
+    ['일정 바꾸고 싶어요', '예약 날짜를 바꿀 수 있나요?'],
+    ['카드 결제 되나요?', '투어 요금은 어떻게 내나요?'],
+    ['원화로 내도 되나요', '투어 요금은 어떻게 내나요?'],
+    ['집합장소 어디예요', '어디에서 모이나요?'],
+    ['푸른동굴 어디서 만나요', '어디에서 모이나요?'],
+    ['물 주나요?', '마실 물을 주나요?'],
     ['물에 못 뜨는데 스노클링 돼요?', '수영을 못해도 스노클링할 수 있나요?'],
     ['다이빙 자격증 없는데 되나요', '자격증이 없어도 다이빙할 수 있나요?'],
     ['잡은 고기 먹을 수 있어요?', '잡은 물고기는 가져갈 수 있나요?'],
@@ -95,12 +106,11 @@ describe('matchAsk — 답이 없는 것은 모른다고 한다', () => {
     '호텔로 픽업 와주나요',
     '오늘 바다 상태 어때요?',
     '생리 중인데 해도 되나요',
-    '고프로 가져가도 되나요',
     '수온이 몇 도예요?',
     '거북이 볼 수 있나요?',
     '비자 필요해요?',
     '강아지 데려가도 되나요',
-    '카드 결제 되나요?',
+    '선물 주나요?',
     '문신 있어도 되나요',
     'ㅁㄴㅇㄹ',
     'wifi 있어요?',
@@ -133,6 +143,15 @@ describe('matchAsk — 요금과 날짜는 볼 수 있는 화면으로', () => {
   });
   it('사람을 찾으면 포뇨강사에게', () => {
     expect(matchAsk('연락처 알려주세요', items).kind).toBe('human');
+    expect(matchAsk('제 예약 취소해 주세요', items).kind).toBe('human');
+    expect(matchAsk('예약 날짜 변경 부탁드려요', items).kind).toBe('human');
+    expect(matchAsk('예약 취소하면 환불돼요?', items).kind).toBe('answer');
+    expect(matchAsk('1박2일 낚시는 어디서 자요?', items).kind).not.toBe('answer');
+    expect(matchAsk('체험다이빙은 몇 시 출발이에요?', items).kind).not.toBe('answer');
+    expect(matchAsk('자격증 유효기간 있어요?', items).kind).not.toBe('answer');
+    expect(matchAsk('무서우면 중간에 그만둬도 돼요?', items).kind).not.toBe('answer');
+    // 김이 서리는 것은 안경 이야기가 아니다
+    expect(matchAsk('물안경에 김 서리면 어떡해요', items).kind).toBe('none');
   });
 });
 
@@ -159,4 +178,16 @@ describe('suggestAsks — 다음에 눌러 볼 물음', () => {
     expect(first.every((i) => i.tours.includes(CAVE))).toBe(true);
     expect(suggestAsks(items, [first[0].ask], CAVE, 3).map((i) => i.ask)).not.toContain(first[0].ask);
   });
+});
+
+describe('needsAi — 올려 둔 답이 있으면 AI를 부르지 않는다', () => {
+  it.each([
+    ['비가 오면 어떻게 돼요?', false],
+    ['스노클링 얼마예요', false],
+    ['내일 예약돼요?', false],
+    ['전화번호 알려주세요', false],
+    ['몇 시간 걸려요?', false], // 어떤 투어인지부터 되묻는다
+    ['스노클링 몇 시간 걸려요?', true],
+    ['물안경에 김 서리면 어떡해요', true]
+  ])('%s → %s', (q, ai) => expect(needsAi(matchAsk(q, items))).toBe(ai));
 });

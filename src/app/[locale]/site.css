@@ -618,6 +618,21 @@ h2.on-water {
   font-weight: 800;
   line-height: 1.4;
 }
+.ask-log .it > small {
+  display: block;
+  margin-top: 8px;
+  color: #41647c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ask-log small a {
+  display: inline-block;
+  padding: 6px 0;
+  color: #12477a;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .ask-log .me {
   align-self: flex-end;
   max-width: 84%;
@@ -668,8 +683,15 @@ h2.on-water {
 }
 .ask-log .wait {
   display: flex;
+  align-items: center;
   gap: 6px;
-  padding: 18px 18px;
+  min-height: 44px;
+  padding: 10px 18px;
+}
+.wait span {
+  margin-left: 6px;
+  color: #41647c;
+  font-size: 15px;
 }
 .wait i {
   width: 8px;
@@ -690,6 +712,21 @@ h2.on-water {
   gap: 8px;
   padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
   background: #fff;
+}
+.ask-in form:has(+ .ask-note) {
+  padding-bottom: 6px;
+}
+.ask-note {
+  flex: none;
+  padding: 0 18px calc(11px + env(safe-area-inset-bottom));
+  background: #fff;
+  color: #41647c;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+}
+.ask-note span {
+  display: inline-block;
 }
 .ask-in input {
   flex: 1;
@@ -738,7 +775,8 @@ h2.on-water {
   .ask-in header {
     border-radius: 24px 24px 0 0;
   }
-  .ask-in form {
+  .ask-in form:last-child,
+  .ask-note {
     border-radius: 0 0 24px 24px;
   }
 }

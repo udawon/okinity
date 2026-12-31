@@ -9,8 +9,8 @@ export type AskItem = { ask: string; answer: string; tours: string[] };
 
 export type AskMatch =
   | { kind: 'answer'; item: AskItem }
-  /** 비슷하거나, 투어마다 답이 다른 물음들 — 손님이 고른다 */
-  | { kind: 'near'; items: AskItem[] }
+  /** 비슷하거나, 투어마다 답이 다른 물음들 — 손님이 고른다. sure: 이 가운데 답이 있는 것이 분명하다 */
+  | { kind: 'near'; items: AskItem[]; sure: boolean }
   /** 요금 — 금액은 말하지 않고 투어 화면으로. 비어 있으면 어떤 투어인지 되묻는다 */
   | { kind: 'price'; tours: string[] }
   /** 걸리는 시간·출발 시간 — 이것도 투어마다 달라 투어 화면에 적혀 있다 */
@@ -38,26 +38,29 @@ const TOPICS: Record<string, RegExp> = {
   typhoon: /태풍|지진|해일|악천후/,
   bring: /준비물|(뭐|뭘|무엇|무얼|따로)(를|을)?준비|챙겨|챙길|챙기|(?<!차)(?<!차를)가져가|가져와|가져오|가지고가|들고가|지참|수영복|래쉬가드|래시가드|수건|갈아입을|입고가|뭐입/,
   gear: /장비|대여|렌탈|빌려|빌릴|슈트|수트|오리발|구명조끼|도구|낚싯대|낚시대/,
-  glasses: /안경|렌즈|시력|도수|눈이?(나쁘|나빠|안좋)|근시|난시/,
+  glasses: /(?<!물)안경|도수|렌즈|시력|도수|눈이?(나쁘|나빠|안좋)|근시|난시/,
   photo: /사진|촬영|찍어|동영상|수중영상/,
   myCamera: /고프로|액션캠|카메라|방수팩|핸드폰|휴대폰|드론|셀카/,
   alone: /혼자|1인|한명|혼여|나홀로|단독참여/,
   others: /다른팀|다른사람|모르는사람|다른손님|합류|프라이빗|우리만|저희만|우리끼리|저희끼리|우리팀|일행만|둘이서만|둘만|단독(?!참여)/,
   flight: /비행기|항공|출국|귀국|공항/,
   health: /임신|임산부|지병|질환|질병|천식|심장|당뇨|고혈압|간질|공황/,
+  stop: /그만|포기|중간에|도중에/,
+  fog: /김이?(서|껴|낌|끼)|뿌옇|습기/,
   /** 메디컬 항목에 있는지 우리가 판단하지 않는다 — 강사에게 */
   bodyAsk: /생리|비염|중이염|감기|코로나|수술|허리|디스크|골절|깁스|이퀄|귀가아|약을?먹|복용|문신|타투|라섹|라식|보청기|장애/,
   pressure: /혈압/,
   refund: /취소|환불|위약|노쇼|돌려받|돌려줘|돌려주/,
   deposit: /예약금|보증금|선금/,
   depositAmount: /예약금[은이]?(얼마(?!나)|몇)/,
+  depositWhen: /(예약금|환불).{0,3}언제.{0,4}(돌려|환불|들어|받|되|돼)|언제.{0,4}(돌려|환불)/,
   confirm: /입금|계좌|확정|어디로보내/,
   late: /늦으|늦어|늦을|늦게도착|지각/,
   parking: /주차|렌터카|렌트카|차가지고|차로가|차를?(가져|타고|몰고|끌고)|자가용/,
   shower: /샤워|씻|탈의/,
   toilet: /화장실/,
   clock: /몇시(?!간)|언제시작|언제끝|끝나는시간|시작시간/,
-  howLong: /며칠|몇일|기간|몇시간|소요시간|얼마나걸|종일/,
+  howLong: /며칠|몇일|(?<!유효)기간|몇시간|소요시간|얼마나걸|종일/,
   license: /자격증|라이센스|라이선스|c카드|padi/,
   noLicense: /(자격증|라이센스|라이선스)[이가은는]?(없|필요)/,
   benefit: /할인|혜택|재방문|쿠폰/,
@@ -73,9 +76,12 @@ const TOPICS: Record<string, RegExp> = {
   bbq: /바베큐|바비큐|bbq|선셋/,
   meal: /점심|식사|밥|도시락|간식/,
   seasick: /멀미/,
-  where: /어디서|어디로가(면|야)|어디에서|집합장소|만나는곳|만나요|위치|주소|찾아가|오는길|가는길/,
+  sleep: /어디서자|에서자(요|나|는)|잠(은|을|자)|숙박/,
+  where: /어디서(?!자|갈아|씻|먹|사|예약|볼|봐|확인)|어디로가(면|야)|어디에서(?!자|갈아|씻|먹|사|예약|볼|봐|확인)|집합장소|모이는|모이나|모여|만나는곳|만나요|위치|주소|찾아가|오는길|가는길/,
   language: /한국어|한국말|한국인|일본어|영어/,
-  pay: /카드|현금|결제|페이|환전|송금/,
+  pay: /카드|현금|결제|페이|환전|송금|지불|어떻게내|원화로|엔화로/,
+  change: /변경|바꾸|바꿀|바꿔|옮기|옮길|미루|미룰|연기/,
+  water: /(?<![선동산건])물(을|도|은)?(주|줘|드리|제공)|생수|마실물|음료/,
   life: /거북이|고래|상어|니모|만타(?!나|요|고|는|면)|산호/,
   makeup: /화장(?!실)|메이크업/,
   noCar: /택시|버스|대중교통|모노레일|걸어서|차없이|카없이/,
@@ -135,6 +141,9 @@ const DATE = /예약(가능|되|돼|할|하|방법|날짜|은어|어떻|신청|�
 
 const HUMAN = /연락처|전화|카톡|카카오|상담|사람이랑|사람과|직원|강사님?(이랑|과|한테|께|에게)/;
 
+/** 이미 한 예약을 고쳐 달라는 부탁 — 규정이 아니라 사람이 답할 일 */
+const MY_BOOKING = /예약.{0,6}(취소|변경|확인|수정)(좀)?(해주세요|해줘|해주실|해주시|부탁)/;
+
 export function matchAsk(question: string, items: AskItem[], here?: string): AskMatch {
   const q = flat(question);
   if (!q) return { kind: 'none' };
@@ -142,6 +151,8 @@ export function matchAsk(question: string, items: AskItem[], here?: string): Ask
   if (same) return { kind: 'answer', item: same };
   if (/^(안녕|하이|헬로|hello|hi$|반가)/.test(q) && q.length < 9) return { kind: 'hello' };
   if (/(감사|고마|고맙|땡큐|thank)/.test(q) && q.length < 12) return { kind: 'thanks' };
+
+  if (MY_BOOKING.test(q)) return { kind: 'human' };
 
   const said = toursIn(q);
   const every = topicsIn(q);
@@ -163,7 +174,7 @@ export function matchAsk(question: string, items: AskItem[], here?: string): Ask
     return { kind: 'answer', item: first.item };
   }
   if (topics.length && topics.every((k) => k === 'howLong' || k === 'clock')) return { kind: 'time', tours };
-  if (first) return { kind: 'near', items: ranked.filter((r) => first.score - r.score < 0.25).slice(0, 3).map((r) => r.item) };
+  if (first) return { kind: 'near', sure: first.score >= SURE, items: ranked.filter((r) => first.score - r.score < 0.25).slice(0, 3).map((r) => r.item) };
   if (DATE.test(q) && !topics.length) return { kind: 'date' };
   if (HUMAN.test(q)) return { kind: 'human' };
   return { kind: 'none' };
@@ -171,7 +182,10 @@ export function matchAsk(question: string, items: AskItem[], here?: string): Ask
   /** 특정 투어의 이야기인데 손님은 그 투어를 말하지도 보고 있지도 않다 — "몇 시까지 가요?"에 케라마 시간을 답하지 않는다 */
   function aboutOther(item: AskItem): boolean {
     const named = toursIn(flat(item.ask));
-    return named.length > 0 && named.length < 5 && !named.some((t) => said.includes(t) || t === here);
+    if (!named.length || named.length > 4) return false;
+    // "체험다이빙은 몇 시 출발이에요?" — 시간은 투어마다 다르니, 말한 투어 가운데 하나의 시간만 답하지 않는다
+    if (topics.includes('clock') && said.some((t) => !named.includes(t))) return true;
+    return !named.some((t) => said.includes(t) || t === here);
   }
 
   function scoreOf(item: AskItem): number {
@@ -203,6 +217,10 @@ export function matchAsk(question: string, items: AskItem[], here?: string): Ask
     return score;
   }
 }
+
+/** 올려 둔 답으로는 모자란 물음 — 이때만 AI에게 읽힌다. 요금·날짜·상담은 AI가 답하지 않는다. */
+export const needsAi = (m: AskMatch): boolean =>
+  m.kind === 'none' || (m.kind === 'time' && m.tours.length > 0) || (m.kind === 'near' && !m.sure);
 
 /** 눌러서 물어볼 것들 — 보고 있는 투어의 것부터, 이미 본 것은 뺀다. */
 export function suggestAsks(items: AskItem[], seen: string[], here: string | undefined, n: number): AskItem[] {
