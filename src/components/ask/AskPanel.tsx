@@ -181,7 +181,7 @@ export default function AskPanel({
     const el = log.current;
     const asked = el?.querySelectorAll<HTMLElement>('.me');
     const last = asked?.[asked.length - 1];
-    if (el && last) el.scrollTo({ top: last.offsetTop - 14, behavior: 'smooth' });
+    if (el && last) el.scrollTo({ top: last.offsetTop - 24, behavior: 'smooth' });
   }, [lines]);
 
   const busy = mood === 'think';
@@ -256,7 +256,7 @@ export default function AskPanel({
           <Whale key={mood} mood={mood} />
           <p>
             무엇이 궁금하세요?
-            <small>올려 둔 답을 바로 찾아 드려요</small>
+            <small>올려 둔 답을 찾아 드려요</small>
           </p>
           <button type="button" onClick={onClose} aria-label="닫기">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
@@ -327,7 +327,7 @@ export default function AskPanel({
         </form>
         {ai && (
           <p className="ask-note">
-            <span>올려 둔 답이 없으면 AI가 사이트 글을 읽고 답해요. </span>
+            <span>올려 둔 답이 없으면 AI가 사이트 글을 읽고 답해요.</span>{' '}
             <span>이름과 연락처는 적지 마세요.</span>
           </p>
         )}
