@@ -407,6 +407,350 @@ h2.on-water {
 .sea-sound path:nth-child(3) {
   animation-delay: -1.6s !important;
 }
+/* ── 고래상어에게 물어보기 ─────────────────────────── */
+.whale {
+  display: block;
+  overflow: visible;
+}
+.w-tail,
+.w-arm,
+.w-eye {
+  transform-box: fill-box;
+}
+.w-tail {
+  transform-origin: 0 50%;
+  animation: w-swing 1.5s ease-in-out 4 alternate;
+}
+.w-arm {
+  transform-origin: 80% 100%;
+  animation: w-swing 0.45s ease-in-out 6 alternate;
+}
+.w-eye {
+  transform-origin: 50% 50%;
+  animation: w-blink 3.6s 3;
+}
+.w-bubbles circle {
+  animation: w-rise 0.7s ease-in-out infinite alternate;
+}
+.w-bubbles circle:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.w-bubbles circle:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes w-swing {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes w-blink {
+  0%,
+  92%,
+  100% {
+    transform: none;
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes w-rise {
+  to {
+    transform: translateY(-6px);
+  }
+}
+.ask-fab {
+  position: fixed;
+  z-index: 30;
+  right: 12px;
+  /* 휴대폰의 예약 단추·예약 바 바로 위 */
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  width: 86px;
+  color: var(--rub);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.25s;
+}
+/* 통째로 살살 떠 있다 — 그림은 다시 칠하지 않고 자리만 움직인다 */
+.ask-fab .whale {
+  width: 100%;
+  will-change: transform;
+  animation: w-float 3.6s ease-in-out infinite;
+}
+.ask-fab span {
+  margin-top: -7px;
+  padding: 3px 11px 4px;
+  border-radius: 99px;
+  background: #fff;
+}
+.ask-fab[data-away] {
+  transform: translateX(130%);
+  opacity: 0;
+  pointer-events: none;
+}
+.ask-fab[data-away] .whale {
+  animation-play-state: paused;
+}
+@keyframes w-float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@media (min-width: 1024px) {
+  .ask-fab {
+    right: 26px;
+    bottom: 24px;
+    width: 116px;
+    font-size: 15px;
+  }
+  .ask-fab:hover {
+    transform: translateY(-4px);
+  }
+  /* 투어 화면에서는 늘 보이는 예약 카드 안에 있다(그 투어에 올린 질문이 없으면 여기 그대로) */
+  body:has(.asks-whale) .ask-fab {
+    display: none;
+  }
+}
+.ask-box {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 60;
+  width: 100%;
+  max-width: 640px;
+  height: min(620px, 84svh, calc(var(--seen, 100svh) - 52px));
+  max-height: none;
+  margin: 0 auto;
+  bottom: var(--under, 0px);
+  padding: 0;
+  overflow: visible;
+  background: none;
+  color: #12314a;
+  color-scheme: light;
+  outline: none;
+}
+.ask-box[open] {
+  animation: ask-up 0.34s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.ask-box::backdrop {
+  background: rgb(1 16 38 / 0.6);
+}
+@keyframes ask-up {
+  from {
+    transform: translateY(60px);
+    opacity: 0;
+  }
+}
+.ask-in {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 24px 24px 0 0;
+  background: #eef8fd;
+  box-shadow: 0 -10px 50px rgb(0 18 46 / 0.4);
+}
+.ask-in header {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 68px;
+  padding: 0 8px 0 128px;
+  border-radius: inherit;
+  background: linear-gradient(#74d0f3, #46b0e6);
+  color: #06253f;
+}
+.ask-in header .whale {
+  position: absolute;
+  left: 10px;
+  bottom: -6px;
+  width: 112px;
+}
+.ask-in header p {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.ask-in header small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.ask-in header button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+.ask-in header button svg {
+  width: 24px;
+}
+.ask-log {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 14px 18px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.ask-log .it {
+  max-width: 92%;
+  padding: 12px 16px;
+  border-radius: 18px 18px 18px 5px;
+  background: #fff;
+}
+.ask-log .it > b {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.ask-log .me {
+  align-self: flex-end;
+  max-width: 84%;
+  margin-top: 8px;
+  padding: 9px 15px;
+  border-radius: 18px 18px 5px 18px;
+  background: #12477a;
+  color: #fff;
+}
+.ask-log .to {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 46px;
+  margin-top: 10px;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: var(--fin);
+  color: var(--rub);
+  font-weight: 800;
+}
+.ask-log .to + .to {
+  margin-top: 8px;
+}
+.ask-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.it .ask-chips {
+  margin-top: 12px;
+}
+.ask-chips button {
+  min-height: 44px;
+  padding: 7px 15px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #63b9e2;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+.ask-chips button:hover {
+  background: #dcf1fb;
+}
+.ask-log .wait {
+  display: flex;
+  gap: 6px;
+  padding: 18px 18px;
+}
+.wait i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #46b0e6;
+  animation: w-rise 0.4s ease-in-out infinite alternate;
+}
+.wait i:nth-of-type(2) {
+  animation-delay: 0.13s;
+}
+.wait i:nth-of-type(3) {
+  animation-delay: 0.26s;
+}
+.ask-in form {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+  background: #fff;
+}
+.ask-in input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: #e6f3fa;
+  color: inherit;
+  font-size: 16px;
+}
+.ask-in input::placeholder {
+  color: #4c6a80;
+}
+.ask-in form button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--fin);
+  color: var(--rub);
+}
+.ask-in form button svg {
+  width: 24px;
+}
+.ask-in form button:disabled {
+  background: #d3e4ee;
+  color: #6d8799;
+}
+.ask-in :focus-visible {
+  outline-color: #12477a;
+}
+@media (min-width: 1024px) {
+  .ask-box {
+    inset: auto 26px 24px auto;
+    width: 400px;
+    height: min(600px, calc(100svh - var(--bar) - 60px));
+  }
+  .ask-in {
+    overflow: visible;
+    border-radius: 24px;
+    box-shadow: 0 24px 70px rgb(0 18 46 / 0.5);
+  }
+  .ask-in header {
+    border-radius: 24px 24px 0 0;
+  }
+  .ask-in form {
+    border-radius: 0 0 24px 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .whale *,
+  .ask-fab .whale,
+  .wait i,
+  .ask-box[open] {
+    animation: none;
+  }
+}
+
 @keyframes swell {
   50% {
     transform: translateX(-2px);
@@ -1494,16 +1838,21 @@ h2.on-water {
   font-size: 16px;
   line-height: 1.7;
 }
-.asks > button {
-  width: 100%;
-  min-height: 46px;
+.asks-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+.asks-end > button {
+  flex: 1;
+  min-height: 46px;
   color: var(--fog);
   font-size: 15px;
   font-weight: 800;
   text-align: left;
 }
-.asks > button:hover {
+.asks-end > button:hover {
   color: #fff;
 }
 .meter .kakao {
@@ -1519,6 +1868,18 @@ h2.on-water {
 }
 .meter .kakao:hover {
   background: var(--key);
+}
+.asks-end .asks-whale {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: #fff;
+}
+.asks-whale .whale {
+  width: 64px;
+  margin: -8px 0;
 }
 /* 휴대폰 아래 고정 바 */
 .book-bar {

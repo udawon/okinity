@@ -25,6 +25,8 @@ import {
 } from '@/lib/tour-options';
 import Reading from '@/components/Reading';
 import Photo from '@/components/Photo';
+import Whale from '@/components/ask/Whale';
+import { openAsk } from '@/components/ask/open-ask';
 import { priceHeadline } from '@/lib/reading';
 import Icon from './icons';
 
@@ -176,11 +178,18 @@ function AskedCell({ asked }: { asked: Asked[] }) {
           <p className="user-text whitespace-pre-line">{q.answer}</p>
         </details>
       ))}
-      {!all && asked.length > ASKED_FIRST && (
-        <button type="button" onClick={() => setAll(true)}>
-          질문 {asked.length - ASKED_FIRST}개 더 보기
+      <div className="asks-end">
+        {!all && asked.length > ASKED_FIRST && (
+          <button type="button" onClick={() => setAll(true)}>
+            질문 {asked.length - ASKED_FIRST}개 더 보기
+          </button>
+        )}
+        {/* 떠 있는 고래상어가 이 카드를 가리지 않게, 여기서는 카드 안에 있다 */}
+        <button type="button" className="asks-whale" onClick={openAsk}>
+          <Whale />
+          직접 물어보기
         </button>
-      )}
+      </div>
     </section>
   );
 }

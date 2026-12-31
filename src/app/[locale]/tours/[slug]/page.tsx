@@ -327,7 +327,7 @@ export default async function TourDetailPage({
             {!showDetail && <p className="on-water mt-8 text-[17px] leading-relaxed">{t('preparing')}</p>}
           </div>
 
-          <aside aria-label={t('bookAside')} className="tour-book" data-edit={`tour/${slug}:#price`}>
+          <aside id="book" aria-label={t('bookAside')} className="tour-book" data-edit={`tour/${slug}:#price`}>
             <BookingCard info={booking} asked={asked.map(({ ask, answer }) => ({ ask, answer }))} />
           </aside>
         </div>

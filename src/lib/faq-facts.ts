@@ -4,6 +4,7 @@ import ko from '../../messages/ko.json';
 import { parseAbout, resolveAbout } from './about';
 import { askGuide, type AskGuide } from './faq';
 import { starterOf } from './faq-starters';
+import { HOME_CONTENT_KEYS } from './home-content';
 import { siteFacts, type SiteFact } from './site-facts';
 import { CONTENT_KEYS, getSiteContentMap } from './site-content';
 import { TOUR_CATALOG, getTourCatalogEntry, resolveTourDetail } from './tour';
@@ -41,6 +42,7 @@ export async function readSiteText(): Promise<string> {
     ...TOUR_CATALOG.map((t) => CONTENT_KEYS.tour(t.slug)),
     CONTENT_KEYS.about,
     CONTENT_KEYS.notice,
+    HOME_CONTENT_KEYS.tourCopy,
     CONTENT_KEYS.tourNotices,
     CONTENT_KEYS.fishingClasses
   ]);

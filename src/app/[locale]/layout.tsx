@@ -9,7 +9,10 @@ import Footer from '@/components/Footer';
 import BookButton from '@/components/BookButton';
 import Sea from '@/components/sea/Sea';
 import SeaSoundButton from '@/components/sea/SeaSoundButton';
+import AskWhale from '@/components/ask/AskWhale';
 import VisitBeacon from '@/components/VisitBeacon';
+import { FAQ_KEY, liveFaq, parseFaq } from '@/lib/faq';
+import { getSiteContent } from '@/lib/site-content';
 import '../globals.css';
 import './site.css';
 
@@ -60,6 +63,8 @@ export default async function LocaleLayout({
   // 정적 렌더링을 위해 요청 로케일 고정
   setRequestLocale(locale);
   const messages = await getMessages();
+  // 올려 둔 답이 하나도 없으면 고래상어도 나오지 않는다
+  const canAsk = locale === 'ko' && liveFaq(parseFaq(await getSiteContent(FAQ_KEY))).length > 0;
 
   return (
     <html lang={locale}>
@@ -75,6 +80,7 @@ export default async function LocaleLayout({
           <Footer />
           <BookButton />
           <SeaSoundButton />
+          {canAsk && <AskWhale kakaoUrl={site.contact.kakaoChannel} />}
           <VisitBeacon />
         </NextIntlClientProvider>
       </body>
