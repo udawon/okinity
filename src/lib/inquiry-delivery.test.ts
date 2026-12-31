@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildInquiryEmail, inquiryResult } from './inquiry-delivery';
+import { buildInquiryEmail, inquiryResult, isDryRun } from './inquiry-delivery';
 
 const data = {
   product: '스노클링 · 푸른동굴 스노클링 · 프라이빗 투어',
@@ -70,5 +70,20 @@ describe('buildInquiryEmail — 유입 표시', () => {
   });
   it('없으면 줄 자체를 넣지 않는다', () => {
     expect(buildInquiryEmail(data, { stored: true }).text).not.toContain('유입');
+  });
+});
+
+describe('isDryRun — 시안에서 눌러 본 예약은 실제 기록에 남기지 않는다', () => {
+  it('시안(Preview)과 시험용 서버만 시험 접수', () => {
+    expect(isDryRun({ VERCEL_ENV: 'preview' })).toBe(true);
+    expect(isDryRun({ INQUIRY_DRY_RUN: '1' })).toBe(true);
+  });
+  it('운영과 값이 없는 서버는 실제 접수 — 문의를 잃지 않는다', () => {
+    expect(isDryRun({ VERCEL_ENV: 'production' })).toBe(false);
+    expect(isDryRun({})).toBe(false);
+    expect(isDryRun({ INQUIRY_DRY_RUN: '0' })).toBe(false);
+  });
+  it('운영에 시험용 값이 잘못 들어가도 실제 접수 — 손님 문의가 조용히 사라지지 않는다', () => {
+    expect(isDryRun({ VERCEL_ENV: 'production', INQUIRY_DRY_RUN: '1' })).toBe(false);
   });
 });

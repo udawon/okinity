@@ -24,8 +24,7 @@ const STATUS_CLS: Record<InquiryStatus, string> = {
   canceled: 'bg-gray-100 text-gray-500 line-through'
 };
 
-const numCls =
-  'w-24 rounded-button border border-line bg-bg px-2.5 py-1.5 text-right text-sm text-ink focus:border-brand focus:outline-none disabled:opacity-50';
+const numCls = 'money';
 
 /** 희망일/접수 표시용: YYYY-MM-DD → M/D. */
 function shortDate(d?: string): string {
@@ -148,11 +147,11 @@ export default function SettlementRow({
   }
 
   return (
-    <div className="border-b border-line last:border-0">
+    <div className="s-row" data-open={open ? '' : undefined}>
       {/* 요약 행 */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-3 hover:bg-bg/40">
+      <div className="s-line">
         {/* 확정일 */}
-        <div className="flex flex-col">
+        <div className="s-date">
           <input
             type="date"
             aria-label="확정일"
@@ -163,13 +162,13 @@ export default function SettlementRow({
             }}
             className="rounded-button border border-line bg-bg px-2.5 py-1.5 text-sm text-ink focus:border-brand focus:outline-none"
           />
-          <span className="mt-0.5 pl-0.5 text-[11px] text-muted">
+          <span className="text-[11px] text-muted">
             희망일 {inquiry.date ? shortDate(inquiry.date) : '미입력'}
           </span>
         </div>
 
         {/* 고객 · 상품 */}
-        <div className="min-w-[10rem] flex-1">
+        <div className="s-who">
           <div className="flex items-center gap-2">
             <span className="font-medium text-ink">{inquiry.name}</span>
             <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${STATUS_CLS[inquiry.status]}`}>
@@ -181,10 +180,15 @@ export default function SettlementRow({
             {inquiry.people ? ` · ${inquiry.people}명` : ''}
             {inquiry.time ? ` · ${inquiry.time}` : ''}
           </div>
+          {/* 폰에서는 적는 칸을 접어 두고 이 한 줄만 — 자세히를 누르면 칸이 열린다 */}
+          <p className="s-sum">
+            {baseDate ? `${shortDate(baseDate)} 확정` : inquiry.date ? `희망 ${shortDate(inquiry.date)}` : '날짜 미정'}
+            {settlement.amountJPY ? ` · ¥${settlement.amountJPY.toLocaleString('ko-KR')}` : ''}
+          </p>
         </div>
 
         {/* 정산금액 ¥ / ₩ */}
-        <div className="flex items-center gap-2">
+        <div className="s-money">
           <span className="text-sm text-muted">¥</span>
           <input
             type="number"
@@ -196,8 +200,7 @@ export default function SettlementRow({
             placeholder="0"
             className={numCls}
           />
-          <span className="text-muted">≈</span>
-          <span className="text-sm text-muted">₩</span>
+                    <span className="text-sm text-muted">₩</span>
           <input
             type="number"
             inputMode="numeric"
@@ -211,13 +214,13 @@ export default function SettlementRow({
         </div>
 
         {/* 저장 + 상세 — 동일 크기(통일감). 금액 칸과 간격을 두기 위해 좌측 마진. */}
-        <div className="ml-2 flex items-center gap-2 sm:ml-5">
+        <div className="s-do">
           {dirty ? (
             <button
               type="button"
               onClick={save}
               disabled={saving}
-              className="rounded-button bg-brand px-2.5 py-1.5 text-xs font-semibold text-brand-contrast hover:bg-brand-dark disabled:opacity-50"
+              className="rounded-button bg-brand px-4 text-sm font-semibold text-brand-contrast hover:bg-brand-dark disabled:opacity-50"
             >
               {saving ? '저장 중' : '저장'}
             </button>
@@ -225,7 +228,7 @@ export default function SettlementRow({
             // 변경 없을 땐 같은 크기의 자리(투명/저장됨)로 레이아웃 흔들림 방지
             <span
               aria-hidden={!saved}
-              className={`rounded-button px-2.5 py-1.5 text-xs font-semibold ${
+              className={`px-2 text-sm font-semibold ${
                 saved ? 'text-emerald-600' : 'text-transparent'
               }`}
             >
@@ -236,9 +239,9 @@ export default function SettlementRow({
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
-            className="rounded-button border border-line px-2.5 py-1.5 text-xs text-muted hover:border-brand hover:text-ink"
+            className="rounded-button border border-line px-4 text-sm text-ink hover:border-brand"
           >
-            상세 {open ? '▴' : '▾'}
+            {open ? '접기' : '자세히'}
           </button>
         </div>
       </div>

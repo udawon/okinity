@@ -1,0 +1,27 @@
+(version 1)
+; 글 다듬는 Gemini 도구를 가두는 울타리(macOS sandbox).
+; 글에 어떤 말이 섞여 들어와도 이 도구는 다른 프로그램을 켜지 못하고, 원님 파일을 읽거나 고치지 못하며,
+; 이 맥에서 도는 다른 프로그램에 접속하지 못한다. install.sh 가 시험으로 확인한다.
+(allow default)
+
+(deny process-exec*)
+(allow process-exec* (literal (param "AGY")))
+
+(deny file-read-data (subpath (param "HOME")) (subpath "/Volumes"))
+(allow file-read-data
+  (literal (param "HOME"))
+  (literal (param "AGY"))
+  (subpath (string-append (param "HOME") "/.gemini"))
+  (subpath (param "WORK")))
+; 팀 지침이 섞이면 다듬은 글에 인사말이 붙는다
+(deny file-read-data (literal (string-append (param "HOME") "/.gemini/GEMINI.md")))
+
+(deny file-write* (subpath "/"))
+(allow file-write*
+  (subpath (string-append (param "HOME") "/.gemini/antigravity-cli"))
+  (subpath (param "WORK"))
+  (subpath "/private/var/folders")
+  (subpath "/dev"))
+(deny file-write* (literal (string-append (param "HOME") "/.gemini/antigravity-cli/settings.json")))
+
+(deny network-outbound (remote ip "localhost:*"))

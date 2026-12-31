@@ -19,11 +19,11 @@ export default function BlogBody({ groups, title }: { groups: BlogGroup[]; title
   const openPhoto = (p: BlogPhoto) => setOpen(all.findIndex((x) => x.index === p.index));
 
   return (
-    <div className="mt-8 space-y-8">
+    <div className="mt-9 grid gap-9">
       {groups.map((g, i) => {
         if (g.kind === 'text') {
           return (
-            <p key={i} className="user-text whitespace-pre-wrap text-base leading-[1.85] text-white/85">
+            <p key={i} className="user-text on-water reading">
               {g.value}
             </p>
           );

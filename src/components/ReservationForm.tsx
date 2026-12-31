@@ -21,9 +21,9 @@ const FISHING_CLASS_PRODUCT: Record<FishingClassKey, string> = {
   luxury: '럭셔리 클래스'
 };
 
-const inputCls =
-  'w-full rounded-button border border-white/15 bg-white/5 px-3 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-[#5fc6ef] focus:outline-none focus:ring-2 focus:ring-[#5fc6ef]/25';
-const labelCls = 'block text-xs font-medium uppercase tracking-wider text-white/55';
+const inputCls = 'field';
+const labelCls = 'field-label';
+const selectCls = 'field app-select app-select-dark';
 
 type SubmitState = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -255,12 +255,12 @@ export default function ReservationForm({
 
   if (state === 'success' && done) {
     return (
-      <div ref={successRef} className="flex flex-col items-center px-6 py-14 text-center">
-        <div className="grid h-14 w-14 place-items-center rounded-full border border-[#5fc6ef]/40 bg-[#5fc6ef]/15 text-2xl">
-          ✓
-        </div>
-        <p className="mt-5 font-serif text-xl text-white">{t('successTitle')}</p>
-        <p className="mt-2 max-w-[17rem] text-sm leading-relaxed text-white/65">
+      <div ref={successRef} className="flex h-full flex-col justify-center px-6 py-12">
+        <svg viewBox="0 0 24 24" className="h-14 w-14 text-fin" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="m4 13 5 5L20 6" />
+        </svg>
+        <p className="phrase mt-5 text-[30px] font-extrabold leading-tight tracking-tight">{t('successTitle')}</p>
+        <p className="mt-3 text-[16px] leading-relaxed text-[#d3dde1]">
           {done.dateLabel}
           {done.tourLabel ? ` · ${done.tourLabel}` : ''}
           <br />
@@ -271,9 +271,9 @@ export default function ReservationForm({
             href={site.contact.kakaoChannel}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#FEE500] px-5 py-2.5 text-sm font-semibold text-[#3C1E1E] transition-opacity hover:opacity-90"
+            className="mt-7 inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl bg-[#FEE500] px-5 text-[17px] font-extrabold tracking-tight text-[#3C1E1E] transition-colors hover:bg-white"
           >
-            <svg viewBox="0 0 24 24" fill="#3C1E1E" className="h-4 w-4" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="#3C1E1E" className="h-5 w-5" aria-hidden="true">
               <path d="M12 4.3C6.9 4.3 2.75 7.5 2.75 11.46c0 2.54 1.7 4.77 4.27 6.03-.19.64-.67 2.3-.77 2.66-.12.45.17.44.35.32.14-.09 2.23-1.5 3.13-2.11.74.11 1.5.16 2.27.16 5.1 0 9.25-3.2 9.25-7.16S17.1 4.3 12 4.3z" />
             </svg>
             {t('successKakao')}
@@ -282,7 +282,7 @@ export default function ReservationForm({
         <button
           type="button"
           onClick={() => (onReset ? onReset() : reset())}
-          className="mt-3 rounded-full border border-white/20 px-5 py-2 text-sm text-white/80 transition-colors hover:border-white/45 hover:text-white"
+          className="mt-2 min-h-[52px] rounded-xl bg-key px-5 text-[16px] font-extrabold tracking-tight transition-colors hover:bg-white hover:text-rub"
         >
           {onReset ? t('successAnotherDate') : t('successNew')}
         </button>
@@ -291,28 +291,27 @@ export default function ReservationForm({
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="p-6" noValidate>
+    <form ref={formRef} onSubmit={handleSubmit} className="px-4 pb-5 pt-5 min-[861px]:px-6" noValidate>
       {/* 허니팟 */}
       <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
       {/* 날짜 — 고정(캘린더) 또는 직접 선택 */}
       {lockedDateKey ? (
-        <div className="border-b border-white/10 pb-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5fc6ef]">Reserve</p>
-          <p className="mt-1.5 font-serif text-2xl leading-tight text-white">{lockedDateLabel}</p>
+        <div>
+          <p className="text-[26px] font-extrabold leading-tight tracking-tight text-fin">{lockedDateLabel}</p>
           {scheduled && scheduled.length > 0 && (
-            <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.04] p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-white/45">
+            <div className="mt-3 rounded-[10px] bg-rub px-4 py-3">
+              <p className="text-[14px] text-fog">
                 {t('scheduledTitle')}
               </p>
               <ul className="mt-1.5 space-y-1">
                 {scheduled.map((s, i) => (
-                  <li key={i} className="flex items-center gap-1.5 text-sm text-white/80">
+                  <li key={i} className="user-text text-[16px] font-extrabold">
                     <span>{s.program}</span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs text-white/45">{t('freeNote')}</p>
+              <p className="mt-1.5 text-[14px] leading-snug text-fog">{t('freeNote')}</p>
             </div>
           )}
         </div>
@@ -340,7 +339,7 @@ export default function ReservationForm({
             setFishingClass('');
             setOptionKey('');
           }}
-          className={`mt-1.5 ${inputCls} app-select app-select-dark [&>option]:text-ink`}
+          className={`mt-1.5 ${selectCls}`}
         >
           <option value="" disabled>
             {t('categoryPlaceholder')}
@@ -367,7 +366,7 @@ export default function ReservationForm({
             setSlug(e.target.value);
             setOptionKey('');
           }}
-          className={`mt-1.5 ${inputCls} disabled:opacity-50 app-select app-select-dark [&>option]:text-ink`}
+          className={`mt-1.5 ${selectCls}`}
         >
           <option value="" disabled>
             {cat ? t('programPlaceholder') : t('programPlaceholderEmpty')}
@@ -391,7 +390,7 @@ export default function ReservationForm({
             required
             value={fishingClass}
             onChange={(e) => setFishingClass(e.target.value as FishingClassKey)}
-            className={`mt-1.5 ${inputCls} app-select app-select-dark [&>option]:text-ink`}
+            className={`mt-1.5 ${selectCls}`}
           >
             <option value="" disabled>
               {t('classPlaceholder')}
@@ -424,7 +423,7 @@ export default function ReservationForm({
                 input.value = String(clampPeople(Number(input.value) || range.min, range.min, range.max));
               }
             }}
-            className={`mt-1.5 ${inputCls} app-select app-select-dark [&>option]:text-ink`}
+            className={`mt-1.5 ${selectCls}`}
           >
             <option value="" disabled>
               {t('optionPlaceholder')}
@@ -459,7 +458,7 @@ export default function ReservationForm({
                 id="rf-time"
                 name="time"
                 defaultValue=""
-                className={`mt-1.5 ${inputCls} app-select app-select-dark [&>option]:text-ink`}
+                className={`mt-1.5 ${selectCls}`}
               >
                 <option value="">{t('timePlaceholder')}</option>
                 {timeOpts.map((tm) => (
@@ -474,7 +473,7 @@ export default function ReservationForm({
             <>
               {/* 시간대 미설정 투어 — 개별 안내 문구 + 고정값 전송 */}
               <span className={labelCls}>{t('time')}</span>
-              <p className="mt-1.5 rounded-button border border-white/15 bg-white/5 px-3 py-2.5 text-sm text-white/70">
+              <p className="mt-1.5 text-[16px] leading-relaxed">
                 {t('timeIndividual')}
               </p>
               <input type="hidden" name="time" value="개별 문의" />
@@ -500,7 +499,7 @@ export default function ReservationForm({
           className={`mt-1.5 ${inputCls}`}
         />
         {peopleHint && (
-          <p id="rf-people-hint" className="mt-1.5 text-xs text-white/60">
+          <p id="rf-people-hint" className="mt-1.5 text-[14px] text-fog">
             {peopleHint}
           </p>
         )}
@@ -555,14 +554,14 @@ export default function ReservationForm({
           name="message"
           rows={3}
           placeholder={t('messagePlaceholder')}
-          className={`mt-1.5 !rounded-card ${inputCls}`}
+          className={`mt-1.5 ${inputCls} min-h-[96px]`}
         />
       </div>
 
       <button
         type="submit"
         disabled={state === 'submitting'}
-        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber-400 px-6 py-3.5 text-sm font-bold text-[#06202f] shadow-[0_8px_30px_rgba(246,166,35,0.35)] transition-[transform,box-shadow,background-color] duration-200 hover:bg-amber-300 hover:shadow-[0_12px_42px_rgba(246,166,35,0.5)] active:scale-[0.98] disabled:opacity-60"
+        className="go mt-6 w-full"
       >
         {state === 'submitting'
           ? t('submitting')
@@ -572,19 +571,19 @@ export default function ReservationForm({
       </button>
 
       {needsMedical && (
-        <p className="mt-2 text-center text-[11px] text-white/45">
+        <p className="mt-4 text-[14px] leading-snug text-fog">
           {t('medicalNote')}
         </p>
       )}
 
       {/* 팝업이 열려 있으면 오류는 팝업 안에 보인다(같은 안내가 뒤에 겹쳐 읽히지 않게) */}
       {errorText && !confirmRows && (
-        <p role="alert" className="mt-3 rounded-button bg-red-500/15 px-4 py-2.5 text-sm text-red-200">
+        <p role="alert" className="mt-4 rounded-[10px] bg-[#c9302c] px-4 py-3 text-[16px] font-extrabold leading-snug">
           {errorText}
         </p>
       )}
 
-      <p className="mt-3 text-center text-xs text-white/45">{t('freeConsult')}</p>
+      <p className="mt-2 text-[14px] leading-snug text-fog">{t('freeConsult')}</p>
 
       {medOpen && <MedicalCheckModal onCancel={() => setMedOpen(false)} onNext={handleMedicalNext} />}
 

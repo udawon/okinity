@@ -1,4 +1,5 @@
 import { cdnMedia } from '@/lib/media';
+import Photo from './Photo';
 
 /**
  * 공개 페이지용 사진·영상 표시(블로그 본문 / 공지 첨부 공용).
@@ -24,7 +25,7 @@ export default function MediaFigure({
   const posterSrc = poster ? cdnMedia(poster) : undefined;
 
   return (
-    <figure className="overflow-hidden rounded-card border border-white/10">
+    <figure className="overflow-hidden rounded-[14px] bg-rub">
       {type === 'video' ? (
         <video
           src={cdnMedia(url)}
@@ -37,9 +38,7 @@ export default function MediaFigure({
           style={posterSrc ? { maxHeight: '75vh' } : { aspectRatio: '16 / 9' }}
         />
       ) : (
-        // 원격(Supabase) 이미지 — next/image 도메인 설정 회피 위해 img 사용
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Photo
           src={cdnMedia(url)}
           alt={caption || ''}
           loading="lazy"
@@ -48,7 +47,7 @@ export default function MediaFigure({
         />
       )}
       {caption && (
-        <figcaption className="bg-black/20 px-4 py-2 text-center text-sm text-white/55">
+        <figcaption className="px-4 py-3 text-center text-[15px]">
           {caption}
         </figcaption>
       )}

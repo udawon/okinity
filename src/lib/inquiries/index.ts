@@ -1,5 +1,6 @@
 import type { InquiryStore } from './types';
 import { jsonStore } from './json-store';
+import { practiceMode } from '../practice-mode';
 
 /**
  * 환경에 따라 저장소 어댑터를 선택한다(우선순위 순).
@@ -13,6 +14,9 @@ let cached: InquiryStore | null = null;
 
 export async function getInquiryStore(): Promise<InquiryStore> {
   if (cached) return cached;
+
+  // 연습판 — 가짜 손님. 실제 예약은 읽지도 않는다
+  if (practiceMode()) return (await import('../practice')).practiceInquiries;
 
   if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const { supabaseStore } = await import('./supabase-store');

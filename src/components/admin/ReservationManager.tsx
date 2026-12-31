@@ -43,7 +43,7 @@ export default function ReservationManager({
               key={v}
               type="button"
               onClick={() => setView(v)}
-              className={`rounded-[6px] px-4 py-1.5 text-sm font-medium transition-colors ${
+              className={`rounded-button px-4 py-1.5 text-sm font-medium transition-colors ${
                 view === v ? 'bg-brand text-brand-contrast' : 'text-muted hover:text-ink'
               }`}
             >
@@ -55,9 +55,9 @@ export default function ReservationManager({
         {/* 적용 환율 (월별 보기의 자동 변환 기준) */}
         {view === 'monthly' && (
           <p className="text-xs text-muted">
-            💱 적용 환율 <strong className="text-ink">1엔 = {rate.jpyKrw.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}원</strong>
+            환율 <strong className="text-ink">1엔 = {rate.jpyKrw.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}원</strong>
             {d && <span> · {d} 기준</span>}
-            {!rate.live && <span className="text-amber-600"> · 임시(네트워크 오류)</span>}
+            {!rate.live && <span className="text-amber-600"> · 임시 값(환율을 불러오지 못했어요)</span>}
           </p>
         )}
       </div>

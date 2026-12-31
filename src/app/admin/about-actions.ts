@@ -1,19 +1,10 @@
 'use server';
 
-import { cookies } from 'next/headers';
-import { revalidatePath } from 'next/cache';
-import { ADMIN_COOKIE, verifySession } from '@/lib/admin-auth';
+import { refresh, requireAdmin } from '@/lib/admin-guard';
 import { CONTENT_KEYS, isContentLocale } from '@/lib/site-content';
 import { AboutContentSchema, type AboutContent } from '@/lib/about';
 import { saveLocalizedContent } from '@/lib/content-sync-server';
 import type { SyncOutcome } from '@/lib/content-sync';
-
-async function requireAdmin(): Promise<void> {
-  const jar = await cookies();
-  if (!(await verifySession(jar.get(ADMIN_COOKIE)?.value))) {
-    throw new Error('unauthorized');
-  }
-}
 
 export type AboutActionState = { ok?: boolean; error?: string; sync?: SyncOutcome };
 
@@ -29,7 +20,7 @@ export async function saveAbout(
   try {
     // 한국어 저장 → EN/JA 자동 번역, EN/JA 저장 → 사람이 고친 번역으로 기록
     const sync = await saveLocalizedContent({ kind: 'about', key: CONTENT_KEYS.about }, lang, parsed.data);
-    revalidatePath('/', 'layout'); // /about 무효화
+    refresh('/', 'layout'); // /about 무효화
     return { ok: true, sync };
   } catch (e) {
     return { error: e instanceof Error ? e.message : '저장 실패' };

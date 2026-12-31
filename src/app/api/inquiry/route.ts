@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { site } from '@/config/site.config';
 import { getInquiryStore, NewInquirySchema } from '@/lib/inquiries';
-import { buildInquiryEmail, inquiryResult, type EmailResult, type Notif } from '@/lib/inquiry-delivery';
+import { buildInquiryEmail, inquiryResult, isDryRun, type EmailResult, type Notif } from '@/lib/inquiry-delivery';
 import { parseProduct } from '@/lib/inquiry-product';
 import { normalizeSourceId } from '@/lib/traffic-source';
 import { optionPeopleViolation } from '@/lib/inquiry-rules';
@@ -99,6 +99,9 @@ export async function POST(req: Request) {
     const range = optionPeopleViolation(data.product, data.people, await getSiteContent(CONTENT_KEYS.tour(slug)));
     if (range) return NextResponse.json({ error: 'people_range', ...range }, { status: 400 });
   }
+
+  // 시안에서 눌러 본 예약 — 여기까지의 검사는 똑같이 하고, 저장·메일은 하지 않는다
+  if (isDryRun(process.env)) return NextResponse.json({ ok: true, delivery: 'dry_run' });
 
   // 유입처(처음·마지막, 사이트 이름만) — 모르는 값은 버린다(lib/traffic-source)
   const source = {

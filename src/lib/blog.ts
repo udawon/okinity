@@ -39,8 +39,8 @@ export const BlogPostSchema = z.object({
 });
 export type BlogPost = z.infer<typeof BlogPostSchema>;
 
-/** 메인 캐러셀에 노출하는 최대 글 수. */
-export const BLOG_CAROUSEL_LIMIT = 8;
+/** 홈에 보이는 최근 글 수(한 줄에 세 칸). */
+export const HOME_BLOG_LIMIT = 3;
 
 // 새 글 기본 날짜 = 오키나와(영업지) 오늘 — UTC 기준이면 한국·일본 0~9시에 전날로 찍힌다.
 const todayISO = () => okinawaTodayKey();

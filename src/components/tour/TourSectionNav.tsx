@@ -6,7 +6,7 @@ import { pickActiveSection } from '@/lib/section-spy';
 export type TourNavItem = { id: string; label: string };
 
 /**
- * 모바일·태블릿 섹션 탭 — 요약 타일 아래에서 시작해, 스크롤하면 헤더 바로 밑에 붙는다(sticky).
+ * 모바일·태블릿 섹션 탭 — 사진 아래에서 시작해, 스크롤하면 위쪽 띠 바로 밑에 붙는다(sticky).
  * 태그처럼 보이던 알약 버튼 대신 밑줄 탭 + 현재 섹션 표시로 "누르면 그 섹션으로 이동"임을 드러낸다.
  * 넘치는 탭은 가로 스크롤 — 양 끝 흐림으로 더 있음을 알리고, 현재 탭은 자동으로 보이는 위치로 옮긴다.
  */
@@ -70,7 +70,7 @@ export default function TourSectionNav({ items, label }: { items: TourNavItem[];
     <nav
       ref={navRef}
       aria-label={label}
-      className="sticky top-16 z-30 -mx-5 mt-6 border-b border-white/10 bg-[#061522]/90 backdrop-blur-md sm:top-[111px] sm:-mx-6 lg:hidden"
+      className="tour-tabs sticky top-[calc(var(--bar)-1px)] z-30 mt-5 bg-rub lg:hidden"
     >
       <div className="relative">
         <div
@@ -85,15 +85,15 @@ export default function TourSectionNav({ items, label }: { items: TourNavItem[];
                 href={`#${it.id}`}
                 data-id={it.id}
                 aria-current={on ? 'location' : undefined}
-                className={`relative shrink-0 px-3 py-3.5 text-[15px] font-semibold transition-colors ${
-                  on ? 'text-white' : 'text-white/55 hover:text-white/85'
+                className={`relative shrink-0 px-3 py-3.5 text-[16px] font-extrabold transition-colors ${
+                  on ? 'text-white' : 'text-fog hover:text-white'
                 }`}
               >
                 {it.label}
                 <span
                   aria-hidden
-                  className={`absolute inset-x-3 bottom-0 h-[3px] rounded-full transition-colors ${
-                    on ? 'bg-[#5fc6ef]' : 'bg-transparent'
+                  className={`absolute inset-x-3 bottom-0 h-[4px] transition-colors ${
+                    on ? 'bg-fin' : 'bg-transparent'
                   }`}
                 />
               </a>
@@ -101,10 +101,10 @@ export default function TourSectionNav({ items, label }: { items: TourNavItem[];
           })}
         </div>
         {edge.left && (
-          <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#061522] to-transparent" />
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-rub to-transparent" />
         )}
         {edge.right && (
-          <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#061522] to-transparent" />
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-rub to-transparent" />
         )}
       </div>
     </nav>

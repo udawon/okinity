@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import ScheduleCalendar from './ScheduleCalendar';
@@ -13,7 +13,7 @@ import { formatDateKeyLong } from '@/lib/okinawa-date';
 type Status = ScheduleItem['status'];
 
 /**
- * 예약 플래너 — 일정표(좌)와 예약 폼(우)을 하나로 통합.
+ * 예약 플래너 — 일정표(좌)와 예약 폼(우)을 장비 한 대로 통합.
  * 비어 있는(상품 미등록) 미래 날짜를 클릭하면 우측 패널에 해당 날짜가 고정된 예약 폼이 뜨고,
  * 사용자가 투어를 대분류→중분류로 골라 문의한다. 상품이 박힌 날짜는 정보 표시(클릭 불가).
  */
@@ -35,6 +35,15 @@ export default function ReservePlanner({
   const t = useTranslations('reservation');
   const [selected, setSelected] = useState<{ key: string; events: ScheduleItem[] } | null>(null);
   const selectedKey = selected?.key ?? null;
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // 휴대폰에서는 달력 아래에 신청 칸이 있어 날짜를 눌러도 바뀐 줄 모른다 → 신청 칸으로 부드럽게 내려 준다.
+  // (넓은 화면은 바로 옆에 보이므로 움직이지 않는다)
+  useEffect(() => {
+    if (!selectedKey || window.matchMedia('(min-width: 1101px)').matches) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    panelRef.current?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  }, [selectedKey]);
 
   // 투어 상세 '예약 문의하기'에서 넘어온 슬러그(?tour=) → 폼 대분류·중분류 사전 선택.
   const searchParams = useSearchParams();
@@ -59,32 +68,29 @@ export default function ReservePlanner({
   }));
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(330px,400px)]">
-      {/* 좌: 일정표 (빈 날짜 선택 가능) */}
-      <div className="rounded-card border border-white/10 bg-[#061522]/60 p-5 backdrop-blur-md sm:p-7">
-        <ScheduleCalendar
-          items={items}
-          locale={locale}
-          statusLabel={statusLabel}
-          selectable
-          selectedKey={selectedKey}
-          onSelectDate={(key, events) => setSelected({ key, events })}
-        />
-      </div>
+    <div className="unit" data-panel>
+      <div className="face book">
+        {/* 달력 (빈 날짜 선택 가능) */}
+        <div className="cell">
+          <ScheduleCalendar
+            items={items}
+            locale={locale}
+            statusLabel={statusLabel}
+            selectable
+            selectedKey={selectedKey}
+            onSelectDate={(key, events) => setSelected({ key, events })}
+          />
+        </div>
 
-      {/* 우: 예약 패널 */}
-      <div className="lg:sticky lg:top-24 lg:self-start">
-        <div className="overflow-hidden rounded-card border border-white/10 bg-gradient-to-b from-[#0e3858]/85 to-[#061522]/85 shadow-[0_18px_50px_rgba(0,0,0,0.4)] backdrop-blur-md">
+        {/* 예약 신청 — 날짜를 누르면 휴대폰에서는 이 칸으로 내려온다 */}
+        <div ref={panelRef} className="cell scroll-mt-[calc(var(--bar)+8px)] !p-0">
           {!selectedKey ? (
-            <div className="flex flex-col items-center px-6 py-14 text-center">
-              <div className="grid h-14 w-14 place-items-center rounded-full border border-[#5fc6ef]/30 bg-[#5fc6ef]/10 text-2xl">
-                🗓️
-              </div>
-              <p className="mt-5 font-serif text-xl text-white">{t('pickPromptTitle')}</p>
-              <p className="mt-2 max-w-[16rem] text-sm leading-relaxed text-white/60">
-                {/* 레이아웃: 모바일은 달력이 위, lg+는 왼쪽에 배치되므로 안내 방향을 맞춘다 */}
-                <span className="lg:hidden">{t('pickHint', { where: t('pickHintAbove') })}</span>
-                <span className="hidden lg:inline">{t('pickHint', { where: t('pickHintLeft') })}</span>
+            <div className="flex h-full flex-col justify-center px-6 py-12">
+              <p className="text-[30px] font-extrabold leading-tight tracking-tight">{t('pickPromptTitle')}</p>
+              <p className="mt-3 text-[16px] leading-relaxed text-[#d3dde1]">
+                {/* 레이아웃: 좁은 화면은 달력이 위, 넓은 화면은 왼쪽이므로 안내 방향을 맞춘다 */}
+                <span className="min-[1101px]:hidden">{t('pickHint', { where: t('pickHintAbove') })}</span>
+                <span className="hidden min-[1101px]:inline">{t('pickHint', { where: t('pickHintLeft') })}</span>
               </p>
             </div>
           ) : (

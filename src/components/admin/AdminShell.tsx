@@ -1,102 +1,71 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import AdminNav from './AdminNav';
 import { isSupabaseEnabled } from '@/lib/supabase/server';
 import { logout } from '@/app/admin/actions';
+import AdminBelt, { AdminTabs } from './AdminBelt';
+import DeckWater from './DeckWater';
+import PracticeStrip from './PracticeStrip';
 
 /**
- * 어드민 공통 셸 — 왼쪽 사이드바(데스크톱) / 상단 가로 메뉴(모바일) + 제목 + Supabase 경고 + (선택)백링크.
- * 모든 어드민 페이지가 이 셸로 콘텐츠를 감싼다.
+ * 어드민 공통 틀 — 위는 바다와 떠 있는 메뉴 띠, 난간 아래는 일하는 갑판.
+ * 모든 어드민 화면이 이 틀로 내용을 감싼다.
  */
 export default function AdminShell({
   title,
   back,
   actions,
+  tall = false,
+  wide = false,
   children
 }: {
-  title: string;
-  /** 에디터 페이지의 "← 목록" 링크 */
+  title: ReactNode;
+  /** 편집 화면의 "← 목록" */
   back?: { href: string; label: string };
-  /** 제목 오른쪽 버튼 영역(선택) */
+  /** 갑판 맨 위 오른쪽 단추 자리(선택) */
   actions?: ReactNode;
+  /** 바다를 조금 더 넓게 — 첫 화면 */
+  tall?: boolean;
+  /** 달력·손님 화면처럼 넓게 쓰는 화면 */
+  wide?: boolean;
   children: ReactNode;
 }) {
-  const enabled = isSupabaseEnabled();
-
-  const footer = (
-    <div className="flex flex-col gap-1">
-      <a
-        href="/"
-        target="_blank"
-        rel="noreferrer"
-        className="rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-bg hover:text-ink"
-      >
-        사이트 보기 ↗
-      </a>
-      <form action={logout}>
-        <button
-          type="submit"
-          className="w-full rounded-xl px-3 py-2 text-left text-sm text-muted transition-colors hover:bg-bg hover:text-ink"
-        >
-          로그아웃
-        </button>
-      </form>
-    </div>
-  );
-
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
-      {/* 데스크톱 사이드바 */}
-      <aside className="hidden border-r border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:px-3 lg:py-6">
-        <Link href="/admin" className="px-3 text-lg font-extrabold tracking-wide text-ink">
-          OKINITY <span className="text-xs font-medium text-muted">관리자</span>
-        </Link>
-        <div className="mt-8 flex-1 overflow-y-auto">
-          <AdminNav variant="side" />
-        </div>
-        <div className="border-t border-line pt-3">{footer}</div>
-      </aside>
-
-      {/* 모바일 상단 바 */}
-      <div className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur lg:hidden">
-        <div className="flex items-center justify-between px-4 py-3">
-          <Link href="/admin" className="text-base font-extrabold tracking-wide text-ink">
-            OKINITY <span className="text-xs font-medium text-muted">관리자</span>
-          </Link>
+    <>
+      <PracticeStrip />
+      <div className="deck" data-tall={tall ? '' : undefined} data-low={wide ? '' : undefined}>
+        <DeckWater />
+        <AdminBelt />
+        <header className="sky">
+          <div>
+            {back && (
+              <Link href={back.href} className="back">
+                ← {back.label}
+              </Link>
+            )}
+            <h1>{title}</h1>
+          </div>
+          <AdminTabs />
+        </header>
+        <div className="rail" aria-hidden />
+        <main className="floor">
+          {!isSupabaseEnabled() && (
+            <p className="mb-8 rounded-card border-2 border-amber-500 bg-amber-50 p-4 text-amber-950">
+              <b>저장소가 연결되지 않아 저장할 수 없어요.</b> <code>.env.local</code>에 <code>SUPABASE_URL</code>과{' '}
+              <code>SUPABASE_SERVICE_ROLE_KEY</code>를 넣어 주세요.
+            </p>
+          )}
+          {actions && <div className="mb-6 flex flex-wrap justify-end gap-3">{actions}</div>}
+          {children}
+        </main>
+        <footer className="foot">
+          <a href="/ko" target="_blank" rel="noreferrer">
+            손님 화면 보기
+          </a>
           <form action={logout}>
-            <button type="submit" className="text-sm text-muted hover:text-ink">
-              로그아웃
-            </button>
+            <button type="submit">나가기</button>
           </form>
-        </div>
-        <AdminNav variant="bar" />
+        </footer>
       </div>
-
-      <main className="min-w-0 px-4 py-6 sm:px-8 lg:py-8">
-        <div className="mx-auto w-full max-w-6xl">
-          {back && (
-            <Link href={back.href} className="text-sm text-muted hover:text-ink">
-              ← {back.label}
-            </Link>
-          )}
-          <header className={`flex flex-wrap items-center justify-between gap-3 ${back ? 'mt-2' : ''}`}>
-            <h1 className="text-2xl font-bold text-ink">{title}</h1>
-            {actions}
-          </header>
-
-          {!enabled && (
-            <div className="mt-6 rounded-card border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-              <p className="font-semibold">Supabase가 연결되지 않아 변경 내용을 저장할 수 없습니다.</p>
-              <p className="mt-1">
-                <code>.env.local</code> 에 <code>SUPABASE_URL</code>,{' '}
-                <code>SUPABASE_SERVICE_ROLE_KEY</code> 를 설정하세요.
-              </p>
-            </div>
-          )}
-
-          <div className="mt-6">{children}</div>
-        </div>
-      </main>
-    </div>
+    </>
   );
 }

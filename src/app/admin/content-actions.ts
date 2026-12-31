@@ -1,19 +1,11 @@
 'use server';
 
-import { cookies } from 'next/headers';
-import { revalidatePath } from 'next/cache';
-import { ADMIN_COOKIE, verifySession } from '@/lib/admin-auth';
+import { refresh, requireAdmin } from '@/lib/admin-guard';
 import { setSiteContent, createSignedUpload, type Json } from '@/lib/site-content';
+import { practiceMode } from '@/lib/practice-mode';
+import { PRACTICE_FILE_MAX } from '@/lib/practice';
 import { syncItemFor, syncTranslations } from '@/lib/content-sync-server';
 import type { SyncOutcome } from '@/lib/content-sync';
-
-/** 서버액션 2차 방어 — 미들웨어 외에 세션 재검증. */
-async function requireAdmin(): Promise<void> {
-  const jar = await cookies();
-  if (!(await verifySession(jar.get(ADMIN_COOKIE)?.value))) {
-    throw new Error('unauthorized');
-  }
-}
 
 export type SaveState = { ok?: boolean; error?: string; sync?: SyncOutcome };
 
@@ -27,7 +19,7 @@ export async function saveContent(key: string, value: Json): Promise<SaveState> 
     await setSiteContent(key, value);
     const item = syncItemFor(key);
     const sync = item ? await syncTranslations(item) : undefined;
-    revalidatePath('/', 'layout');
+    refresh('/', 'layout');
     return { ok: true, sync };
   } catch (e) {
     return { error: e instanceof Error ? e.message : '저장 실패' };
@@ -73,6 +65,10 @@ export async function createUploadUrlAction(input: {
         ? `동영상이 너무 큽니다(최대 ${mb}MB). 길이를 줄이거나 1080p로 다시 내보낸 뒤 올려주세요.`
         : `이미지가 너무 큽니다(최대 ${mb}MB).`
     };
+  }
+
+  if (practiceMode() && size > PRACTICE_FILE_MAX) {
+    return { error: '연습판에는 4MB까지만 올릴 수 있어요. 짧은 영상이나 사진으로 해 보세요(실제 어드민에서는 됩니다).' };
   }
 
   try {

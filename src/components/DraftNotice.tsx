@@ -4,10 +4,10 @@
  */
 export default function DraftNotice({ editHref }: { editHref: string }) {
   return (
-    <div className="mb-8 rounded-card border border-amber-300/40 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">
-      <strong className="font-semibold">초안 미리보기</strong> — 아직 공개되지 않은 글입니다.
+    <div className="mb-8 rounded-[14px] bg-white px-5 py-4 text-[16px] text-rub">
+      <strong className="font-extrabold">초안 미리보기</strong> — 아직 공개되지 않은 글입니다.
       방문객에게는 보이지 않습니다.{' '}
-      <a href={editHref} className="underline underline-offset-2 hover:text-white">
+      <a href={editHref} className="font-extrabold underline underline-offset-4">
         편집 화면으로
       </a>
     </div>

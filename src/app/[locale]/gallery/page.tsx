@@ -4,7 +4,7 @@ import { getGallery, type GalleryItem } from '@/lib/content';
 import { getLocalizedSiteContent, CONTENT_KEYS } from '@/lib/site-content';
 import { cdnMedia } from '@/lib/media';
 import { localeAlternates } from '@/lib/seo';
-import Container from '@/components/Container';
+import PhotoWall from '@/components/PhotoWall';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,38 +43,16 @@ export default async function GalleryPage({
     : getGallery();
 
   return (
-    <section className="py-12 sm:py-16">
-      <Container className="[text-shadow:0_2px_14px_rgba(0,0,0,0.45)]">
-        <h1 className="font-serif text-3xl font-normal text-white sm:text-4xl">
-          {t('title')}
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-white/70">{t('subtitle')}</p>
-
-        {items.length === 0 ? (
-          <p className="mt-8 text-white/65">{t('empty')}</p>
-        ) : (
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-            {items.map((it, i) => (
-              <figure
-                key={i}
-                className="overflow-hidden rounded-card border border-white/10 bg-white/[0.04] shadow-[0_16px_36px_-18px_rgba(0,0,0,0.5)]"
-              >
-                <div
-                  className="aspect-square w-full bg-cover bg-center"
-                  style={{ backgroundImage: `url(${cdnMedia(it.image)})` }}
-                  role="img"
-                  aria-label={it.caption ?? `gallery ${i + 1}`}
-                />
-                {it.caption && (
-                  <figcaption className="px-3 py-2 text-xs text-white/70">
-                    {it.caption}
-                  </figcaption>
-                )}
-              </figure>
-            ))}
-          </div>
-        )}
-      </Container>
+    <section className="page">
+      <header className="on-water mb-7">
+        <h1>{t('title')}</h1>
+        <p className="lead">{t('subtitle')}</p>
+      </header>
+      {items.length === 0 ? (
+        <p className="on-water text-[17px]">{t('empty')}</p>
+      ) : (
+        <PhotoWall photos={items.map((it) => ({ src: cdnMedia(it.image), caption: it.caption }))} captions edit />
+      )}
     </section>
   );
 }

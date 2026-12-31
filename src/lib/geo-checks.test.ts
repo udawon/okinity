@@ -4,6 +4,7 @@ import {
   GEO_PLATFORMS,
   GEO_QUESTIONS,
   NewGeoCheckSchema,
+  isNamed,
   monthMatrix,
   summarizeByMonth,
   type GeoCheck
@@ -95,5 +96,26 @@ describe('GEO_PLATFORM_GUIDE — 플랫폼별 묻는 방법(어드민 매뉴얼)
       expect(GEO_PLATFORM_GUIDE[p].where.length).toBeGreaterThan(0);
       expect(GEO_PLATFORM_GUIDE[p].steps.length).toBeGreaterThanOrEqual(3);
     }
+  });
+});
+
+describe('이름을 넣은 질문은 따로 센다', () => {
+  const row = (platform: string, question: string, mentioned: boolean): GeoCheck => ({
+    id: platform + question, checkedOn: '2026-12-09', platform, question, mentioned, cited: false, recommended: false, createdAt: ''
+  });
+  it('고정 질문 가운데 이름을 넣은 것은 마지막 하나', () => {
+    expect(GEO_QUESTIONS.filter(isNamed)).toEqual(['오키니티(OKINITY) 어때? 후기 알려줘']);
+  });
+  it('합계와 플랫폼별 숫자에서 빼고 named 로 나눈다', () => {
+    const [m] = summarizeByMonth([
+      row('ChatGPT', GEO_QUESTIONS[0], false),
+      row('ChatGPT', GEO_QUESTIONS[7], true),
+      row('ChatGPT', GEO_QUESTIONS[9], true),
+      row('구글 AI 개요', GEO_QUESTIONS[9], true)
+    ]);
+    expect(m.total).toMatchObject({ checks: 2, mentioned: 1 });
+    expect(m.byPlatform.ChatGPT).toMatchObject({ checks: 2, mentioned: 1 });
+    expect(m.byPlatform['구글 AI 개요']).toBeUndefined();
+    expect(m.named).toMatchObject({ checks: 2, mentioned: 2 });
   });
 });

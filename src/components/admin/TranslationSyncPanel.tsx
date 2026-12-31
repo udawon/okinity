@@ -81,7 +81,7 @@ export default function TranslationSyncPanel({
       {result && (
         <p className={`mt-2 text-xs ${result.failed.length ? 'text-amber-700' : 'text-emerald-600'}`} role="status">
           {result.text}
-          {result.failed.length > 0 && ` · 일부 실패: ${result.failed.join(', ')} — 다시 누르면 남은 칸만 번역합니다.`}
+          {result.failed.length > 0 && ` · 일부 실패: ${result.failed.join(', ')}. 다시 누르면 남은 칸만 번역해요.`}
         </p>
       )}
       {stale.length > 0 && (
@@ -90,7 +90,7 @@ export default function TranslationSyncPanel({
           <ul className="mt-2 space-y-1">
             {stale.map((i) => (
               <li key={i.key}>
-                {i.label} — 영어 {i.en}칸 · 일본어 {i.ja}칸
+                {i.label}: 영어 {i.en}칸 · 일본어 {i.ja}칸
               </li>
             ))}
           </ul>

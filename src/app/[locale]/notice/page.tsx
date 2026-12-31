@@ -5,7 +5,6 @@ import { Link } from '@/i18n/routing';
 import { getSiteContent, CONTENT_KEYS } from '@/lib/site-content';
 import { parseNoticeItems, publishedNotices, excerptOf, mediaLabel } from '@/lib/notice';
 import { koOnlyAlternates } from '@/lib/seo';
-import Container from '@/components/Container';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,49 +47,34 @@ export default async function NoticeListPage({
   const posts = publishedNotices(parseNoticeItems(value?.items));
 
   return (
-    <section className="py-16 sm:py-24">
-      <Container size="text">
-        <h1 className="font-serif text-3xl text-white sm:text-4xl">{t('title')}</h1>
-        <p className="mt-3 max-w-xl text-white/60">{t('intro')}</p>
-
-        {posts.length === 0 ? (
-          <p className="mt-12 text-white/50">{t('empty')}</p>
-        ) : (
-          <ul className="mt-10 divide-y divide-white/10 border-t border-white/10">
-            {posts.map((p) => (
-              <li key={p.id}>
-                <Link
-                  href={`/notice/${p.id}`}
-                  className="group block py-6 transition-colors hover:bg-white/[0.02]"
-                >
-                  <div className="flex items-center gap-2 text-sm text-[#5fc6ef]">
-                    {p.pinned && (
-                      <span className="rounded-full bg-[#5fc6ef]/15 px-2 py-0.5 text-xs font-semibold">
-                        고정
-                      </span>
-                    )}
-                    <span>{formatDate(p.date, locale)}</span>
-                    {/* 첨부 여부만 표시 — 목록에서는 미디어를 로드하지 않는다(전송량 0). */}
-                    {mediaLabel(p) && (
-                      <span className="rounded-full border border-white/15 px-2 py-0.5 text-xs text-white/55">
-                        {mediaLabel(p)}
-                      </span>
-                    )}
-                  </div>
-                  <h2 className="mt-1.5 font-serif text-xl text-white transition-colors group-hover:text-[#a6e0fb] sm:text-2xl">
-                    {p.title || '(제목 없음)'}
-                  </h2>
-                  {excerptOf(p) && (
-                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-white/55">
-                      {excerptOf(p)}
-                    </p>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Container>
+    <section className="page">
+      <header className="on-water mb-7">
+        <h1>{t('title')}</h1>
+        <p className="lead">{t('intro')}</p>
+      </header>
+      {posts.length === 0 ? (
+        <p className="on-water text-[17px]">{t('empty')}</p>
+      ) : (
+        <ul className="face log notes" data-panel>
+          {posts.map((p) => (
+            <li key={p.id}>
+              <Link href={`/notice/${p.id}`} data-edit={`go:notice/${p.id}`}>
+                <span className="c">
+                  {formatDate(p.date, locale)}
+                  {/* 첨부 여부만 표시 — 목록에서는 미디어를 로드하지 않는다(전송량 0). */}
+                  {[p.pinned && '고정', mediaLabel(p)].filter(Boolean).map((x) => (
+                    <span key={String(x)}> · {x}</span>
+                  ))}
+                </span>
+                <span className="tx">
+                  <h2 className="user-text">{p.title || '(제목 없음)'}</h2>
+                  {excerptOf(p) && <span className="c mt-1 line-clamp-2">{excerptOf(p)}</span>}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

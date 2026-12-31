@@ -27,7 +27,7 @@ export default async function AdminReservationsPage() {
   }).format(new Date());
 
   return (
-    <AdminShell title="예약 관리">
+    <AdminShell title="예약 목록">
       <ReservationManager
         inquiries={inquiries}
         settlements={settlements}

@@ -75,7 +75,7 @@ export default function BookingConfirmModal({
   }, []);
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/65 p-4">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/70 p-3">
       <div
         ref={panelRef}
         role="dialog"
@@ -83,52 +83,43 @@ export default function BookingConfirmModal({
         aria-labelledby="booking-confirm-title"
         aria-describedby="booking-confirm-notice"
         tabIndex={-1}
-        className="my-auto w-full max-w-md rounded-card border border-white/10 bg-[#061522] shadow-[0_24px_70px_rgba(0,0,0,0.55)] focus:outline-none"
+        className="my-auto w-full max-w-[480px] overflow-hidden rounded-[20px] bg-rub shadow-[0_24px_70px_rgba(0,0,0,0.6)] focus:outline-none"
       >
         {/* 헤더 */}
-        <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 py-4">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#5fc6ef]">Tentative Booking</p>
-            <h2 id="booking-confirm-title" className="mt-0.5 font-serif text-xl text-white">
-              {t('confirmTitle')}
-            </h2>
-          </div>
+        <div className="flex items-center justify-between gap-3 px-5 pb-1 pt-5">
+          <h2 id="booking-confirm-title" className="text-[23px] font-extrabold leading-tight">
+            {t('confirmTitle')}
+          </h2>
           <button
             type="button"
             onClick={onEdit}
             disabled={submitting}
             aria-label={t('confirmClose')}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/15 text-white/60 hover:text-white disabled:opacity-40"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-key text-[17px] font-extrabold hover:bg-white hover:text-rub disabled:opacity-40"
           >
             ✕
           </button>
         </div>
 
-        <div className="px-5 py-5">
+        <div className="px-5 py-4">
           {/* 가예약 안내 — 이 팝업의 핵심 메시지라 가장 먼저, 가장 눈에 띄게 */}
           <div
             id="booking-confirm-notice"
-            className="flex gap-3 rounded-card border border-amber-300/45 bg-amber-400/15 p-4"
+            className="rounded-xl bg-[#f1f5f6] px-4 py-3.5 text-rub"
           >
-            <span
-              aria-hidden
-              className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-amber-400 text-sm font-bold text-[#06202f]"
-            >
-              !
-            </span>
-            <p className="text-[15px] font-semibold leading-relaxed text-amber-50">{t('confirmNotice')}</p>
+            <p className="text-[18px] font-extrabold leading-snug tracking-tight">{t('confirmNotice')}</p>
           </div>
 
           {/* 입력 내용 요약 */}
           {rows.length > 0 && (
             <div className="mt-5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-white/45">{t('confirmSummary')}</p>
-              <dl className="mt-2 divide-y divide-white/[0.07] rounded-lg border border-white/10 bg-white/[0.03]">
+              <p className="text-[15px] text-fog">{t('confirmSummary')}</p>
+              <dl className="mt-2 grid gap-[3px] overflow-hidden rounded-xl">
                 {rows.map((r) => (
-                  <div key={r.label} className="flex gap-3 px-3.5 py-2.5 text-sm">
-                    <dt className="w-[5.5rem] shrink-0 text-white/50">{r.label}</dt>
+                  <div key={r.label} className="flex gap-3 bg-rub2 px-4 py-2.5 text-[16px]">
+                    <dt className="w-[5.6rem] shrink-0 text-fog">{r.label}</dt>
                     {/* 긴 이메일·ID 도 팝업 밖으로 넘치지 않게 아무 데서나 줄바꿈 */}
-                    <dd className="min-w-0 flex-1 text-white [overflow-wrap:anywhere]">{r.value}</dd>
+                    <dd className="min-w-0 flex-1 font-extrabold [overflow-wrap:anywhere]">{r.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -136,19 +127,19 @@ export default function BookingConfirmModal({
           )}
 
           {error && (
-            <p role="alert" className="mt-4 rounded-button bg-red-500/15 px-4 py-2.5 text-sm text-red-200">
+            <p role="alert" className="mt-4 rounded-[10px] bg-[#c9302c] px-4 py-3 text-[16px] font-extrabold leading-snug">
               {error}
             </p>
           )}
         </div>
 
         {/* 버튼 */}
-        <div className="flex gap-2 border-t border-white/10 px-5 py-4">
+        <div className="grid grid-cols-[auto_1fr] gap-2 px-5 pb-6 pt-1">
           <button
             type="button"
             onClick={onEdit}
             disabled={submitting}
-            className="rounded-full border border-white/20 px-4 py-3 text-sm text-white/75 hover:text-white disabled:opacity-40"
+            className="min-h-[60px] rounded-xl bg-key px-5 text-[17px] font-extrabold hover:bg-white hover:text-rub disabled:opacity-40"
           >
             {t('confirmEdit')}
           </button>
@@ -156,7 +147,7 @@ export default function BookingConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={submitting}
-            className="flex-1 rounded-full bg-amber-400 px-6 py-3 text-sm font-bold text-[#06202f] shadow-[0_8px_30px_rgba(246,166,35,0.35)] transition-colors hover:bg-amber-300 disabled:opacity-60 disabled:shadow-none"
+            className="go !px-4"
           >
             {submitting ? t('submitting') : t('confirmSend')}
           </button>

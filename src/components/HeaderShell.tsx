@@ -1,31 +1,78 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { barHidden } from '@/lib/sea-depth';
+
+/** 지금 화면 가운데가 바다만 보이는 구간([data-open-sea])인지 */
+function isOverSea(): boolean {
+  const vh = window.innerHeight;
+  return [...document.querySelectorAll<HTMLElement>('[data-open-sea]')].some((el) => {
+    const r = el.getBoundingClientRect();
+    return r.top < vh * 0.55 && r.bottom > vh * 0.4;
+  });
+}
 
 /**
- * 헤더 껍데기 — 스크롤 위치에 따라 배경을 전환한다(trickyknot 방식).
- * 최상단(Hero 영상 위): 투명 + 상단 그라데이션 스크림(가독성만 확보).
- * 스크롤 후: 다크 글래스(블러 + 하단 보더)로 부드럽게 전환.
- *
- * Header는 server 컴포넌트(번역)라 콘텐츠를 children으로 받고, 여기선 배경만 제어한다.
+ * 위쪽 띠 껍데기.
+ * - 맨 위: 띠 없이 바다 위에 메뉴 글씨만.
+ * - 내려가면: 검은 띠.
+ * - 바다만 보이는 구간을 내려가는 동안: 숨는다. 조금이라도 위로 올리면 다시 나온다(lib/sea-depth barHidden).
+ * 바다 구간인지는 <html data-over-sea> 로 물고기에게도 알려 준다(components/sea).
  */
 export default function HeaderShell({ children }: { children: ReactNode }) {
-  const [scrolled, setScrolled] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+  const [solid, setSolid] = useState(false);
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll(); // 초기 진입(새로고침 후 스크롤된 상태) 반영
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    let raf = 0;
+    let last = window.scrollY;
+    let up = false;
+    const update = () => {
+      raf = 0;
+      const y = window.scrollY;
+      if (Math.abs(y - last) > 5) {
+        up = y < last;
+        last = y;
+      }
+      const overSea = isOverSea();
+      const mark = overSea ? '1' : '0';
+      if (document.documentElement.dataset.overSea !== mark) document.documentElement.dataset.overSea = mark;
+      setSolid(y > 24);
+      setHidden(
+        barHidden({
+          overSea,
+          scrollingUp: up,
+          y,
+          menuOpen: !!ref.current?.querySelector('[aria-expanded="true"]'),
+          focusInside: !!ref.current?.querySelector(':focus-visible')
+        })
+      );
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    // 화면을 옮기면 구간이 바뀐다 — 내용이 그려진 뒤 다시 본다
+    const seen = new MutationObserver(schedule);
+    seen.observe(document.querySelector('main') ?? document.body, { childList: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      seen.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
   }, []);
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-500 ${
-        scrolled
-          ? 'border-b border-white/10 bg-[#061522]/60 backdrop-blur-md'
-          : 'border-b border-transparent bg-gradient-to-b from-black/35 to-transparent'
-      }`}
+      ref={ref}
+      className="site-bar"
+      data-solid={solid ? '1' : '0'}
+      data-hidden={hidden ? '1' : '0'}
+      onFocusCapture={() => setHidden(false)}
     >
       {children}
     </header>

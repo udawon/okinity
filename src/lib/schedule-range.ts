@@ -92,3 +92,26 @@ export function blockedDateLabels(items: ScheduleItem[]): Record<string, string>
   }
   return m;
 }
+
+/**
+ * 달력이 처음 열릴 달(YYYY-MM) — 오늘부터 보아 예약할 수 있는 첫 날짜가 있는 달.
+ * 이달 남은 날이 모두 예약 불가면 처음 온 손님이 누를 날짜가 하나도 없는 달을 보게 되기 때문이다.
+ * 1년 안에 가능한 날이 없으면 이달.
+ */
+export function firstBookableMonth(todayKey: string, items: ScheduleItem[]): string {
+  const blocked = new Set(Object.keys(blockedDateLabels(items)));
+  let key = todayKey;
+  for (let i = 0; i < 366; i++, key = addDay(key)) if (!blocked.has(key)) return key.slice(0, 7);
+  return todayKey.slice(0, 7);
+}
+
+/** 그 달의 날짜(오름차순)를 이어지는 것끼리 묶어 적는다 — [3,4,5,9] → "3–5, 9" */
+export function dayRuns(days: number[]): string {
+  const runs: [number, number][] = [];
+  for (const d of days) {
+    const last = runs.at(-1);
+    if (last && d === last[1] + 1) last[1] = d;
+    else runs.push([d, d]);
+  }
+  return runs.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(', ');
+}

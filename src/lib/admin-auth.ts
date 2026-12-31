@@ -5,10 +5,14 @@
  * 토큰 형식: base64url(payloadJSON).base64url(HMAC(payloadJSON))
  * payload: { exp: number(ms) }
  */
+import { practiceMode } from './practice-mode';
+
 export const ADMIN_COOKIE = 'admin_session';
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12시간
 
 function getSecret(): string {
+  // 연습판은 비밀번호 없이 들어온다. 서명 값이 본 사이트와 달라 이 표로는 본 사이트에 들어갈 수 없다.
+  if (practiceMode()) return 'okinity-practice-only-session';
   const secret = process.env.ADMIN_SESSION_SECRET;
   // 운영에서는 시크릿이 없거나 약하면 구동을 거부한다(fail-closed).
   // 폴백을 허용하면 공개 소스의 기본 시크릿으로 세션이 위조될 수 있다.

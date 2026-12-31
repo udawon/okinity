@@ -3,6 +3,9 @@ import { getSupabaseAdmin } from '@/lib/supabase/server';
 import { fetchAllPages } from './db-paging';
 import type { CrawlerRow } from './crawlers';
 import type { GeoCheck, NewGeoCheck } from './geo-checks';
+import { practiceMode } from './practice-mode';
+import { mergeGeo } from './practice-state';
+import { changePractice, readPractice } from './practice';
 
 /**
  * GEO 측정 저장소 — AI 답변 기록(geo_checks)·크롤러 방문(crawler_visits) 읽기·쓰기(서버 전용, service_role).
@@ -49,11 +52,18 @@ export async function listGeoChecks(): Promise<{ ready: boolean; checks: GeoChec
   const { data, error } = await fetchAllPages<GeoRow>((a, b) =>
     client().from('geo_checks').select('*').order('checked_on', { ascending: false }).order('created_at').range(a, b)
   );
-  return error ? { ready: false, checks: [] } : { ready: true, checks: data.map(toCheck) };
+  if (error) return { ready: false, checks: [] };
+  const checks = data.map(toCheck);
+  return { ready: true, checks: practiceMode() ? mergeGeo(checks, (await readPractice()).state) : checks };
 }
 
 /** 한 날짜·플랫폼 기록을 통째로 저장(같은 날짜·플랫폼을 다시 저장하면 덮어쓴다). */
 export async function replaceGeoChecks(checkedOn: string, platform: string, items: NewGeoCheck[]): Promise<void> {
+  if (practiceMode()) {
+    const createdAt = new Date().toISOString();
+    const rows = items.map((c, i): GeoCheck => ({ ...c, id: `practice-${checkedOn}-${platform}-${i}`, createdAt }));
+    return changePractice((s) => void (s.geo[`${checkedOn}|${platform}`] = rows));
+  }
   const sb = client();
   const del = await sb.from('geo_checks').delete().eq('checked_on', checkedOn).eq('platform', platform);
   if (del.error) throw new Error(`기존 기록 정리 실패: ${del.error.message}`);

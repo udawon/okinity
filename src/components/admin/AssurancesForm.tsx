@@ -44,12 +44,12 @@ export default function AssurancesForm({
     <div className="space-y-4">
       <div>
         <label className="block text-sm font-medium text-ink">
-          섹션 제목 (선택) <span className="font-normal text-muted">· Enter로 줄바꿈</span>
+          구역 제목
         </label>
         <textarea
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="비우면 기본: 안심하고 맡기세요"
+          placeholder="비우면 안심하고 맡기세요"
           disabled={disabled}
           rows={2}
           className={`mt-1 ${textareaCls}`}
@@ -63,14 +63,14 @@ export default function AssurancesForm({
             <input
               value={it.title}
               onChange={(e) => patch(i, { title: e.target.value })}
-              placeholder="카드 제목"
+              placeholder="약속 제목"
               disabled={disabled}
               className={inputCls}
             />
             <textarea
               value={it.desc}
               onChange={(e) => patch(i, { desc: e.target.value })}
-              placeholder="카드 설명"
+              placeholder="약속 설명"
               rows={3}
               disabled={disabled}
               className={textareaCls}
@@ -86,13 +86,10 @@ export default function AssurancesForm({
           disabled={disabled || saving}
           className="rounded-button bg-brand px-5 py-2 text-sm font-semibold text-brand-contrast hover:bg-brand-dark disabled:opacity-50"
         >
-          {saving ? '저장 중…' : '신뢰 영역 저장'}
+          {saving ? '저장 중…' : '약속 저장'}
         </button>
         <SaveStatusBadge status={status} />
       </div>
-      <p className="text-xs text-muted">
-        아이콘 4종은 고정입니다. 빈 칸은 기본 문구가 사용됩니다. (en/日은 번역본 표시)
-      </p>
     </div>
   );
 }

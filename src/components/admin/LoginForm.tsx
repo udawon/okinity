@@ -9,34 +9,28 @@ export default function LoginForm({ from }: { from: string }) {
   const [state, formAction, pending] = useActionState(login, initial);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} className="mt-7 max-w-md">
       <input type="hidden" name="from" value={from} />
-      <div>
-        <label htmlFor="password" className="block text-sm font-medium text-ink">
-          비밀번호
-        </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          required
-          autoFocus
-          className="mt-1 w-full rounded-button border border-line bg-surface px-3 py-2 text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
-        />
-      </div>
-
+      <label htmlFor="password" className="q">
+        비밀번호
+      </label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        required
+        autoFocus
+        aria-invalid={state.error ? true : undefined}
+        className="box"
+      />
       {state.error && (
-        <p role="alert" className="text-sm text-red-600">
-          비밀번호가 올바르지 않습니다.
+        <p role="alert" className="bad mt-3 font-extrabold">
+          비밀번호가 달라요. 다시 적어 주세요.
         </p>
       )}
-
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-button bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
-      >
-        {pending ? '확인 중...' : '로그인'}
+      <button type="submit" disabled={pending} className="act mt-5 w-full">
+        {pending ? '확인하는 중…' : '들어가기'}
       </button>
     </form>
   );

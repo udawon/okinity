@@ -26,7 +26,13 @@ export const site = {
   // 푸터 주소·연락처 — 사업자 등록지(나하). 샵은 기노완(구글 지도 googleMapsUrl).
   address: {
     postal: '〒902-0075',
-    line: '192-3, Kokuba, Naha-Si, Okinawa-Ken, JAPAN'
+    // 구조화 데이터·한국어 하단에 쓰는 표기(등록 표기 그대로)
+    line: '192-3, Kokuba, Naha-Si, Okinawa-Ken, JAPAN',
+    // 영어·일본어 하단 — 같은 주소를 그 나라에서 읽는 순서로. 우편번호까지 한 묶음
+    local: {
+      en: ['192-3 Kokuba, Naha', 'Okinawa 902-0075, Japan'],
+      ja: ['〒902-0075', '沖縄県那覇市国場192-3']
+    }
   },
   // 대표 — 허범영과 比嘉海斗(일본 이름)는 같은 사람. 두 이름을 함께 적어 검색·AI 가 대표를 두 사람으로
   // 오해하지 않게 한다(2026-11-18 원님 결정). 하단 표기는 언어별, names 는 구조화 데이터용 전체 이름.

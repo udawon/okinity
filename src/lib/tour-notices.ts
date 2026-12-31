@@ -58,7 +58,7 @@ export const TOUR_NOTICE_DEFAULTS: Record<NoticeLocale, TourNotices> = {
     safety: {
       title: '안전관리 안내',
       body: [
-        '만 55세(2026년기준 1971년생) 이상 참가자는 투어 당일 미팅 장소에서 혈압 측정 및 추가적 메디컬 체크 시트 작성을 진행합니다.',
+        '만 55세(2027년기준 1972년생) 이상 참가자는 투어 당일 미팅 장소에서 혈압 측정 및 추가적 메디컬 체크 시트 작성을 진행합니다.',
         'BMI가 높거나 체격이 큰 참가자의 경우, 안전을 위해 투어 전 혈압 측정 등 기본 건강 체크를 요청할 수 있습니다.',
         '혈압 측정 결과가 2회 연속으로 130mmHg를 초과할 경우, 안전상의 이유로 투어 참가가 제한됩니다. 이 경우 투어 전 메디컬체크 허위작성과 당일 취소로 간주되어 환불이 어렵습니다.'
       ].join('\n')
@@ -88,7 +88,7 @@ export const TOUR_NOTICE_DEFAULTS: Record<NoticeLocale, TourNotices> = {
     safety: {
       title: 'Health & Safety Notice',
       body: [
-        'Participants aged 55 and older (born in or before 1971, as of 2026) will have their blood pressure measured and complete an additional medical check sheet at the meeting point on the day of the tour.',
+        'Participants aged 55 and older (born in or before 1972, as of 2027) will have their blood pressure measured and complete an additional medical check sheet at the meeting point on the day of the tour.',
         'Participants with a high BMI or a larger build may be asked to complete a basic health check, such as a blood pressure measurement, before the tour for safety reasons.',
         'If blood pressure exceeds 130 mmHg on two consecutive readings, participation in the tour will be restricted for safety reasons. In this case, it is treated as a falsified pre-tour medical questionnaire and a same-day cancellation, and no refund can be given.'
       ].join('\n')
@@ -98,7 +98,7 @@ export const TOUR_NOTICE_DEFAULTS: Record<NoticeLocale, TourNotices> = {
     refund: {
       title: 'キャンセル・返金規定',
       body: [
-        '- オキニティ都合によるキャンセル（海況や悪天候など安全上の理由）は、予約金を100%返金いたします。',
+        '- OKINITYの都合によるキャンセル（海況や悪天候など安全上の理由）は、予約金を100%返金いたします。',
         '',
         'お客様のご都合によるキャンセル',
         '＊ツアー7日前まで：予約金100%返金',
@@ -109,16 +109,16 @@ export const TOUR_NOTICE_DEFAULTS: Record<NoticeLocale, TourNotices> = {
         '返金不可および違約金について',
         '1. ご予約時に健康チェックリストをご確認いただかなかった場合、または該当事項があるにもかかわらず申告されなかった場合、該当の方はツアーにご参加いただけず、当日のツアー料金の100%を違約金として申し受けます。',
         '安全なツアーのため、必ずご確認ください。',
-        '2. ピックアップ・集合時間に遅れた場合はノーショーとなり、予約金は返金されません。',
-        '3. 前日の過度な飲酒や体調不良により当日のツアー実施が難しいと判断した場合、ツアーは直ちに中止となり、ツアー料金の全額を申し受けるか、ツアー料金の返金はいたしかねます。',
+        '2. お迎え・集合の時間にいらっしゃらない場合は無断キャンセル（ノーショー）となり、予約金は返金されません。',
+        '3. 前日の過度な飲酒や体調不良により当日のツアー実施が難しいと判断した場合、ツアーは直ちに中止となり、ツアー料金の全額を申し受けます。すでにお支払いいただいた料金の返金はいたしかねます。',
         '4. 同行する他チームや同乗する他店のゲストに対して威嚇・暴言・暴力があった場合、直ちにツアーを中止し、ツアー料金は返金いたしかねます。',
-        '5. オキニティでレンタルした器材を紛失・破損された場合は、新品価格にて弁償いただきます。'
+        '5. OKINITYでレンタルした器材を紛失・破損された場合は、新品価格にて弁償いただきます。'
       ].join('\n')
     },
     safety: {
       title: '安全管理について',
       body: [
-        '55歳（2026年基準：1971年生まれ）以上の参加者の方は、ツアー当日、集合場所にて血圧測定および追加のメディカルチェックシートのご記入を行います。',
+        '55歳（2027年基準：1972年生まれ）以上の参加者の方は、ツアー当日、集合場所にて血圧測定および追加のメディカルチェックシートのご記入を行います。',
         'BMIが高い方や体格の大きい方には、安全のためツアー前に血圧測定などの基本的な健康チェックをお願いする場合があります。',
         '血圧測定の結果が2回連続で130mmHgを超えた場合、安全上の理由によりツアーへのご参加が制限されます。この場合、ツアー前のメディカルチェックシートの虚偽記載および当日キャンセルとみなされ、返金はいたしかねます。'
       ].join('\n')

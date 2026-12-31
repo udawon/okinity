@@ -76,6 +76,9 @@ describe('extractAgeRange', () => {
     expect(extractAgeRange('*참여 가능한 연령은 만 5세부터 만 58세 까지')).toEqual({ min: 5, max: 58 });
     expect(extractAgeRange('＊ご参加いただける年齢は12歳から55歳までです。')).toEqual({ min: 12, max: 55 });
     expect(extractAgeRange('*Participants must be between 10 and 55 years old.')).toEqual({ min: 10, max: 55 });
+    // 저장된 번역본의 실제 표현(満 이 뒤에도 붙거나, between 없이 to 로 이은 글)
+    expect(extractAgeRange('*参加可能な年齢は満10歳から満55歳までです。')).toEqual({ min: 10, max: 55 });
+    expect(extractAgeRange('*The eligible age range is 10 to 55 years old.')).toEqual({ min: 10, max: 55 });
   });
 
   it('연령 범위가 아니면 null', () => {

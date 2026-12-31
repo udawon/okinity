@@ -113,21 +113,22 @@ export default function InquiryTable({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="이름·이메일·연락처·상품·메시지 검색"
-          className="ml-auto w-full max-w-xs rounded-button border border-line bg-surface px-3 py-1.5 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+          placeholder="이름이나 연락처로 찾기"
+          aria-label="이름·이메일·연락처·상품·메시지로 찾기"
+          className="w-full max-w-xs rounded-button sm:ml-auto border border-line bg-surface px-3 py-1.5 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none"
         />
       </div>
 
       {filtered.length === 0 ? (
         <p className="mt-12 text-center text-muted">
-          {query || filter !== 'all' ? '조건에 맞는 문의가 없습니다.' : '아직 접수된 문의가 없습니다.'}
+          {query || filter !== 'all' ? '맞는 문의가 없어요.' : '아직 들어온 문의가 없어요.'}
         </p>
       ) : (
-        <div className="mt-4 overflow-x-auto rounded-card border border-line bg-surface">
+        <div className="inq mt-4 overflow-x-auto rounded-card border border-line bg-surface">
           <table className="w-full min-w-[1000px] text-left text-sm">
             <thead className="border-b border-line text-muted">
               <tr>
-                <th className="whitespace-nowrap px-4 py-3 font-medium">접수(JST)</th>
+                <th className="whitespace-nowrap px-4 py-3 font-medium">접수</th>
                 <th className="whitespace-nowrap px-4 py-3 font-medium">이름</th>
                 <th className="whitespace-nowrap px-4 py-3 font-medium">이메일</th>
                 <th className="whitespace-nowrap px-4 py-3 font-medium">연락처</th>
@@ -149,12 +150,12 @@ export default function InquiryTable({
                   key={q.id}
                   className="border-b border-line align-top transition-colors last:border-0 hover:bg-bg/60"
                 >
-                  <td className="whitespace-nowrap px-4 py-3 text-muted">
+                  <td data-l="접수" className="whitespace-nowrap px-4 py-3 text-muted">
                     <div className="text-ink">{fmtReceived(q.createdAt).date}</div>
                     <div className="text-xs">{fmtReceived(q.createdAt).time}</div>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 font-medium text-ink">{q.name}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-ink">
+                  <td data-l="이름" className="whitespace-nowrap px-4 py-3 font-medium text-ink">{q.name}</td>
+                  <td data-l="이메일" className="whitespace-nowrap px-4 py-3 text-ink">
                     {q.email ? (
                       <a href={`mailto:${q.email}`} className="text-sky-600 hover:underline">
                         {q.email}
@@ -163,24 +164,24 @@ export default function InquiryTable({
                       <span className="text-muted">-</span>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-ink">
+                  <td data-l="연락처" className="whitespace-nowrap px-4 py-3 text-ink">
                     <ContactLink contact={q.contact} />
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-ink">
+                  <td data-l="상품" className="whitespace-nowrap px-4 py-3 text-ink">
                     {q.product ?? '-'}
                     {sourceSummary(q) && (
                       <span className="mt-0.5 block text-xs font-medium text-sky-700">유입: {sourceSummary(q)}</span>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-ink">{q.date ?? '-'}</td>
-                  <td className="whitespace-nowrap px-4 py-3">
+                  <td data-l="희망일" className="whitespace-nowrap px-4 py-3 text-ink">{q.date ?? '-'}</td>
+                  <td data-l="확정일" className="whitespace-nowrap px-4 py-3">
                     <ConfirmedDateCell id={q.id} settlement={settlements[q.id] ?? emptySettlement()} />
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-center text-ink">{q.time ?? '-'}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-center text-ink">
+                  <td data-l="시간대" className="whitespace-nowrap px-4 py-3 text-center text-ink">{q.time ?? '-'}</td>
+                  <td data-l="인원" className="whitespace-nowrap px-4 py-3 text-center text-ink">
                     {q.people ?? '-'}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-center">
+                  <td data-l="메디컬" className="whitespace-nowrap px-4 py-3 text-center">
                     {splitMedical(q.message).medicalChecked ? (
                       <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
                         완료
@@ -189,16 +190,16 @@ export default function InquiryTable({
                       <span className="text-muted">–</span>
                     )}
                   </td>
-                  <td className="min-w-[14rem] max-w-md whitespace-normal px-4 py-3 text-muted">
+                  <td data-l="요청사항" className="min-w-[14rem] max-w-md whitespace-normal px-4 py-3 text-muted">
                     {splitMedical(q.message).request || '-'}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-l="메모" className="px-4 py-3">
                     <MemoCell id={q.id} note={q.note} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-l="상태" className="px-4 py-3">
                     <StatusControl id={q.id} status={q.status} />
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right">
+                  <td data-l="관리" className="whitespace-nowrap px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <EditInquiryButton inquiry={q} />
                       <DeleteInquiryButton id={q.id} name={q.name} />

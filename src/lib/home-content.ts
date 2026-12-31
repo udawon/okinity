@@ -89,3 +89,25 @@ export function nonEmpty(s: string | undefined | null): string | undefined {
   const v = (s ?? '').trim();
   return v ? v : undefined;
 }
+
+/**
+ * "옆으로 넘겨서 골라보세요" 류의 안내를 뺀 글 — 예전 홈의 가로 카드에서만 맞던 말이다.
+ * 새 홈은 다섯 줄을 눌러 펼치므로 그 문장만 보이지 않게 한다(저장된 글은 그대로 둔다).
+ */
+export function withoutSwipeHint(text: string): string {
+  const keep = (s: string) => s.trim() && !/옆으로\s*(넘|밀)|swipe|slide (sideways|left|right)|スワイプ|横にスライド/i.test(s);
+  return text
+    .split('\n')
+    .map((line) => line.split(/(?<=[.!?])(?=\s)|(?<=。)/).filter(keep).join('').trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+/**
+ * 첫 화면 바탕 — 어드민에서 직접 올린 사진·영상만 돌려준다. 사이트에 처음부터 들어 있던 기본 영상
+ * (/videos/…)이면 undefined → 하나로 이어지는 바다의 기본 수면 영상을 쓴다.
+ */
+export function ownBackdropUrl(mediaUrl: string | undefined | null): string | undefined {
+  const url = (mediaUrl ?? '').trim();
+  return url && !url.startsWith('/videos/') ? url : undefined;
+}

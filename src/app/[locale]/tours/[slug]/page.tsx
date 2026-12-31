@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
+import { hasFreePhotos } from '@/lib/tour-brief';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/routing';
-import Container from '@/components/Container';
 import {
   getLocalizedSiteContent,
   getSiteContentMap,
@@ -25,6 +25,7 @@ import {
 } from '@/lib/tour';
 import { parseTourBody, isRuleSection, withoutFlowBlocks, type BodyBlock, type ParsedBody } from '@/lib/tour-body';
 import { activeNoticeIds, parseTourNotices, sectionCoveredByNotice } from '@/lib/tour-notices';
+import { FAQ_KEY, faqForTour, parseFaq } from '@/lib/faq';
 import { parseTourTimes } from '@/lib/tour-times';
 import { getJpyKrwRate } from '@/lib/exchange-rate';
 import { cdnMedia } from '@/lib/media';
@@ -73,10 +74,10 @@ export async function generateMetadata({
   };
 }
 
-/** 섹션 제목 — 모바일 목차 칩이 id 로 이동한다(고정 헤더만큼 여백). */
+/** 섹션 제목 — 모바일 목차 탭이 id 로 이동한다(위쪽 띠·탭만큼의 여백은 .tour-h). */
 function SectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <h2 id={id} className="mt-14 scroll-mt-[124px] font-serif text-2xl leading-snug text-white sm:scroll-mt-[172px] sm:text-[26px] lg:scroll-mt-32">
+    <h2 id={id} className="tour-h on-water">
       {children}
     </h2>
   );
@@ -113,7 +114,7 @@ export default async function TourDetailPage({
   const localizedKey = localizedContentKey(tourKey, locale);
   const noticesKey = localizedContentKey(CONTENT_KEYS.tourNotices, locale);
   const contentMap = await getSiteContentMap(
-    Array.from(new Set([tourKey, localizedKey, CONTENT_KEYS.tourTimes, noticesKey]))
+    Array.from(new Set([tourKey, localizedKey, CONTENT_KEYS.tourTimes, noticesKey, ...(locale === 'ko' ? [FAQ_KEY] : [])]))
   );
   // 텍스트는 로케일 우선(없으면 ko 폴백). 사진·요금 숫자·공통 안내 켜기는 언어 중립이라 항상 ko 키 값.
   const detail = resolveTourDetail(slug, contentMap[localizedKey] ?? contentMap[tourKey] ?? null);
@@ -148,9 +149,12 @@ export default async function TourDetailPage({
   const bodySections = parsed.sections.filter((s) => !sectionCoveredByNotice(s.title, active));
   const mainSections = bodySections.filter((s) => !isRuleSection(s.title));
   const rules = [
-    ...active.map((id) => ({ title: notices![id].title, blocks: flattenBody(parseTourBody(notices![id].body)) })),
-    ...bodySections.filter((s) => isRuleSection(s.title))
+    ...active.map((id) => ({ title: notices![id].title, blocks: flattenBody(parseTourBody(notices![id].body)), edit: 'go:notices' })),
+    ...bodySections.filter((s) => isRuleSection(s.title)).map((s) => ({ ...s, edit: `tour/${slug}:#body` }))
   ];
+
+  // 어드민이 답을 올린 물음 — 한국어만(lib/faq). 카카오톡 단추 바로 위에 놓는다. 전체는 /ko/faq
+  const asked = showDetail && locale === 'ko' ? faqForTour(parseFaq(contentMap[FAQ_KEY]), slug) : [];
 
   // ── 요약 타일(값이 있는 것만) ──
   const age = detail.age.trim() || (() => {
@@ -159,14 +163,16 @@ export default async function TourDetailPage({
   })();
   const facts: TourFact[] = showDetail
     ? ([
-        detail.duration && { icon: 'clock', label: t('factDuration'), value: detail.duration },
+        detail.duration && { label: t('factDuration'), value: detail.duration },
+        age && { label: t('factAge'), value: age },
         (times.length || detail.startNote) && {
-          icon: 'calendar',
           label: t('factStart'),
-          value: times.length ? times.join(' · ') : detail.startNote
+          value: times.length ? times.join(' · ') : detail.startNote,
+          edit: times.length ? 'go:times' : undefined
         },
-        age && { icon: 'id', label: t('factAge'), value: age },
-        detail.people && { icon: 'users', label: t('factPeople'), value: detail.people }
+        detail.people && { label: t('factPeople'), value: detail.people },
+        // 장수는 적지 않고 모든 투어가 "포함"으로 같다(2026-12-31 원님)
+        hasFreePhotos(base.included) && { label: t('factPhotos'), value: t('photoIncluded'), edit: `tour/${slug}:#included` }
       ].filter(Boolean) as TourFact[])
     : [];
 
@@ -195,7 +201,8 @@ export default async function TourDetailPage({
     showDetail && steps.length > 0 && { id: 'steps', label: t('stepsTitle') },
     showDetail && included.length > 0 && { id: 'included', label: t('includesTitle') },
     ...mainSections.map((s, i) => ({ id: `s${i}`, label: s.title })),
-    rules.length > 0 && { id: 'rules', label: t('rulesTitle') }
+    rules.length > 0 && { id: 'rules', label: t('rulesTitle') },
+    asked.length > 0 && { id: 'asked', label: tNav('faq') }
   ].filter(Boolean) as { id: string; label: string }[];
 
   // 구조화 데이터(공개 투어만) — 이름·요약·사진·가격. 시작 가격은 예약 카드와 같은 규칙(1인·배 요금 숫자 →
@@ -218,131 +225,113 @@ export default async function TourDetailPage({
     : null;
 
   return (
-    <article className="break-keep pb-32 pt-6 sm:pt-10 lg:pb-24">
+    <article>
       {tourJsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(tourJsonLd) }} />
       )}
       <TourBookingProvider options={options}>
-        <Container>
-          <nav aria-label={t('crumbLabel')} className="flex items-center gap-2 text-sm text-white/60">
-            <Link href="/#activities" className="transition-colors hover:text-white">
-              {categoryName}
-            </Link>
-            <span aria-hidden>/</span>
-            <span className="truncate text-white/80">{tourName}</span>
-          </nav>
+        <div className="tour">
+          <div className="min-w-0">
+            <header id="overview" className="on-water scroll-mt-[calc(var(--bar)+70px)]">
+              <nav aria-label={t('crumbLabel')} className="crumb">
+                <Link href="/#activities">{categoryName}</Link>
+              </nav>
+              <h1>{tourName}</h1>
+              {showDetail && detail.summary && <p className="lead" data-edit={`tour/${slug}:summary`}>{detail.summary}</p>}
+            </header>
 
-          {showDetail && images.length > 0 && <TourGallery images={images} alt={tourName} />}
+            {showDetail && images.length > 0 && <TourGallery images={images} alt={tourName} edit={`tour/${slug}:images.`} />}
 
-          <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-14">
-            <div className="min-w-0">
-              <header id="overview" className="scroll-mt-[124px] [text-shadow:0_2px_14px_rgba(0,0,0,0.55)] sm:scroll-mt-[172px] lg:scroll-mt-32">
-                <p className="text-xs font-bold uppercase tracking-[0.24em]" style={{ color: entry.accent }}>
-                  {entry.categoryKicker}
-                </p>
-                <h1 className="mt-3 text-balance font-serif text-4xl leading-tight text-white sm:text-5xl">
-                  {tourName}
-                </h1>
-                {showDetail && detail.summary && (
-                  <p className="mt-4 text-lg leading-relaxed text-white/85">{detail.summary}</p>
-                )}
-              </header>
-
+            <div data-edit={`tour/${slug}:#facts`}>
               <TourFacts facts={facts} />
-
-              {toc.length >= 2 && (
-                <TourSectionNav items={[{ id: 'overview', label: t('tocOverview') }, ...toc]} label={t('tocLabel')} />
-              )}
-
-              {parsed.intro.length > 0 && (
-                <div className="mt-8">
-                  <TourBlocks blocks={parsed.intro} accent={entry.accent} />
-                </div>
-              )}
-
-              {fishingClasses && (
-                <>
-                  <SectionTitle id="class">{t('classPick')}</SectionTitle>
-                  <TourClassCards classes={fishingClasses} classPrices={booking.classPrices} />
-                </>
-              )}
-
-              {options.length > 0 && (
-                <>
-                  <SectionTitle id="option">{t('optionPick')}</SectionTitle>
-                  <TourOptionCards options={options} />
-                </>
-              )}
-
-              {showDetail && steps.length > 0 && (
-                <>
-                  <SectionTitle id="steps">{t('stepsTitle')}</SectionTitle>
-                  <div className="mt-5 rounded-2xl border border-white/10 bg-[#061522]/60 px-4 py-5 backdrop-blur-md sm:px-6">
-                    <TourSteps steps={steps} accent={entry.accent} />
-                  </div>
-                </>
-              )}
-
-              {showDetail && included.length > 0 && (
-                <>
-                  <SectionTitle id="included">{t('includesTitle')}</SectionTitle>
-                  <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                    {included.map((it) => (
-                      <li
-                        key={it}
-                        className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#061522]/60 px-4 py-3.5 text-[15px] text-white/90 backdrop-blur-md"
-                      >
-                        <span
-                          className="grid h-8 w-8 shrink-0 place-items-center rounded-full"
-                          style={{ backgroundColor: `${entry.accent}26`, color: entry.accent }}
-                        >
-                          <Icon name="check" className="h-4 w-4" strokeWidth={2.4} />
-                        </span>
-                        {it}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-
-              {mainSections.map((s, i) => (
-                <section key={`${i}-${s.title}`}>
-                  <SectionTitle id={`s${i}`}>{s.title}</SectionTitle>
-                  <div className="mt-5">
-                    <TourBlocks blocks={s.blocks} accent={entry.accent} />
-                  </div>
-                </section>
-              ))}
-
-              {rules.length > 0 && (
-                <>
-                  <SectionTitle id="rules">{t('rulesTitle')}</SectionTitle>
-                  <div className="mt-5 divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-[#061522]/60 backdrop-blur-md">
-                    {rules.map((r, i) => (
-                      <details key={`${i}-${r.title}`} open={i === 0} className="group">
-                        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-base font-bold text-white [&::-webkit-details-marker]:hidden">
-                          {r.title}
-                          <Icon name="chevron" className="h-5 w-5 shrink-0 text-white/60 transition-transform group-open:rotate-180" />
-                        </summary>
-                        <div className="px-5 pb-5">
-                          <TourBlocks blocks={r.blocks} accent={entry.accent} />
-                        </div>
-                      </details>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {!showDetail && (
-                <p className="mt-8 text-[15px] leading-relaxed text-white/70">{t('preparing')}</p>
-              )}
             </div>
 
-            <aside aria-label={t('bookAside')} className="lg:sticky lg:top-28 lg:self-start">
-              <BookingCard info={booking} />
-            </aside>
+            {toc.length >= 2 && (
+              <TourSectionNav items={[{ id: 'overview', label: t('tocOverview') }, ...toc]} label={t('tocLabel')} />
+            )}
+
+            {parsed.intro.length > 0 && (
+              <div className="mt-9" data-edit={`tour/${slug}:#body`}>
+                <TourBlocks blocks={parsed.intro} />
+              </div>
+            )}
+
+            {fishingClasses && (
+              <>
+                <SectionTitle id="class">{t('classPick')}</SectionTitle>
+                <div data-edit="go:classes">
+                  <TourClassCards classes={fishingClasses} classPrices={booking.classPrices} priceEdit={`tour/${slug}:#price`} />
+                </div>
+              </>
+            )}
+
+            {options.length > 0 && (
+              <>
+                <SectionTitle id="option">{t('optionPick')}</SectionTitle>
+                <div data-edit={`tour/${slug}:#price`}>
+                  <TourOptionCards options={options} />
+                </div>
+              </>
+            )}
+
+            {showDetail && steps.length > 0 && (
+              <>
+                <SectionTitle id="steps">{t('stepsTitle')}</SectionTitle>
+                <div data-edit={`tour/${slug}:#steps`}>
+                  <TourSteps steps={steps} />
+                </div>
+              </>
+            )}
+
+            {showDetail && included.length > 0 && (
+              <>
+                <SectionTitle id="included">{t('includesTitle')}</SectionTitle>
+                <ul className="rows two" data-panel data-edit={`tour/${slug}:#included`}>
+                  {included.map((it) => (
+                    <li key={it}>
+                      <span className="flex items-center gap-3.5 font-extrabold">
+                        <Icon name="check" className="h-5 w-5 shrink-0 text-fog" strokeWidth={3} />
+                        {it}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+
+            {mainSections.map((s, i) => (
+              <section key={`${i}-${s.title}`} data-edit={`tour/${slug}:#body`}>
+                <SectionTitle id={`s${i}`}>{s.title}</SectionTitle>
+                <TourBlocks blocks={s.blocks} />
+              </section>
+            ))}
+
+            {rules.length > 0 && (
+              <>
+                <SectionTitle id="rules">{t('rulesTitle')}</SectionTitle>
+                <div className="rules" data-panel>
+                  {rules.map((r, i) => (
+                    <details key={`${i}-${r.title}`} open={i === 0} className="group" data-edit={r.edit}>
+                      <summary>
+                        {r.title}
+                        <Icon name="chevron" className="h-6 w-6 shrink-0 transition-transform group-open:rotate-180" strokeWidth={2.6} />
+                      </summary>
+                      <div className="in">
+                        <TourBlocks blocks={r.blocks} />
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {!showDetail && <p className="on-water mt-8 text-[17px] leading-relaxed">{t('preparing')}</p>}
           </div>
-        </Container>
+
+          <aside id="book" aria-label={t('bookAside')} className="tour-book" data-edit={`tour/${slug}:#price`}>
+            <BookingCard info={booking} asked={asked.map(({ ask, answer }) => ({ ask, answer }))} />
+          </aside>
+        </div>
         <MobileBookBar info={booking} />
       </TourBookingProvider>
     </article>

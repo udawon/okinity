@@ -41,15 +41,14 @@ export default async function AdminTourNoticesPage({
   }
 
   return (
-    <AdminShell title="공통 안내" actions={<LangTabs basePath="/admin/tour-notices" current={lang} />}>
-      <div className="rounded-card border border-line bg-surface p-4 text-sm leading-relaxed text-ink">
+    <AdminShell title="환불 · 안전" actions={<LangTabs basePath="/admin/tour-notices" current={lang} />}>
+      <div className="note max-w-[46em]">
         <p>
-          환불·안전 규정을 <b>한 곳에서</b> 고치면, 이 안내를 켠 모든 투어 페이지에 한 번에 반영돼요. 투어마다 켜고 끄기는{' '}
-          <b>투어 상세 → 공통 안내 붙이기</b>에서 합니다.
+          여기서 고치면 이 안내를 켠 모든 투어에 한 번에 바뀌어요. 투어마다 켜고 끄기는 <b>투어 상세</b>의 <b>공통 안내 붙이기</b>에서 해요.
         </p>
-        <p className="mt-2 text-muted">
-          켜면 그 투어 본문에 있던 같은 주제의 ★제목★ 섹션(예: ★환불 규정★)은 겹치지 않게 숨겨져요.
-          {lang !== 'ko' && ' 이 언어는 저장하지 않으면 아래 기본 번역문이 보여요 — 기존 영어·일본어 본문에는 환불 규정이 없어서 새로 번역한 문구이니, 켜기 전에 꼭 확인해 주세요.'}
+        <p className="mt-2">
+          켜면 그 투어 글에 있던 같은 주제의 ★제목★ 부분(예: ★환불 규정★)은 겹치지 않게 숨겨져요.
+          {lang !== 'ko' && ' 이 언어는 저장하지 않으면 아래 기본 번역문이 보여요. 기존 영어·일본어 글에는 환불 규정이 없어서 새로 번역한 문구이니, 켜기 전에 꼭 확인해 주세요.'}
         </p>
       </div>
       <AutoTranslateNote lang={lang} className="mt-3" />

@@ -19,14 +19,18 @@ const STYLE: Record<TranslateTarget, string> = {
     "- Yen amounts: write the yen sign before the number, e.g. '1인 6,000엔' → '¥6,000 per person'. Korean won → 'KRW'.",
     "- Instructor: '허범영'/'허 범영' → 'Beomyoung Heo'; '포뇨(강사)' → 'Instructor Ponyo'. 比嘉海斗 is his Japanese name: '허범영 (比嘉海斗)' → 'Beomyoung Heo (Higa Kaito)'.",
     '- Places: 푸른동굴 → Blue Cave, 케라마 → Kerama, 오키나와 → Okinawa, 나하 → Naha, 온나손 → Onna, 기노완 → Ginowan.',
-    '- PADI course names in official English (Open Water Diver, Advanced Open Water Diver).'
+    '- PADI course names in official English (Open Water Diver, Advanced Open Water Diver).',
+    "- Terms: 체험다이빙 → discovery dive, 치비시 (제도) → Chibishi Islands, 승선비 → boat fare, 집합 → meeting, 예약금 → deposit, 인생샷 → 'photos you will want to keep' (never 'life shots').",
+    "- '샤워 O, 화장실 O' style lists → 'Shower, restroom on board'. '만 5세' → '5 years old'."
   ].join('\n'),
   ja: [
     '- Tone: polite です・ます style used by Japanese tour operators (natural, not literal).',
     "- Yen amounts: number followed by 円, e.g. '1인 6,000엔' → 'お一人様 6,000円'. Korean won → 'ウォン'.",
     "- Instructor: '허범영'/'허 범영' → 'ホ・ボミョン'; '포뇨(강사)' → 'ポニョインストラクター'. 比嘉海斗 is his Japanese name: '허범영 (比嘉海斗)' → '比嘉海斗（ホ・ボミョン）' (Japanese name first).",
     '- Places: 푸른동굴 → 青の洞窟, 케라마 → 慶良間, 오키나와 → 沖縄, 나하 → 那覇, 온나손 → 恩納村, 기노완 → 宜野湾.',
-    '- Use official Japanese terms for licenses and courses (e.g. 一級小型船舶操縦免許, オープン・ウォーター).'
+    '- Use official Japanese terms for licenses and courses (e.g. 一級小型船舶操縦免許, オープン・ウォーター).',
+    '- Terms: 스노클링 → シュノーケリング, 스쿠버다이빙 → スキューバダイビング, 장비 → 器材, 교육 → 講習, 체험다이빙 → 体験ダイビング, 치비시 (제도) → チービシ諸島, 승선비 → 乗船料, 원본 → 元データ, 예약금 → 予約金.',
+    "- '샤워 O, 화장실 O' style lists → 'シャワー・トイレ完備'. '만 5세' → '満5歳'. Avoid stiff literal wording such as 該当なし / 意思疎通."
   ].join('\n')
 };
 
@@ -44,6 +48,7 @@ export function buildTranslateRequest(texts: TextMap, target: TranslateTarget, m
     'Input: a JSON object mapping ids to Korean text. Output: ONLY a JSON object with exactly the same ids mapping to the translated text. No explanations.',
     'Rules:',
     '- Translate faithfully. Do not add, drop, or summarize information.',
+    '- Readers are travelers from many countries, not Korean guests: phrases that only make sense from Korea (closest to Korea, cannot be felt in Korea, everything in Korean) become neutral ones that hold for any reader. Never add facts to do so.',
     '- Keep every number, price, time, date, quantity, phone number, URL, email, emoji, and the brand name OKINITY exactly as written.',
     '- Keep line breaks and line-start markers exactly (e.g. "##", "->", "*", "-", "★", "•", "1.").',
     '- Text that is already not Korean (English words, model names) stays as is. Empty strings stay empty.',

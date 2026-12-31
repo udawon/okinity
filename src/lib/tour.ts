@@ -312,8 +312,8 @@ export type AgeRange = { min: number; max: number };
 
 const AGE_PATTERNS = [
   /만\s?(\d{1,2})\s?세\s?부터\s?만?\s?(\d{1,2})\s?세/, // ko: 만10세부터 만55세
-  /(\d{1,2})\s?歳から\s?(\d{1,2})\s?歳/, // ja: 10歳から55歳
-  /between\s+(\d{1,2})\s+and\s+(\d{1,2})\s+years?\s+old/i // en
+  /(\d{1,2})\s?歳から\s?満?\s?(\d{1,2})\s?歳/, // ja: 満10歳から満55歳
+  /(?:between\s+)?(\d{1,2})\s+(?:and|to)\s+(\d{1,2})\s+years?\s+old/i // en: 10 to 55 years old
 ];
 
 /** 본문에서 참가 연령 범위를 찾는다(요약 타일의 폴백). 없으면 null. */

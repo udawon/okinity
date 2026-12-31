@@ -7,7 +7,8 @@ const nextConfig = {
   reactStrictMode: true,
   images: {
     // 외부 이미지 호스트를 쓰면 여기에 추가 (예: 인스타 CDN, 스토리지)
-    remotePatterns: []
+    remotePatterns: [],
+    minimumCacheTTL: 2678400 // 한 번 줄인 사진은 31일 다시 쓴다(올린 사진은 이름이 바뀌지 않는 한 그대로다)
   },
   experimental: {
     // 미디어 파일 본문은 더 이상 Server Action 으로 전송되지 않는다(브라우저 → Supabase 직행,
@@ -34,8 +35,9 @@ const nextConfig = {
       "font-src 'self' data:",
       "media-src 'self' blob: https://*.supabase.co",
       `connect-src 'self' https://*.supabase.co${isDev ? ' ws: http://localhost:*' : ''}`,
-      "frame-ancestors 'none'",
-      "frame-src 'none'",
+      // 어드민 "눌러서 고치기"가 우리 손님 화면을 안에 띄운다 — 다른 사이트에서는 여전히 띄울 수 없다
+      "frame-ancestors 'self'",
+      "frame-src 'self'",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -54,7 +56,17 @@ const nextConfig = {
       // 민감 권한 전면 차단(사용 안 함).
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()' }
     ];
-    return [{ source: '/:path*', headers: securityHeaders }];
+    // 바다 재료·글꼴 — 내용이 바뀌면 파일 이름을 바꾼다. 다시 온 손님은 내려받지 않는다.
+    const longCache = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      ...(isDev
+        ? []
+        : [
+            { source: '/fonts/:path*', headers: longCache },
+            { source: '/sea/:path*', headers: longCache }
+          ])
+    ];
   }
 };
 

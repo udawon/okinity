@@ -1,5 +1,6 @@
 import 'server-only';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { practiceBlocks, practiceMode } from '../practice-mode';
 
 /**
  * Supabase 서버 클라이언트 (service_role) — DB 읽기/쓰기 + Storage 업로드.
@@ -9,6 +10,16 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
  * (키 미설정 로컬/CI 에서도 빌드·메인 페이지가 정상 동작하도록.)
  */
 let cached: SupabaseClient | null | undefined;
+
+/** 연습판 자물쇠 — 저장과 손님 정보 읽기는 실제 저장소까지 가지 못한다. */
+const practiceFetch: typeof fetch = async (input, init) => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  const method = init?.method ?? (input instanceof Request ? input.method : undefined);
+  if (practiceBlocks(method, url)) {
+    return Response.json({ message: '연습판에서는 실제 저장소에 쓰지 않습니다.' }, { status: 403 });
+  }
+  return fetch(input, init);
+};
 
 export function getSupabaseAdmin(): SupabaseClient | null {
   if (cached !== undefined) return cached;
@@ -21,7 +32,8 @@ export function getSupabaseAdmin(): SupabaseClient | null {
   }
 
   cached = createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false }
+    auth: { persistSession: false, autoRefreshToken: false },
+    ...(practiceMode() ? { global: { fetch: practiceFetch } } : {})
   });
   return cached;
 }

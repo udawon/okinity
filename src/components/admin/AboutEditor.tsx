@@ -24,7 +24,6 @@ export default function AboutEditor({
   disabled?: boolean;
 }) {
   const router = useRouter();
-  const [eyebrow, setEyebrow] = useState(defaults.eyebrow);
   const [title, setTitle] = useState(defaults.title);
   const [intro, setIntro] = useState(defaults.intro);
   const [heroImage, setHeroImage] = useState(defaults.heroImage);
@@ -49,7 +48,7 @@ export default function AboutEditor({
     setSaving(true);
     const res = await safeAction(() => saveAbout(
       {
-        eyebrow,
+        eyebrow: defaults.eyebrow, // 새 화면에는 없는 칸 — 저장된 값만 그대로 지킨다
         title,
         intro,
         heroImage,
@@ -77,23 +76,11 @@ export default function AboutEditor({
       <div className={cardCls}>
         <h3 className="mb-3 text-sm font-bold text-ink">상단 소개</h3>
         <div>
-          <label className={labelCls} htmlFor="ab-eyebrow">
-            작은 라벨 (eyebrow)
-          </label>
-          <input
-            id="ab-eyebrow"
-            value={eyebrow}
-            onChange={(e) => setEyebrow(e.target.value)}
-            disabled={disabled}
-            className={inputCls}
-          />
-        </div>
-        <div className="mt-4">
           <label className={labelCls} htmlFor="ab-title">
             제목
           </label>
           <p className="mb-1 mt-0.5 text-xs text-muted">
-            줄바꿈 시 마지막 줄이 강조색(오션)으로 표시됩니다.
+            엔터로 줄을 나눠요.
           </p>
           <textarea
             id="ab-title"
