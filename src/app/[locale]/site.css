@@ -1528,8 +1528,9 @@ h2.on-water {
   background: var(--rub);
   padding: 15px 20px 17px;
 }
+/* 칸이 하나뿐이면 글 길이만큼만. 길면 줄어들어 줄을 바꾼다(flex: none 이면 화면 밖으로 넘쳐 끝이 잘린다) */
 .facts > div:only-child {
-  flex: none;
+  flex: 0 1 auto;
   min-width: 230px;
 }
 /* 노트북 폭 — 짧은 "포함" 칸이 혼자 한 줄을 차지하지 않게. 되면 한 줄로, 안 되면 앞 칸과 함께 내려온다 */
@@ -1800,10 +1801,10 @@ h2.on-water {
 .meter .cell {
   padding: 13px 18px 14px;
 }
-/* 요금 — 읽히되 앞서지 않게 */
+/* 요금 — 읽히되 앞서지 않게. 좁은 폰에서는 이름이 줄을 바꾸고 금액은 잘리지 않는다 */
 .meter .fare {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) fit-content(72%);
   align-items: baseline;
   gap: 9px 16px;
 }
@@ -1852,6 +1853,13 @@ h2.on-water {
   line-height: 1.25;
   letter-spacing: -0.02em;
   transition: background-color 0.15s, color 0.15s;
+}
+/* 좁은 폰의 일본어 — "プライベートツアー"의 끝 글자만 다음 줄로 떨어지지 않게 */
+@media (max-width: 389px) {
+  .chips button:lang(ja) {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
 }
 .chips button:hover {
   background: #264c74;
