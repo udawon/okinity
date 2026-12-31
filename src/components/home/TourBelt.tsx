@@ -11,16 +11,12 @@ export type BeltRow = {
   desc: string;
   image: string;
   imageAlt: string;
-  /** 대표 소요 시간 글(없으면 빈 값) */
-  duration: string;
-  /** 무료 사진 안내(없으면 빈 값) */
-  photos: string;
   tours: { slug: string; name: string }[];
 };
 
 /**
  * 투어 다섯 가지 — 사진이 먼저. 고른 사진이 넓어지며 설명과 투어가 나온다(PC 가로, 휴대폰 세로).
- * 가격은 홈에 적지 않는다(2026-12-26 원님 결정) — 투어 상세에서 본다.
+ * 가격(2026-12-26)과 시간·무료 사진 문구(2026-12-31)는 홈 카드에 적지 않는다(원님 결정) — 투어 상세에서 본다.
  * 접힌 사진의 글도 문서에는 모두 들어 있다(검색·화면 낭독).
  */
 export default function TourBelt({ rows }: { rows: BeltRow[] }) {
@@ -42,7 +38,6 @@ export default function TourBelt({ rows }: { rows: BeltRow[] }) {
                 onClick={() => setOpen(r.id)}
               >
                 <b data-edit={on ? `card:cards.${r.id}.title` : undefined}>{r.name}</b>
-                {r.duration && <span className="t">{r.duration}</span>}
               </button>
             </h3>
             {/* data-nosnippet: 구글이 펼침 줄 문구를 검색 설명으로 발췌하지 않게(2026-08 스니펫 오염 대응) */}
@@ -50,7 +45,6 @@ export default function TourBelt({ rows }: { rows: BeltRow[] }) {
               <div>
                 <p className="tag" data-edit={`card:cards.${r.id}.tagline`}>{r.tagline}</p>
                 <p className="desc" data-edit={`card:cards.${r.id}.desc`}>{r.desc}</p>
-                {r.photos && <p className="shot-tag">{r.photos}</p>}
                 <div className="links">
                   {r.tours.map((t) => (
                     <Link key={t.slug} href={`/tours/${t.slug}`}>

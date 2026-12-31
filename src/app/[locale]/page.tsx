@@ -86,12 +86,9 @@ export default async function HomePage({
   // 투어별 선택 옵션 — /reserve 와 같은 규칙(홈에서 예약해도 일반/프라이빗 등을 고르게).
   const tourDocs = tourDocsIn(overrides, locale);
   const tourOptions = reserveOptionsFor(tourDocs);
-  // 투어 카드에 보일 시간·무료 사진 — 어드민 투어 상세에서 그대로(lib/tour-brief). 고치면 바로 반영된다.
+  // 인생샷 구역의 무료 사진 장수 — 어드민 투어 상세에서 그대로(lib/tour-brief). 고치면 바로 반영된다.
   const briefs = Object.fromEntries(
-    TOUR_CATALOG.map(({ slug }) => {
-      const doc = tourDocs(slug);
-      return [slug, tourBrief(slug, resolveTourDetail(slug, doc.base ?? null), resolveTourDetail(slug, doc.local ?? null))];
-    })
+    TOUR_CATALOG.map(({ slug }) => [slug, tourBrief(slug, resolveTourDetail(slug, tourDocs(slug).base ?? null))])
   );
 
   // 어드민 편집 가능한 미디어(배경영상·투어 카드·갤러리). 비우면 기본값 사용.

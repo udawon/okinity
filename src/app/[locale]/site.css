@@ -880,12 +880,6 @@ h2.on-water {
   line-height: 1.65;
   text-wrap: pretty;
 }
-.belt .shot-tag {
-  margin-top: 10px;
-  font-weight: 800;
-  font-size: 16px;
-  color: var(--fin);
-}
 /* 푸른동굴은 화면 끝에서 끝까지. 사진의 동굴 벽을 바다와 같은 파랑으로 맞춰 두었고, 둘레를 둥글게 녹여 한 장면으로 잇는다 */
 .cave-two {
   position: relative;
@@ -998,11 +992,6 @@ h2.on-water {
 }
 .belt .on .bar b {
   font-size: clamp(30px, 2.8vw, 44px);
-}
-.belt .bar .t {
-  display: block;
-  margin-top: 3px;
-  font: 500 15px/1.4 var(--font-sans);
 }
 .belt .fold {
   position: relative;
@@ -1452,6 +1441,22 @@ h2.on-water {
   flex: none;
   min-width: 230px;
 }
+/* 노트북 폭 — 짧은 "포함" 칸이 혼자 한 줄을 차지하지 않게. 되면 한 줄로, 안 되면 앞 칸과 함께 내려온다 */
+@media (min-width: 1024px) and (max-width: 1650px) {
+  .facts > div {
+    padding-inline: 14px;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1500px) {
+  .facts > div:nth-child(4):nth-last-child(2) {
+    flex-basis: 45%;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1340px) {
+  .facts > div:nth-child(3):nth-last-child(2) {
+    flex-basis: 70%;
+  }
+}
 .facts dt {
   font-size: 15px;
   color: var(--fog);
@@ -1473,6 +1478,12 @@ h2.on-water {
   font-weight: 800;
   font-size: 19px;
   line-height: 1.35;
+}
+/* 숫자가 없는 짧은 값("포함")도 옆 칸의 큰 숫자와 같은 높이에 */
+@media (min-width: 1024px) {
+  .facts .ask {
+    padding-top: 9px;
+  }
 }
 .tour-tabs {
   margin-inline: calc(var(--edge) * -1);

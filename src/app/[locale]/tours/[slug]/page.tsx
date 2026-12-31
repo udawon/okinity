@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { freePhotoCount } from '@/lib/tour-brief';
+import { hasFreePhotos } from '@/lib/tour-brief';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/routing';
@@ -161,7 +161,6 @@ export default async function TourDetailPage({
     const r = extractAgeRange(detail.body);
     return r ? t('ageRange', r) : '';
   })();
-  const photoCount = freePhotoCount(base.included); // 무료 수중사진 — 인생샷을 찾는 손님에게
   const facts: TourFact[] = showDetail
     ? ([
         detail.duration && { label: t('factDuration'), value: detail.duration },
@@ -171,7 +170,8 @@ export default async function TourDetailPage({
           value: times.length ? times.join(' · ') : detail.startNote
         },
         detail.people && { label: t('factPeople'), value: detail.people },
-        photoCount && { label: t('factPhotos'), value: t('photoCount', { n: photoCount }) }
+        // 장수는 적지 않고 모든 투어가 "포함"으로 같다(2026-12-31 원님)
+        hasFreePhotos(base.included) && { label: t('factPhotos'), value: t('photoIncluded') }
       ].filter(Boolean) as TourFact[])
     : [];
 

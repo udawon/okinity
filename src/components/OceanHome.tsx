@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { TOUR_NAME_NAV_KEY } from '@/lib/tour';
-import { categoryBrief, type TourBrief } from '@/lib/tour-brief';
+import { sharedPhotoCount, type TourBrief } from '@/lib/tour-brief';
 import type { BlogPost } from '@/lib/blog';
 import type { HomeTestimonials, HomeAssurances, HomeTourCopy } from '@/lib/home-content';
 import { isSwipeHint } from '@/lib/home-content';
@@ -123,23 +123,18 @@ function Hero({
 
 function Tours({
   copy,
-  images,
-  briefs
+  images
 }: {
   copy?: HomeTourCopy;
   images?: Record<string, string>;
-  briefs: Record<string, TourBrief>;
 }) {
   const t = useTranslations('ocean');
   const tNav = useTranslations('nav');
-  const tDetail = useTranslations('tourDetail');
   const intro = copy?.sectionIntro?.trim() || t('activitiesIntro');
 
   const rows: BeltRow[] = ACTIVITIES.map((a) => {
     const c = copy?.cards?.[a.id];
     const name = c?.title?.trim() || tNav(a.id);
-    const list = a.tours.map((x) => briefs[x.slug]).filter(Boolean);
-    const sum = categoryBrief(list);
     return {
       id: a.id,
       name,
@@ -147,8 +142,6 @@ function Tours({
       desc: c?.desc?.trim() || t(`desc.${a.id}`),
       image: images?.[a.id]?.trim() || a.image,
       imageAlt: t('cardAlt', { name }),
-      photos: sum.photos ? t('tourPhotos', { n: sum.photos }) : '',
-      duration: sum.duration ? (sum.durationFrom ? tDetail('bookFrom', { price: sum.duration }) : sum.duration) : '',
       tours: a.tours.map((x) => ({
         slug: x.slug,
         name: TOUR_NAME_NAV_KEY[x.slug] ? tNav(TOUR_NAME_NAV_KEY[x.slug]) : x.name
@@ -340,7 +333,7 @@ export default function OceanHome({
   schedule: ScheduleData;
   media?: HomeMedia;
   content?: HomeContent;
-  /** 투어별 시간·무료 사진 요약(slug → 요약) — 어드민 투어 상세에서 뽑은 값. 가격은 홈에 싣지 않는다 */
+  /** 투어별 무료 사진 요약(slug → 요약) — 어드민 투어 상세에서 뽑은 값. 가격은 홈에 싣지 않는다 */
   briefs: Record<string, TourBrief>;
   googleReviews?: GoogleReviewsData | null;
   tourTimes?: Record<string, string[]>;
@@ -351,7 +344,7 @@ export default function OceanHome({
   // 무료 수중사진이 들어 있는 투어 묶음 — 어드민 포함 사항에 적힌 만큼만 말한다
   const withPhotos = ACTIVITIES.map((a) => ({
     name: content?.tours?.cards?.[a.id]?.title?.trim() || tNav(a.id),
-    count: categoryBrief(a.tours.map((x) => briefs[x.slug]).filter(Boolean)).photos
+    count: sharedPhotoCount(a.tours.map((x) => briefs[x.slug]).filter(Boolean))
   })).filter((a): a is { name: string; count: number } => a.count != null);
   const free: FreePhotos = withPhotos.length
     ? { count: Math.min(...withPhotos.map((a) => a.count)), tours: withPhotos.map((a) => a.name).join(' · ') }
@@ -365,7 +358,7 @@ export default function OceanHome({
         media={media?.hero}
       />
       <Moments free={free} data={media?.moments} />
-      <Tours copy={content?.tours} images={media?.tours} briefs={briefs} />
+      <Tours copy={content?.tours} images={media?.tours} />
       <section className="open-sea" data-open-sea aria-hidden />
       <Assurance data={content?.assurances} />
       {/* 블로그는 한국어 콘텐츠 전용 — 글이 없으면(EN/JA 홈 포함) 구역 자체를 숨긴다. ko는 빈 상태 노출 유지. */}
