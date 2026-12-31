@@ -103,7 +103,7 @@ h1, h2, h3 { letter-spacing: -0.035em; }
   background:
     linear-gradient(#fff, #eef3f6 9px, #aebdc9 11px, #0000 12px),
     linear-gradient(rgb(40 24 8 / 0.42) 11px, rgb(40 24 8 / 0) 18px),
-    url(/admin/teak.webp) 0 100% / auto calc(var(--rail) - 11px) repeat-x;
+    url(/deck/teak.webp) 0 100% / auto calc(var(--rail) - 11px) repeat-x;
   box-shadow: 0 -10px 22px rgb(0 30 62 / 0.26), 0 1px 0 #fff, 0 10px 22px rgb(38 66 90 / 0.16);
 }
 
