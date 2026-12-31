@@ -9,7 +9,7 @@ import { freshWords } from '@/lib/fact-guard';
 import { polishPrompt, takeReply } from '@/lib/polish';
 import { safeAction } from '@/lib/safe-action';
 import { TOUR_CATALOG, getTourCatalogEntry } from '@/lib/tour';
-import { LOG_MET, LOG_PLACES, LOG_SIGHTS, LOG_WAVES, emptyLog, logSource, logText, logTitle, type TourLog } from '@/lib/tour-log';
+import { LOG_MET, LOG_PLACES, LOG_SIGHTS, LOG_WAVES, emptyLog, logSource, logText, logTitle, sentPhotos, type TourLog } from '@/lib/tour-log';
 import { uploadMediaFile } from '@/lib/upload-client';
 import AiEye from './AiEye';
 import GeminiHelp from './GeminiHelp';
@@ -83,6 +83,7 @@ export default function LogMaker({
   const [busy, setBusy] = useState<'' | 'post' | 'draft' | 'ai'>('');
   const [error, setError] = useState('');
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const sent = useRef(new Map<string, { url: string; poster?: string }>());
   const top = useRef<HTMLDivElement>(null);
   const paper = useRef<HTMLTextAreaElement>(null);
   useEffect(() => grow(paper.current), [text, step]);
@@ -130,6 +131,7 @@ export default function LogMaker({
         const res = await uploadMediaFile(shot.file!, 'blog', (r, s) =>
           patchShot(shot.key, { ratio: shot.kind === 'video' ? (s === 'compress' ? r * 0.5 : 0.5 + r * 0.5) : r })
         );
+        sent.current.set(shot.key, res);
         patchShot(shot.key, { url: res.url, poster: res.poster, ratio: 1 });
       } catch (e) {
         patchShot(shot.key, { failed: true });
@@ -156,7 +158,6 @@ export default function LogMaker({
 
   const waiting = shots.filter((s) => !s.url && !s.failed).length;
   const failed = shots.filter((s) => s.failed);
-  const ready: TourLog = { ...log, photos: shots.filter((s) => s.url).map(({ url, poster, kind }) => ({ url, poster, kind })) };
 
   function read() {
     setTitle(logTitle(log));
@@ -170,8 +171,13 @@ export default function LogMaker({
   async function save(published: boolean) {
     setBusy(published ? 'post' : 'draft');
     setError('');
-    await queue.current;
-    const res = await safeAction(() => saveLog(id, ready, title, text, published));
+    // 마저 올라가기를 기다린다 — 기다리는 사이 "다시 올리기"를 눌러 늘었으면 그것까지
+    let last: Promise<unknown> | undefined;
+    while (last !== queue.current) await (last = queue.current);
+    const photos = sentPhotos(shots, sent.current);
+    // 기다리던 사진이 끝내 못 올라갔으면 멈춘다. 그 사진을 빼고 올릴지는 본인이 정한다(다시 누르면 빼고 올라간다)
+    if (photos.length < shots.length - failed.length) return setBusy('');
+    const res = await safeAction(() => saveLog(id, { ...log, photos }, title, text, published));
     setBusy('');
     if (res.error) return setError(res.error);
     go('done');
@@ -196,7 +202,7 @@ export default function LogMaker({
   async function auto(): Promise<boolean> {
     setBusy('ai');
     setError('');
-    const res = await safeAction(() => polishByMac(ready, text));
+    const res = await safeAction(() => polishByMac(log, text));
     setBusy('');
     if (!res.text) return false;
     take(res.text);

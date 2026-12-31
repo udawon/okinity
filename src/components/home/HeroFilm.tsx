@@ -39,11 +39,20 @@ export default function HeroFilm({ media }: { media: HeroMedia }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState('');
   const [on, setOn] = useState(false);
+  const [still, setStill] = useState(false);
   const own = media?.url;
   const film = !own || media?.type === 'video';
 
   useEffect(() => {
-    if (!film || stillOnly()) return;
+    if (!film) return;
+    if (stillOnly()) {
+      // 기본 거북이는 사진이 깔려 있다. 어드민이 올린 영상에는 사진이 없으니 첫 장면만 받아 멈춰 둔다
+      if (own) {
+        setStill(true);
+        setSrc(`${own}#t=0.1`);
+      }
+      return;
+    }
     let gone = false;
     const pick = async () => {
       const film = own ?? (await pickFilm());
@@ -60,7 +69,7 @@ export default function HeroFilm({ media }: { media: HeroMedia }) {
   // 화면 밖이거나 다른 탭을 보는 동안에는 쉰다. 자동 재생이 막힌 휴대폰은 첫 손길에 다시 시도한다.
   useEffect(() => {
     const video = ref.current;
-    if (!video || !src) return;
+    if (!video || !src || still) return;
     let seen = true;
     const sync = () => {
       if (seen && !document.hidden) video.play().catch(() => {});
@@ -78,7 +87,7 @@ export default function HeroFilm({ media }: { media: HeroMedia }) {
       document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('touchstart', sync);
     };
-  }, [src]);
+  }, [src, still]);
 
   return (
     <div className={own ? 'film own' : 'film'} aria-hidden>
@@ -101,9 +110,10 @@ export default function HeroFilm({ media }: { media: HeroMedia }) {
             muted
             loop
             playsInline
-            autoPlay
-            preload="auto"
+            autoPlay={!still}
+            preload={still ? 'metadata' : 'auto'}
             data-on={on || undefined}
+            onLoadedData={() => still && setOn(true)}
             onPlaying={() => setOn(true)}
           />
         )}

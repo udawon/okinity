@@ -35,9 +35,10 @@ const LOG_DAYS = 3;
 /** 투어가 끝났다고 보는 때 — 시작하고 네 시간 뒤, 시각을 모르면 오후 세 시 */
 const doneHour = (time: string) => (/^\d{1,2}:/.test(time) ? Number(time.split(':')[0]) + 4 : 15);
 
-export type RecentTour = { date: string; slug: string; people: number };
+/** draft: "나중에"로 두고 아직 올리지 않은 글의 id */
+export type RecentTour = { date: string; slug: string; people: number; draft?: string };
 
-/** 최근 사흘 안에 다녀왔는데 아직 글이 없는 투어(최근부터). 같은 날 같은 투어는 한 번으로 묶는다. */
+/** 최근 사흘 안에 다녀왔는데 아직 올린 글이 없는 투어(최근부터). posts 에는 두어 둔 글(초안)도 넣는다. 같은 날 같은 투어는 한 번으로 묶는다. */
 export function recentTours(input: Pick<NextInput, 'today' | 'hour' | 'inquiries' | 'settlements' | 'posts'>): RecentTour[] {
   const { today, hour, inquiries, settlements, posts } = input;
   const tours = new Map<string, RecentTour>();
@@ -47,9 +48,10 @@ export function recentTours(input: Pick<NextInput, 'today' | 'hour' | 'inquiries
     const slug = parseProduct(q.product).slug;
     if (!slug || date < addDays(today, -LOG_DAYS) || date > today) continue;
     if (date === today && hour < doneHour((q.scheduledTime || q.time || '').trim())) continue;
-    if (posts.some((p) => p.date === date && [slug, null].includes(postTourSlug(p)))) continue;
+    const written = posts.filter((p) => p.date === date && [slug, null].includes(postTourSlug(p)));
+    if (written.some((p) => p.published)) continue;
     const key = `${date}|${slug}`;
-    const seen = tours.get(key) ?? { date, slug, people: 0 };
+    const seen = tours.get(key) ?? { date, slug, people: 0, ...(written[0] ? { draft: written[0].id } : {}) };
     tours.set(key, { ...seen, people: seen.people + (q.people ?? 0) });
   }
   return [...tours.values()].sort((a, b) => b.date.localeCompare(a.date));

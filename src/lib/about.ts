@@ -49,12 +49,12 @@ export const ABOUT_DEFAULTS: AboutContent = {
       desc: '한 팀 최대 6명. 강사가 모든 게스트의 호흡을 끝까지 케어합니다.'
     }
   ],
-  instructorName: '(대표 강사 이름)',
+  instructorName: '', // 비우면 이름 자리를 숨긴다
   instructorRole: '오키나와 현지 거주 다이빙 강사 · PADI 인스트럭터',
   instructorPhoto: '',
   instructorCerts: 'PADI 오픈워터 스쿠버 인스트럭터\n응급처치(EFR) 강사',
   instructorBody:
-    '오키나와에 살며 매일 이 바다에 들어가는 다이빙 강사입니다. 여행사를 통한 재판매가 아니라, 처음 만나는 순간부터 물 밖으로 나오는 순간까지 제가 직접 함께합니다. (실제 강사 소개·경력을 채워 넣으세요.)'
+    '오키나와에 살며 매일 이 바다에 들어가는 다이빙 강사입니다. 여행사를 통한 재판매가 아니라, 처음 만나는 순간부터 물 밖으로 나오는 순간까지 제가 직접 함께합니다.'
 };
 
 /** site_content 값을 안전 파싱(실패 시 빈 값). */

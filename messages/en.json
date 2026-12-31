@@ -4,6 +4,7 @@
     "description": "Special tours to enjoy the sea of Okinawa: snorkeling, trial diving, fun diving, and PADI license courses. OKINITY is a local Okinawa dive shop guiding small-group, safety-first trips to the Blue Cave, Kerama and more."
   },
   "nav": {
+    "language": "Language",
     "home": "Home",
     "tour": "Tours",
     "more": "OKINITY News",
@@ -158,7 +159,7 @@
     "photoPremiumDesc": "Premium Photo gives you unlimited edited photos and video. You can add it right up until the tour starts.",
     "momentsMore": "See more on Instagram",
     "momentAlt": "Photo from {tour}",
-    "activitiesTitle": "Four ways to meet the sea",
+    "activitiesTitle": "Five ways to meet the sea",
     "activitiesIntro": "Dive deep, get certified, feel the catch, or float on the surface — swipe to choose.",
     "cardAlt": "{name} tour image",
     "tagline": {

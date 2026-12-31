@@ -245,7 +245,7 @@ export function BookingCard({ info, asked = [] }: { info: BookingInfo; asked?: A
             </fieldset>
           )}
 
-          <div className="cell">
+          <div className="cell" data-edit={info.times.length || !info.startNote ? 'go:times' : `tour/${info.slug}:#facts`}>
             <div className="field-label">{t('bookTimes')}</div>
             {info.times.length > 0 ? (
               <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2.5">
@@ -369,10 +369,13 @@ function DescLines({ text }: { text: string }) {
 /** 낚시 클래스 카드 — 배 사진·가격·설명. 고르면 카드가 노랑으로 바뀌고 예약 카드와 함께 움직인다. */
 export function TourClassCards({
   classes,
-  classPrices
+  classPrices,
+  priceEdit
 }: {
   classes: TourClasses;
   classPrices: Record<FishingClassKey, string> | null;
+  /** 어드민 "눌러서 고치기"의 이름표 — 배 설명은 네 투어가 함께 쓰지만 가격은 투어마다 다르다 */
+  priceEdit?: string;
 }) {
   const t = useTranslations('tourDetail');
   const { cls, setCls } = useBooking();
@@ -387,7 +390,7 @@ export function TourClassCards({
             )}
             <b>{k === 'middle' ? t('classMiddle') : t('classLuxury')}</b>
             {classPrices?.[k] && (
-              <span className="price">
+              <span className="price" data-edit={priceEdit}>
                 <PriceText value={classPrices[k]} />
               </span>
             )}

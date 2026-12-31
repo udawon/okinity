@@ -44,7 +44,13 @@ export default function SiteNav({ current, hasFaq, children }: { current: Locale
       const at = e.target as Node;
       if (!navRef.current?.contains(at) && !langRef.current?.contains(at)) close();
     };
-    const esc = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && close();
+    const esc = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      // 접히는 메뉴 안에 있던 초점은 연 단추로 돌려준다
+      const box = [navRef.current, langRef.current].find((b) => b?.contains(document.activeElement));
+      box?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus();
+      close();
+    };
     document.addEventListener('pointerdown', outside);
     document.addEventListener('keydown', esc);
     return () => {
@@ -168,7 +174,7 @@ export default function SiteNav({ current, hasFaq, children }: { current: Locale
 
       <div className="bar-side">
         <div ref={langRef} className="lang" {...around}>
-          <button className="lang-now" disabled={isPending} {...opener('lang')} aria-label={`언어 선택: ${LOCALE_LABELS[current]}`}>
+          <button className="lang-now" disabled={isPending} {...opener('lang')} aria-label={`${t('language')}: ${LOCALE_LABELS[current]}`}>
             {LOCALE_SHORT[current]}
           </button>
           <ul id={`${id}-lang`} className="drop" data-open={open === 'lang' || undefined} {...stay}>

@@ -59,6 +59,17 @@ function viewOf(task: NextTask, today: string, now: number): View {
     }
     case 'log': {
       const name = getTourCatalogEntry(task.slug)?.name ?? '투어';
+      if (task.draft)
+        return {
+          why: '써 둔 글이 있어요',
+          title: `${dayName(task.date, today)} 투어 기록, 올리기만 하면 돼요`,
+          facts: [name, monthDay(task.date)],
+          say: '한 번 읽어 보고 “공개”를 켜서 저장하면 끝이에요.',
+          href: `/admin/blog/${task.draft}`,
+          go: '이어서 올리기',
+          line: `${dayName(task.date, today)} ${name} 기록 올리기`,
+          hint: '써 둔 글'
+        };
       return {
         why: '아직 기록이 없어요',
         title: `${dayName(task.date, today)} 다녀온 투어, 사진 몇 장이면 돼요`,
@@ -135,7 +146,7 @@ export default async function AdminTodayPage() {
   ]);
   const settlements = parseSettlementMap(map[CONTENT_KEYS.inquirySettlement]);
   const times = parseTourTimes(map[CONTENT_KEYS.tourTimes]);
-  const posts = publishedSorted(parseBlogItems(map[CONTENT_KEYS.blog]?.items));
+  const posts = parseBlogItems(map[CONTENT_KEYS.blog]?.items);
   const answered = liveFaq(parseFaq(map[FAQ_KEY])).map((i) => i.question);
 
   const site = siteChecks({
@@ -150,7 +161,7 @@ export default async function AdminTodayPage() {
         times: times[t.slug] ?? []
       };
     }),
-    lastBlogDate: posts[0]?.date ?? null,
+    lastBlogDate: publishedSorted(posts)[0]?.date ?? null,
     today
   });
   const tasks = nextTasks({ today, hour, inquiries, settlements, posts, checks: geo.checks, answered, site });
@@ -160,7 +171,7 @@ export default async function AdminTodayPage() {
 
   return (
     <AdminShell title={shortDate(today)} tall>
-      {first ? <Now view={first.view}>{first.task.kind === 'inquiry' && <InquiryAnswer {...first.task.inquiry} />}</Now> : <Rest />}
+      {first ? <Now view={first.view}>{first.task.kind === 'inquiry' && <InquiryAnswer key={first.task.inquiry.id} {...first.task.inquiry} />}</Now> : <Rest />}
 
       <div className="pair after">
         <section>

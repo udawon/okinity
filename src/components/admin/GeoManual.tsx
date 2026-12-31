@@ -96,7 +96,7 @@ export default function GeoManual({ open }: { open: boolean }) {
       <p className={h}>7. 결과 보는 법</p>
       <p className={li}>
         위 <b>월별</b> 표의 숫자는 &ldquo;언급 · 출처 · 추천 / 물어본 질문 수&rdquo;입니다. 달마다 언급·출처가 늘면 GEO
-        작업이 효과를 내고 있다는 뜻이에요. 질문별 표에서 마우스를 올리면 메모가 보입니다.
+        작업이 효과를 내고 있다는 뜻이에요. 질문별 결과는 월별 표 아래에 있어요.
       </p>
     </details>
   );

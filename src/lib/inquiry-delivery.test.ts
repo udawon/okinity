@@ -83,4 +83,7 @@ describe('isDryRun — 시안에서 눌러 본 예약은 실제 기록에 남기
     expect(isDryRun({})).toBe(false);
     expect(isDryRun({ INQUIRY_DRY_RUN: '0' })).toBe(false);
   });
+  it('운영에 시험용 값이 잘못 들어가도 실제 접수 — 손님 문의가 조용히 사라지지 않는다', () => {
+    expect(isDryRun({ VERCEL_ENV: 'production', INQUIRY_DRY_RUN: '1' })).toBe(false);
+  });
 });

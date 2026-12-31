@@ -15,6 +15,6 @@ export async function GET() {
     tours: toursOf(i)
   }));
   // 연습판은 브라우저마다 답이 다르다 — 나눠 쓰는 캐시에 두지 않는다
-  const cache = practiceMode() ? 'no-store' : 'public, s-maxage=60, stale-while-revalidate=600';
+  const cache = practiceMode() ? 'no-store' : 'public, s-maxage=60, stale-while-revalidate=60';
   return NextResponse.json({ items, ai: askAiReady() }, { headers: { 'Cache-Control': cache } });
 }

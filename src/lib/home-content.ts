@@ -91,11 +91,16 @@ export function nonEmpty(s: string | undefined | null): string | undefined {
 }
 
 /**
- * "옆으로 넘겨서 골라보세요" 류의 안내 — 예전 홈의 가로 카드에서만 맞던 글이다.
- * 새 홈은 다섯 줄을 눌러 펼치므로 이 안내는 보이지 않게 한다(저장된 글은 그대로 둔다).
+ * "옆으로 넘겨서 골라보세요" 류의 안내를 뺀 글 — 예전 홈의 가로 카드에서만 맞던 말이다.
+ * 새 홈은 다섯 줄을 눌러 펼치므로 그 문장만 보이지 않게 한다(저장된 글은 그대로 둔다).
  */
-export function isSwipeHint(text: string): boolean {
-  return /옆으로\s*넘|swipe|スワイプ/i.test(text);
+export function withoutSwipeHint(text: string): string {
+  const keep = (s: string) => s.trim() && !/옆으로\s*(넘|밀)|swipe|slide (sideways|left|right)|スワイプ|横にスライド/i.test(s);
+  return text
+    .split('\n')
+    .map((line) => line.split(/(?<=[.!?])(?=\s)|(?<=。)/).filter(keep).join('').trim())
+    .filter(Boolean)
+    .join('\n');
 }
 
 /**

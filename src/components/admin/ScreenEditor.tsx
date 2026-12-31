@@ -341,15 +341,16 @@ function Panel({
 
   if (field.kind === 'part')
     return (
-      <div onInput={onDirty}>
+      <div>
         <div className="flex items-center justify-between gap-3">
           <h2 className="q">{field.label}</h2>
           <button type="button" className="act2 quiet" onClick={onClose}>
             닫기
           </button>
         </div>
-        <div className="mt-3">
-          <TourEditor slug={field.slug} detail={data!.detail!} only={field.part} onSaved={() => onSaved()} />
+        {/* 글은 적을 때, 사진 순서·빼기·고르기는 단추를 누를 때 바뀐 것으로 본다 */}
+        <div className="mt-3" onInput={onDirty} onClick={(e) => (e.target as Element).closest('button') && onDirty()}>
+          <TourEditor slug={field.slug} detail={data!.detail!} only={field.part} onSaved={onSaved} />
         </div>
       </div>
     );
@@ -416,7 +417,8 @@ function Panel({
               </select>
             </label>
           )}
-          {value && (field.moment || field.key === 'hero' || field.key === 'home_tours') && (
+          {/* 투어 띠에는 되돌릴 처음 사진이 없다(자리만 잡아 둔 그림) */}
+          {value && (field.moment || field.key === 'hero') && (
             <button
               type="button"
               className="act2 quiet mt-4"

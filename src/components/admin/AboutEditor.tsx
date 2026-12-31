@@ -24,7 +24,6 @@ export default function AboutEditor({
   disabled?: boolean;
 }) {
   const router = useRouter();
-  const [eyebrow, setEyebrow] = useState(defaults.eyebrow);
   const [title, setTitle] = useState(defaults.title);
   const [intro, setIntro] = useState(defaults.intro);
   const [heroImage, setHeroImage] = useState(defaults.heroImage);
@@ -49,7 +48,7 @@ export default function AboutEditor({
     setSaving(true);
     const res = await safeAction(() => saveAbout(
       {
-        eyebrow,
+        eyebrow: defaults.eyebrow, // 새 화면에는 없는 칸 — 저장된 값만 그대로 지킨다
         title,
         intro,
         heroImage,
@@ -77,18 +76,6 @@ export default function AboutEditor({
       <div className={cardCls}>
         <h3 className="mb-3 text-sm font-bold text-ink">상단 소개</h3>
         <div>
-          <label className={labelCls} htmlFor="ab-eyebrow">
-            제목 위 작은 글
-          </label>
-          <input
-            id="ab-eyebrow"
-            value={eyebrow}
-            onChange={(e) => setEyebrow(e.target.value)}
-            disabled={disabled}
-            className={inputCls}
-          />
-        </div>
-        <div className="mt-4">
           <label className={labelCls} htmlFor="ab-title">
             제목
           </label>

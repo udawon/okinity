@@ -149,8 +149,8 @@ export default async function TourDetailPage({
   const bodySections = parsed.sections.filter((s) => !sectionCoveredByNotice(s.title, active));
   const mainSections = bodySections.filter((s) => !isRuleSection(s.title));
   const rules = [
-    ...active.map((id) => ({ title: notices![id].title, blocks: flattenBody(parseTourBody(notices![id].body)) })),
-    ...bodySections.filter((s) => isRuleSection(s.title))
+    ...active.map((id) => ({ title: notices![id].title, blocks: flattenBody(parseTourBody(notices![id].body)), edit: 'go:notices' })),
+    ...bodySections.filter((s) => isRuleSection(s.title)).map((s) => ({ ...s, edit: `tour/${slug}:#body` }))
   ];
 
   // 어드민이 답을 올린 물음 — 한국어만(lib/faq). 카카오톡 단추 바로 위에 놓는다. 전체는 /ko/faq
@@ -167,11 +167,12 @@ export default async function TourDetailPage({
         age && { label: t('factAge'), value: age },
         (times.length || detail.startNote) && {
           label: t('factStart'),
-          value: times.length ? times.join(' · ') : detail.startNote
+          value: times.length ? times.join(' · ') : detail.startNote,
+          edit: times.length ? 'go:times' : undefined
         },
         detail.people && { label: t('factPeople'), value: detail.people },
         // 장수는 적지 않고 모든 투어가 "포함"으로 같다(2026-12-31 원님)
-        hasFreePhotos(base.included) && { label: t('factPhotos'), value: t('photoIncluded') }
+        hasFreePhotos(base.included) && { label: t('factPhotos'), value: t('photoIncluded'), edit: `tour/${slug}:#included` }
       ].filter(Boolean) as TourFact[])
     : [];
 
@@ -259,7 +260,7 @@ export default async function TourDetailPage({
               <>
                 <SectionTitle id="class">{t('classPick')}</SectionTitle>
                 <div data-edit="go:classes">
-                  <TourClassCards classes={fishingClasses} classPrices={booking.classPrices} />
+                  <TourClassCards classes={fishingClasses} classPrices={booking.classPrices} priceEdit={`tour/${slug}:#price`} />
                 </div>
               </>
             )}
@@ -308,9 +309,9 @@ export default async function TourDetailPage({
             {rules.length > 0 && (
               <>
                 <SectionTitle id="rules">{t('rulesTitle')}</SectionTitle>
-                <div className="rules" data-panel data-edit="go:notices">
+                <div className="rules" data-panel>
                   {rules.map((r, i) => (
-                    <details key={`${i}-${r.title}`} open={i === 0} className="group">
+                    <details key={`${i}-${r.title}`} open={i === 0} className="group" data-edit={r.edit}>
                       <summary>
                         {r.title}
                         <Icon name="chevron" className="h-6 w-6 shrink-0 transition-transform group-open:rotate-180" strokeWidth={2.6} />

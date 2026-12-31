@@ -1,6 +1,7 @@
 import 'server-only';
 import {
   getSiteContentMap,
+  readForEdit,
   setSiteContent,
   localizedContentKey,
   CONTENT_KEYS,
@@ -104,7 +105,11 @@ export async function syncTranslations(item: Pick<SyncItem, 'kind' | 'key'>): Pr
 async function runSync(item: Pick<SyncItem, 'kind' | 'key'>): Promise<SyncOutcome['langs']> {
   const map = await getSiteContentMap(syncKeys(item.key));
   const ko = map[item.key];
-  if (!ko) return [];
+  if (!ko) {
+    // 읽기가 실패해도 빈 값이 온다 — 저장본이 있는데 못 읽은 것이면 "맞췄습니다"라고 하지 않는다
+    if (await readForEdit(item.key)) throw new Error('저장된 글을 다시 읽지 못함');
+    return [];
+  }
   const paths = SYNC_PATHS[item.kind];
   const koTexts = textEntries(ko, paths);
   const deadline = Date.now() + 50_000; // 관리 페이지 maxDuration(60초) 안에서 끝낸다

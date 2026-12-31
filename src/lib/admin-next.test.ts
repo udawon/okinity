@@ -54,6 +54,13 @@ describe('지금 할 일 — 새 문의 → 투어 기록 → 빠진 질문', ()
 
 describe('투어 기록', () => {
   const toured = inquiry({ status: 'confirmed', date: '2026-12-28', people: 3, product: '스노클링 · 푸른동굴 스노클링' });
+  it('"나중에"로 둔 글이 있으면 새로 쓰라고 하지 않고 그 글을 이어서 올리게 한다', () => {
+    const draft = post({ id: 'b-later', tourSlug: 'blue-cave-snorkeling', published: false });
+    const [task] = nextTasks({ ...base, inquiries: [toured], posts: [draft] });
+    expect(task).toMatchObject({ kind: 'log', slug: 'blue-cave-snorkeling', draft: 'b-later' });
+    // 같은 투어를 이미 올렸으면 남은 초안은 할 일이 아니다
+    expect(kinds({ inquiries: [toured], posts: [draft, post({ tourSlug: 'blue-cave-snorkeling' })] })).not.toContain('log');
+  });
   it('다녀온 투어에 글이 없으면 할 일, 있으면 아니다', () => {
     expect(kinds({ inquiries: [toured] })).toContain('log');
     expect(kinds({ inquiries: [toured], posts: [post({ tourSlug: 'blue-cave-snorkeling' })] })).not.toContain('log');

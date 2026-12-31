@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { firstBookableMonth, type ScheduleItem } from './schedule-range';
+import { dayRuns, firstBookableMonth, type ScheduleItem } from './schedule-range';
 
 const blocked = (date: string, endDate?: string): ScheduleItem => ({ date, endDate, program: '휴무', status: 'blocked' }) as ScheduleItem;
 
@@ -20,5 +20,14 @@ describe('firstBookableMonth — 달력이 처음 열릴 달', () => {
   it('1년 내내 막혀 있으면 이달에 머문다', () => {
     const items = [blocked('2026-12-01', '2027-11-30'), blocked('2027-12-01', '2028-11-29')];
     expect(firstBookableMonth('2026-12-26', items)).toBe('2026-12');
+  });
+});
+
+describe('dayRuns — 달력 아래에 적는 날짜', () => {
+  it('이어지는 날은 묶고 떨어진 날은 따로', () => {
+    expect(dayRuns([3, 4, 5, 9])).toBe('3–5, 9');
+    expect(dayRuns([1, 2, 30, 31])).toBe('1–2, 30–31');
+    expect(dayRuns([7])).toBe('7');
+    expect(dayRuns([])).toBe('');
   });
 });

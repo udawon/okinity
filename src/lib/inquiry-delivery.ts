@@ -15,9 +15,10 @@ export type EmailResult = 'sent' | 'skipped' | 'failed';
 /**
  * 시험 접수 — 시안(Vercel Preview)이나 INQUIRY_DRY_RUN=1 로 띄운 서버에서는 검사만 하고 저장·메일을 하지 않는다.
  * 시안도 운영 DB 를 읽기 때문에, 눌러 보는 예약이 실제 예약 목록·알림 메일에 섞이지 않게 막는다.
- * 값이 비어 있으면 실제 접수로 본다(진짜 문의를 잃는 쪽으로 틀리지 않게).
+ * 값이 비어 있거나 운영 사이트면 언제나 실제 접수로 본다(진짜 문의를 잃는 쪽으로 틀리지 않게).
  */
 export function isDryRun(env: Record<string, string | undefined>): boolean {
+  if (env.VERCEL_ENV === 'production') return false;
   return env.VERCEL_ENV === 'preview' || env.INQUIRY_DRY_RUN === '1';
 }
 

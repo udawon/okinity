@@ -20,12 +20,16 @@ export type OpenedField = { value?: string; tour?: string; detail?: TourDetail; 
 /** 읽을 수 없는 저장본은 빈 값으로 보인다 — 그 위에 한 칸을 저장하면 나머지 글이 사라지므로 멈춘다 */
 const UNREADABLE = '저장된 글의 모양이 달라 여기서는 고칠 수 없어요. 고치지 않고 그대로 두었어요.';
 
+function tourFor(slug: string, raw: Json | null): TourDetail {
+  if (raw && !TourDetailSchema.safeParse(raw).success) throw new Error(UNREADABLE);
+  return resolveTourDetail(slug, raw);
+}
+
 /** 저장본(없으면 지금 손님에게 보이는 기본값)을 그 화면의 모양으로 */
 async function docFor(key: string): Promise<Json> {
   const raw = await readForEdit(key);
   if (key.startsWith('tour:')) {
-    if (raw && !TourDetailSchema.safeParse(raw).success) throw new Error(UNREADABLE);
-    const detail = resolveTourDetail(key.slice(5), raw);
+    const detail = tourFor(key.slice(5), raw);
     return { ...detail, images: tourImages(detail) };
   }
   if (key === CONTENT_KEYS.about) {
@@ -48,7 +52,7 @@ export async function openField(id: string): Promise<OpenedField> {
   const f = screenField(id);
   if (!f || f.kind === 'go') return { error: '여기서는 고칠 수 없는 곳이에요.' };
   try {
-    if (f.kind === 'part') return { detail: resolveTourDetail(f.slug, await readForEdit(CONTENT_KEYS.tour(f.slug))) };
+    if (f.kind === 'part') return { detail: tourFor(f.slug, await readForEdit(CONTENT_KEYS.tour(f.slug))) };
     const doc = await docFor(f.key);
     const at = getAt(doc, realPath(f.key, doc, f.path));
     const tour = f.kind === 'photo' && f.moment ? getAt(doc, ['photos', f.moment, 'tour']) : undefined;

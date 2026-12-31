@@ -129,7 +129,7 @@ export default async function AdminContentPage() {
             <TestimonialsForm defaults={testimonialDefaults} defaultTitle={testimonialOv.sectionTitle} disabled={!enabled} />
           </Part>
         </div>
-        <p className="note mt-6">저장하면 영어와 일본어도 함께 번역돼요. 비운 칸에는 처음 글과 사진이 보여요.</p>
+        <p className="note mt-6">저장하면 영어와 일본어도 함께 번역돼요(후기는 한국어 홈에만 보여서 번역하지 않아요). 따로 적혀 있지 않으면 비운 칸에는 처음 글과 사진이 보여요.</p>
       </div>
     </AdminShell>
   );

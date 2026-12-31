@@ -15,7 +15,7 @@
 @font-face{font-family:Dial;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-700.woff2) format('woff2')}
 
 :root {
-  --font-sans: Paperlogy, PaperlogyMore, 'Hiragino Sans', 'Noto Sans JP', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-sans: Paperlogy, PaperlogyMore, 'Hiragino Sans', 'Yu Gothic UI', Meiryo, 'Noto Sans JP', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   --font-title: Title, TitleMore, var(--font-sans);
   --font-serif: var(--font-title); /* globals.css·tailwind 의 제목 글꼴 이름 */
   --rub: #06182b;
@@ -1372,6 +1372,26 @@ h2.on-water {
   box-shadow: inset 0 0 0 1.5px #fff;
   border-radius: 3px;
   padding: 2px 4px;
+}
+.cal-list {
+  margin-top: 14px;
+  display: grid;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.cal-list li {
+  display: flex;
+  gap: 12px;
+}
+.cal-list b {
+  flex-shrink: 0;
+  min-width: 3em;
+  font-weight: 800;
+}
+.cal-list small {
+  font-size: 14px;
+  color: var(--fog);
 }
 .cal-days button.day[aria-pressed='true'] {
   background: var(--fin);

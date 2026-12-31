@@ -104,3 +104,14 @@ export function firstBookableMonth(todayKey: string, items: ScheduleItem[]): str
   for (let i = 0; i < 366; i++, key = addDay(key)) if (!blocked.has(key)) return key.slice(0, 7);
   return todayKey.slice(0, 7);
 }
+
+/** 그 달의 날짜(오름차순)를 이어지는 것끼리 묶어 적는다 — [3,4,5,9] → "3–5, 9" */
+export function dayRuns(days: number[]): string {
+  const runs: [number, number][] = [];
+  for (const d of days) {
+    const last = runs.at(-1);
+    if (last && d === last[1] + 1) last[1] = d;
+    else runs.push([d, d]);
+  }
+  return runs.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(', ');
+}

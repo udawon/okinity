@@ -17,6 +17,7 @@ import { isRuleSection, parseTourBody } from '@/lib/tour-body';
 import { TOUR_NOTICE_IDS, type TourNoticeId } from '@/lib/tour-notices';
 import { newOptionKey, type TourOption } from '@/lib/tour-options';
 import type { TourPart } from '@/lib/screen-fields';
+import type { SyncOutcome } from '@/lib/content-sync';
 import MediaInput from './MediaInput';
 import { useSaveStatus, SaveStatusBadge } from './save-status';
 import { safeAction } from '@/lib/safe-action';
@@ -72,7 +73,7 @@ export default function TourEditor({
   lang?: string;
   /** 이 구역만 보이기 — "눌러서 고치기"에서 누른 곳. 나머지 값은 그대로 저장된다. */
   only?: TourPart;
-  onSaved?: () => void;
+  onSaved?: (sync?: SyncOutcome) => void;
   disabled?: boolean;
 }) {
   const router = useRouter();
@@ -219,7 +220,7 @@ export default function TourEditor({
     else {
       showSaved('저장되었습니다.', res.sync);
       router.refresh();
-      onSaved?.();
+      onSaved?.(res.sync);
     }
   }
 

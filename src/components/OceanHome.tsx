@@ -7,7 +7,7 @@ import { TOUR_NAME_NAV_KEY } from '@/lib/tour';
 import { sharedPhotoCount, type TourBrief } from '@/lib/tour-brief';
 import type { BlogPost } from '@/lib/blog';
 import type { HomeTestimonials, HomeAssurances, HomeTourCopy } from '@/lib/home-content';
-import { isSwipeHint } from '@/lib/home-content';
+import { withoutSwipeHint } from '@/lib/home-content';
 import type { HomeMoments } from '@/lib/home-moments';
 import type { ScheduleItem } from '@/lib/content';
 import type { GoogleReviewsData } from '@/lib/google-reviews';
@@ -154,7 +154,7 @@ function Tours({
       <Head
         title={(copy?.sectionTitle?.trim() || t('activitiesTitle')).replace(/ +\n/g, '\n')}
         // "옆으로 넘겨서…"는 예전 카드 방식 안내라 새 화면에서는 보이지 않게 한다
-        intro={isSwipeHint(intro) ? undefined : intro}
+        intro={withoutSwipeHint(intro) || undefined}
         edit={['card:sectionTitle', 'card:sectionIntro']}
       />
       <TourBelt rows={rows} />

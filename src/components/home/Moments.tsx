@@ -40,7 +40,7 @@ export default function Moments({ free, data }: { free: FreePhotos; data?: HomeM
     const alt = t('momentAlt', { tour: nameOf(tour) });
     return (
       <figure key={m.id} className={`m ${m.id}${own ? ' own' : ''}`} data-edit={`moments:photos.${m.id}.url`}>
-        <button type="button" data-panel onClick={() => setOpen(i)} aria-label={tGallery('galleryOpenNth', { num: i + 1 })}>
+        <button type="button" data-panel onClick={() => setOpen(i)} aria-label={`${alt}. ${tGallery('galleryOpenNth', { num: i + 1 })}`}>
           {own ? (
             <Photo src={own} alt={alt} sizes={sizes} width={m.w} height={m.h} loading="lazy" decoding="async" />
           ) : (
@@ -78,7 +78,7 @@ export default function Moments({ free, data }: { free: FreePhotos; data?: HomeM
       <div className="promise on-water">
         <dl>
           {free && (
-            <div>
+            <div data-edit="go:photos">
               <dt>{t('photoFreeTitle', { n: free.count })}</dt>
               <dd>{t('photoFreeDesc', { tours: free.tours })}</dd>
             </div>

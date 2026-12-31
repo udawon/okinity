@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { ScheduleItem } from '@/lib/content';
-import { firstBookableMonth, scheduleItemDates } from '@/lib/schedule-range';
+import { dayRuns, firstBookableMonth, scheduleItemDates } from '@/lib/schedule-range';
 import { okinawaTodayKey } from '@/lib/okinawa-date';
 
 type Status = ScheduleItem['status'];
@@ -13,6 +13,9 @@ const weekdayLabels = (locale: string) =>
   Array.from({ length: 7 }, (_, i) =>
     new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, 7 + i))
   );
+
+/** 날짜 뒤에 붙이는 말 — 영어는 붙이지 않는다 */
+const DAY_UNIT: Record<string, string> = { ko: '일', ja: '日' };
 
 const ymKey = (y: number, m: number) => `${y}-${String(m + 1).padStart(2, '0')}`;
 
@@ -91,6 +94,19 @@ export default function ScheduleCalendar({
     ...Array.from({ length: firstWeekday }, () => null),
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1)
   ];
+
+  // 휴대폰 칸은 좁아 이름이 들어가지 않는다 — 달력 아래에 그 달의 남은 일정을 한 줄씩. 같은 일정은 날짜를 모은다.
+  const monthList = new Map<string, { status: Status; label: string; days: number[] }>();
+  for (let day = 1; day <= daysInMonth; day++) {
+    const key = `${ymKey(y, m)}-${String(day).padStart(2, '0')}`;
+    if (key < todayKey) continue;
+    for (const e of byDate.get(key) ?? []) {
+      const label = displayLabel(e);
+      const id = `${e.status}|${label}`;
+      const row = monthList.get(id) ?? monthList.set(id, { status: e.status, label, days: [] }).get(id)!;
+      if (row.days.at(-1) !== day) row.days.push(day);
+    }
+  }
 
   const dateKey = (day: number) => ymKey(y, m) + '-' + String(day).padStart(2, '0');
 
@@ -196,6 +212,23 @@ export default function ScheduleCalendar({
           );
         })}
       </div>
+
+      {monthList.size > 0 && (
+        <ul className="cal-list min-[861px]:hidden">
+          {[...monthList.values()].map((r) => (
+            <li key={`${r.status}${r.label}`}>
+              <b>
+                {dayRuns(r.days)}
+                {DAY_UNIT[locale]}
+              </b>
+              <span>
+                {r.label}
+                {r.status === 'blocked' && r.label !== statusLabel.blocked && <small> · {statusLabel.blocked}</small>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {/* 범례 — 구분 3종(투어·프로그램/특별 일정/예약 불가). 텍스트는 입력한 그대로 표시된다. */}
       <div className="mt-3.5 flex flex-wrap gap-x-5 gap-y-1.5 text-[14px] text-fog">

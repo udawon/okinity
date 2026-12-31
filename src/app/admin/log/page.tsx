@@ -29,7 +29,7 @@ export default async function AdminLogPage({
     inquiries,
     settlements: parseSettlementMap(map[CONTENT_KEYS.inquirySettlement]),
     posts: parseBlogItems(map[CONTENT_KEYS.blog]?.items)
-  });
+  }).filter((t) => !t.draft); // 써 둔 글이 있는 투어는 첫 화면에서 그 글로 이어진다
   const asked = date && /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= today && tour && getTourCatalogEntry(tour) ? { date, slug: tour } : null;
   const start = asked ?? (tours[0] ? { date: tours[0].date, slug: tours[0].slug } : { date: today, slug: '' });
 

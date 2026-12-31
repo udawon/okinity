@@ -66,7 +66,7 @@ export default function TourCopyForm({
           <textarea
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="비우면 네 가지 방법으로 만나는 바다"
+            placeholder="비우면 다섯 가지 방법으로 만나는 바다"
             disabled={disabled}
             rows={2}
             className={`mt-1 ${textareaCls}`}
@@ -79,7 +79,7 @@ export default function TourCopyForm({
           <textarea
             value={intro}
             onChange={(e) => setIntro(e.target.value)}
-            placeholder="비우면 처음 글"
+            placeholder="비우면 안 보여요"
             disabled={disabled}
             rows={2}
             className={`mt-1 ${textareaCls}`}

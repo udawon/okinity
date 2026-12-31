@@ -25,6 +25,7 @@ export type ScreenField =
   | { kind: 'go'; href: string; label: string; why: string };
 
 const EMPTY_NOTE = '비우고 저장하면 처음 글로 돌아가요.';
+const GONE_NOTE = '비우고 저장하면 안 보여요.';
 
 const text = (key: string, path: Path, label: string, lines = false, max = 200, note?: string): ScreenField => ({ kind: 'text', key, path, label, lines, max, note });
 
@@ -59,6 +60,7 @@ const GO: Record<string, [string, string, string]> = {
   schedule: ['/admin/schedule', '예약 달력', '날짜와 쉬는 날은 “일정 · 쉬는 날”에서 바꿔요.'],
   badges: ['/admin/content#hero', '첫 화면 강조 글', '세 개가 한 묶음이라 “홈”의 첫 화면에서 함께 고쳐요.'],
   times: ['/admin/tour-times', '출발 시간', '출발 시간은 투어마다 “출발 시간”에서 정해요.'],
+  photos: ['/admin/tours', '무료 사진 장수', '투어마다 “포함 사항”에 적은 무료 수중사진 장수에서 저절로 나와요. 그 투어를 열어 바꿔요.'],
   reviews: ['/admin/content#reviews', '손님 후기', '구글 지도에 손님이 쓴 후기라 여기서 고칠 수 없어요. 후기를 불러오지 못할 때 대신 보일 글만 적을 수 있어요.'],
   notices: ['/admin/tour-notices', '환불 · 안전 안내', '모든 투어에 함께 쓰는 글이라 한 곳에서 고쳐요. 고치면 모든 투어에서 바뀌어요.'],
   classes: ['/admin/tours/trial-fishing-4h', '낚시 배', '낚시 투어 네 개가 함께 쓰는 글이에요. 투어 상세 맨 아래에서 고쳐요.'],
@@ -104,7 +106,7 @@ export function screenField(id: string): ScreenField | null {
     case 'hero': {
       if (rest === 'mediaUrl') return { kind: 'photo', key: 'hero', path: ['mediaUrl'], label: '첫 화면 바다', prefix: 'hero', video: true, note: '지금은 거북이 영상이에요. 바꾸면 올린 사진이나 영상이 화면을 채워요.' };
       const f = own(HERO, rest);
-      return f ? text('hero', [rest], f[0], f[1], 200, EMPTY_NOTE) : null;
+      return f ? text('hero', [rest], f[0], f[1], 200, rest === 'eyebrow' ? GONE_NOTE : EMPTY_NOTE) : null;
     }
     case 'belt': {
       if (path.length !== 2 || path[0] !== 'images' || !ACTIVITIES.some((a) => a.id === path[1])) return null;
@@ -112,7 +114,7 @@ export function screenField(id: string): ScreenField | null {
     }
     case 'card': {
       if (rest === 'sectionTitle') return text(HOME_CONTENT_KEYS.tourCopy, path, '투어 구역 제목', true, 200, EMPTY_NOTE);
-      if (rest === 'sectionIntro') return text(HOME_CONTENT_KEYS.tourCopy, path, '투어 구역 소개', true, 300, EMPTY_NOTE);
+      if (rest === 'sectionIntro') return text(HOME_CONTENT_KEYS.tourCopy, path, '투어 구역 소개', true, 300, GONE_NOTE);
       const f = own(CARD, path[2] ?? '');
       if (path.length !== 3 || path[0] !== 'cards' || !f || !ACTIVITIES.some((a) => a.id === path[1])) return null;
       return text(HOME_CONTENT_KEYS.tourCopy, path, f[0], f[1], 300, EMPTY_NOTE);

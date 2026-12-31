@@ -91,6 +91,18 @@ export function logSource(log: TourLog): string {
   return `${logTitle(log)}\n${logText(log)}`;
 }
 
+type Sent = { url: string; poster?: string };
+/**
+ * 고른 사진 가운데 다 올라간 것만, 고른 순서대로. sent 는 올리기가 끝난 사진을 따로 적어 둔 것 —
+ * 마저 올라가기를 기다렸다 저장할 때 화면의 목록은 누르던 순간의 것이라 그것만 보면 사진이 빠진다.
+ */
+export function sentPhotos(shots: (Sent & { key: string; kind: 'image' | 'video' })[], sent: ReadonlyMap<string, Sent>): TourLog['photos'] {
+  return shots.flatMap(({ key, kind, url, poster }) => {
+    const done = url ? { url, poster } : sent.get(key);
+    return done ? [{ url: done.url, ...(done.poster ? { poster: done.poster } : {}), kind }] : [];
+  });
+}
+
 /** 확인을 마친 기록 → 블로그 글. 사진은 고른 순서대로, 첫 사진이 대표. */
 export function logPost(id: string, log: TourLog, title: string, text: string, published: boolean): BlogPost {
   const cover = log.photos.find((p) => p.kind === 'image')?.url ?? log.photos.find((p) => p.poster)?.poster ?? '';

@@ -106,7 +106,7 @@ export default function HeroForm({
           id="hero-eyebrow"
           name="eyebrow"
           defaultValue={defaults.eyebrow}
-          placeholder="비우면 처음 글"
+          placeholder="비우면 안 보여요"
           disabled={disabled}
           className={inputCls}
         />

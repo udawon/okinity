@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOG_MET, LOG_PLACES, LOG_SIGHTS, LOG_WAVES, emptyLog, logPost, logSource, logText, logTitle, type TourLog } from './tour-log';
+import { LOG_MET, LOG_PLACES, LOG_SIGHTS, LOG_WAVES, emptyLog, logPost, logSource, logText, logTitle, sentPhotos, type TourLog } from './tour-log';
 import { unknownFacts } from './fact-guard';
 import { postTourSlug } from './blog';
 
@@ -41,5 +41,20 @@ describe('올릴 글', () => {
     expect(postTourSlug(post)).toBe('blue-cave-snorkeling');
     expect(post).toMatchObject({ id: 'b-1-a', date: '2026-12-28', published: true, thumbnail: 'a.webp' });
     expect(post.blocks.map((b) => b.type)).toEqual(['text', 'video', 'image']);
+  });
+});
+
+describe('sentPhotos — 올리는 중에 "올리기"를 눌러도 사진이 빠지지 않는다', () => {
+  const shot = (key: string, url = '', kind: 'image' | 'video' = 'image') => ({ key, url, kind });
+  it('기다리는 사이에 올라간 사진도 고른 순서대로 싣는다', () => {
+    const sent = new Map([['b', { url: '/b.webp' }], ['c', { url: '/c.mp4', poster: '/c.webp' }]]);
+    expect(sentPhotos([shot('a', '/a.webp'), shot('b'), shot('c', '', 'video')], sent)).toEqual([
+      { url: '/a.webp', kind: 'image' },
+      { url: '/b.webp', kind: 'image' },
+      { url: '/c.mp4', poster: '/c.webp', kind: 'video' }
+    ]);
+  });
+  it('끝내 못 올린 사진은 빈자리로 싣지 않는다', () => {
+    expect(sentPhotos([shot('a'), shot('b', '/b.webp')], new Map())).toEqual([{ url: '/b.webp', kind: 'image' }]);
   });
 });
