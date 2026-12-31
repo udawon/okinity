@@ -129,7 +129,7 @@ export function readAnswer(data: unknown, lines: GroundLine[], question: string,
 
   const picked = lines.filter((l) => (v.lines as unknown[]).includes(l.id));
   if (!picked.length || !rightTour(answer, picked, lines, tour)) return null;
-  const source = sourceOf(picked, question);
+  const source = sourceOf(picked, question, lines);
   const parts = answer.match(/[^.!?]+(?:[.!?]+|$)\s*/g) ?? [answer];
   const bad = parts.findIndex((p, i) => strayWords(p, source, question).length > 0 || (i > 0 && mostlyNew(p, source)));
   if (bad < 0) return answer;
@@ -150,11 +150,11 @@ const CAUTION = /다만|단,|하지만|그러나|대신|주의|반드시|꼭|불
 /** 손님이 말한 숫자 — "4살", "3시" */
 const heard = (question: string): string[] => question.match(/\d+\s?[가-힣]?/g) ?? [];
 
-function sourceOf(picked: GroundLine[], question: string): string {
+function sourceOf(picked: GroundLine[], question: string, lines: GroundLine[]): string {
   // 손님이 말한 숫자("4살")를 되말하는 것은 지어낸 것이 아니다. 손님이 말한 약속("무료죠?")은 근거가 되지 않는다
   const text = picked.map((l) => `${l.tours.join(', ')} ${l.text}`);
-  // 한국어로 진행한다고 적혀 있으면 "일본어를 못하셔도 괜찮아요"는 같은 말이다
-  const speaks = text.some((t) => t.includes('한국어')) ? ['일본어 못해도'] : [];
+  // 사이트에 한국어로 진행한다고 적혀 있으면 "일본어를 못하셔도 괜찮아요"는 같은 말이다
+  const speaks = lines.some((l) => l.text.includes('한국어')) ? ['일본어 못해도'] : [];
   return ['오키니티', ...text, ...heard(question), ...speaks].join('\n');
 }
 

@@ -26,6 +26,9 @@ describe('matchAsk — 손님 말로 물어도 올려 둔 답을 찾는다', () 
     ['렌터카로 가도 되나요', '주차할 수 있나요?'],
     ['임산부도 가능한가요', '임신 중이거나 지병이 있어도 할 수 있나요?'],
     ['천식이 있는데 괜찮을까요', '임신 중이거나 지병이 있어도 할 수 있나요?'],
+    ['일본어 못해도 되나요', '일본어를 못해도 괜찮나요?'],
+    ['한국어로 진행하나요?', '일본어를 못해도 괜찮나요?'],
+    ['전날 술 마셔도 되나요?', '투어 전날 술을 마셔도 되나요?'],
     ['예약금은 언제 돌려받아요?', '예약금은 언제 돌려받나요?'],
     ['예약금 언제 환불돼요', '예약금은 언제 돌려받나요?'],
     ['환불 규정이 어떻게 돼요', '취소하면 예약금은 얼마나 돌려받나요?'],
@@ -150,6 +153,9 @@ describe('matchAsk — 요금과 날짜는 볼 수 있는 화면으로', () => {
     expect(matchAsk('체험다이빙은 몇 시 출발이에요?', items).kind).not.toBe('answer');
     expect(matchAsk('자격증 유효기간 있어요?', items).kind).not.toBe('answer');
     expect(matchAsk('무서우면 중간에 그만둬도 돼요?', items).kind).not.toBe('answer');
+    expect(matchAsk('담배 피워도 되나요?', items).kind).not.toBe('answer');
+    // 배에서 마시는 것은 다른 이야기다
+    expect(matchAsk('배에서 맥주 마셔도 되나요?', items, 'trial-fishing-4h').kind).not.toBe('answer');
     // 김이 서리는 것은 안경 이야기가 아니다
     expect(matchAsk('물안경에 김 서리면 어떡해요', items).kind).toBe('none');
   });
