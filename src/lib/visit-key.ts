@@ -25,6 +25,17 @@ export function isBot(userAgent: string): boolean {
   return !userAgent.trim() || BOT_RE.test(userAgent);
 }
 
+/** 유입처를 함께 기록하기 시작한 날. */
+export const SOURCE_SINCE = '2026-11-20';
+
+/**
+ * 손님 방문인지 — 사이트는 방문을 알릴 때 유입처를 늘 함께 보내므로(모르면 'direct'),
+ * 기록을 시작한 뒤에 유입처가 빈 것은 브라우저인 척 주소만 두드린 자동 프로그램이다(2026-12-24부터 늘어 확인).
+ */
+export function isPersonVisit(row: { day: string; source: string | null }): boolean {
+  return Boolean(row.source) || row.day < SOURCE_SINCE;
+}
+
 /** 프록시(Vercel) 뒤의 실제 접속 IP. */
 export function clientIp(headers: Headers): string {
   const fwd = headers.get('x-forwarded-for');

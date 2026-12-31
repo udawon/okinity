@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clientIp, isBot, jstDateKey, visitorHash } from './visit-key';
+import { SOURCE_SINCE, clientIp, isBot, isPersonVisit, jstDateKey, visitorHash } from './visit-key';
 
 describe('jstDateKey', () => {
   it('오키나와(JST) 기준 날짜 — UTC 15시가 넘으면 다음 날', () => {
@@ -52,5 +52,18 @@ describe('visitorHash', () => {
   it('IP 원문이 결과에 남지 않는다', async () => {
     const h = await visitorHash('secret', '2026-09-28', '123.45.67.89', 'UA');
     expect(h).not.toContain('123');
+  });
+});
+
+describe('isPersonVisit — 유입처 없이 온 기록은 손님이 아니다', () => {
+  it('사이트는 방문을 알릴 때 유입처를 늘 함께 보낸다 — 기록을 시작한 뒤에 비어 있으면 자동 프로그램', () => {
+    expect(isPersonVisit({ day: '2026-12-27', source: null })).toBe(false);
+    expect(isPersonVisit({ day: '2026-12-27', source: 'direct' })).toBe(true);
+  });
+  it('유입처를 기록하기 전의 방문은 비어 있어도 그대로 센다', () => {
+    expect(isPersonVisit({ day: '2026-11-17', source: null })).toBe(true);
+  });
+  it('경계 — 기록을 시작한 날부터 거른다', () => {
+    expect(isPersonVisit({ day: SOURCE_SINCE, source: null })).toBe(false);
   });
 });

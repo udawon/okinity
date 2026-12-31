@@ -134,6 +134,9 @@ export default async function AdminGeoPage() {
               유입 기록 전(기능 배포 이전) 방문 {sources.untracked}명은 비율 계산에서 뺐습니다.
             </p>
           )}
+          {sources.robots > 0 && (
+            <p className="mt-3 text-xs text-muted">손님이 아닌 자동 프로그램으로 보이는 방문 {sources.robots}건은 뺐습니다.</p>
+          )}
         </section>
 
         {/* 예약 문의 유입 */}
