@@ -19,7 +19,7 @@ export default function MedicalCheckModal({
   onNext: () => void;
 }) {
   const t = useTranslations('medical');
-  // 안전 체크리스트 — 6개 그룹(번역 카탈로그). 펼쳐 읽고 그룹 단위로 '해당 없음' 확인.
+  // 안전 체크리스트 — 6개 그룹(번역 카탈로그). 펼쳐 읽고 그룹 단위로 '모두 맞습니다' 확인.
   const GROUPS = t.raw('groups') as Group[];
   const TOTAL = GROUPS.length;
 
@@ -35,7 +35,7 @@ export default function MedicalCheckModal({
 
   const toggleOpen = (i: number) => setOpenIndex((cur) => (cur === i ? null : i));
 
-  // '해당 없음' 체크 시: 그룹을 확인 처리하고, 현재 아코디언을 닫은 뒤 다음 미확인 그룹을
+  // '모두 맞습니다' 체크 시: 그룹을 확인 처리하고, 현재 아코디언을 닫은 뒤 다음 미확인 그룹을
   // 자동으로 펼친다(자연스러운 순차 진행). 체크 해제 시에는 전진하지 않고 펼침을 유지(수정 의도).
   const toggleConfirm = (i: number) => {
     const checking = !confirmed.has(i);
@@ -85,7 +85,7 @@ export default function MedicalCheckModal({
               return (
                 <div
                   key={gi}
-                  className="overflow-hidden rounded-xl bg-rub2"
+                  className="overflow-hidden rounded-xl bg-rub2 [&>button:focus-visible]:rounded-xl [&>button:focus-visible]:outline-offset-[-3px]"
                 >
                   {/* 아코디언 헤더 */}
                   <button
@@ -119,7 +119,7 @@ export default function MedicalCheckModal({
 
                   {/* 아코디언 본문 — 펼쳤을 때만 항목·체크박스 노출(접힌 상태에선 체크 불가) */}
                   {open && (
-                    <div className="px-4 pb-4 pt-1">
+                    <div className="px-4 pb-4 pt-2">
                       <ul className="space-y-2.5 text-[16px] leading-relaxed">
                         {g.items.map((it, ii) => (
                           <li key={ii} className="flex gap-2">
