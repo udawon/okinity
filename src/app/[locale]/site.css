@@ -1303,6 +1303,17 @@ h2.on-water {
 .voices .who span {
   color: var(--fog);
 }
+/* 네 개면 두 개씩 두 줄 — 한 줄에 넷을 놓으면 글이 너무 좁아진다. 1100px 아래는 한 줄에 하나(맨 아래 규칙) */
+@media (min-width: 1101px) {
+  .voices[data-four] {
+    grid-template-columns: 0.56fr 1fr 1fr;
+    row-gap: 56px;
+  }
+  .voices[data-four] .score {
+    grid-row: span 2;
+    justify-content: flex-start;
+  }
+}
 
 /* ── 예약 달력 ────────────────────────────────────── */
 .book {

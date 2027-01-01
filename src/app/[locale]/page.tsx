@@ -6,7 +6,7 @@ import { localeAlternates } from '@/lib/seo';
 import { businessJsonLd, jsonLdHtml, representativePerson } from '@/lib/structured-data';
 import { getSchedule, type ScheduleItem } from '@/lib/content';
 import { normalizeScheduleItems } from '@/lib/schedule-range';
-import { getGoogleReviews } from '@/lib/google-reviews';
+import { GOOGLE_REVIEW_MAX, getGoogleReviews } from '@/lib/google-reviews';
 import { getSiteContentMap, tourDocsIn, CONTENT_KEYS } from '@/lib/site-content';
 import { isTourPublished, resolveTourDetail, reserveOptionsFor, TOUR_CATALOG, TOUR_NAME_NAV_KEY } from '@/lib/tour';
 import { tourBrief } from '@/lib/tour-brief';
@@ -173,8 +173,8 @@ export default async function HomePage({
   const representative = representativePerson(locale, tFooter('representative'));
   const jsonLd = { '@context': 'https://schema.org', '@graph': [business, representative] };
 
-  // 구글맵 후기 — 랜딩 후기 카드 수(3)에 맞춰 별점 높은 순으로. 키 미설정/실패 시 null(기존 후기 표시).
-  const googleReviews = await getGoogleReviews(locale, 3);
+  // 구글맵 후기 — 별점 높은 순으로. 키 미설정/실패 시 null(기존 후기 표시).
+  const googleReviews = await getGoogleReviews(locale, GOOGLE_REVIEW_MAX);
 
   return (
     <>

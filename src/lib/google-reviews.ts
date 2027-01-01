@@ -39,6 +39,9 @@ export type GoogleReviewsData = {
 /** 표시 최소 별점 — 이 값 미만 후기는 걸러진다(화면 공지 문구와 일치해야 함). */
 export const GOOGLE_REVIEW_MIN_RATING = 4;
 
+/** 홈에 보일 후기 수 — PC는 두 개씩 두 줄(site.css .voices[data-four]). 구글은 한 번에 5개까지만 준다. */
+export const GOOGLE_REVIEW_MAX = 4;
+
 const LANG: Record<string, string> = { ko: 'ko', en: 'en', ja: 'ja' };
 
 type ApiReview = {
