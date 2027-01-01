@@ -251,7 +251,7 @@ function Voices({ data, google }: { data?: HomeTestimonials; google?: GoogleRevi
       <Head title={title} />
       <div className="on-water">
         {google && reviews.length > 0 ? (
-          <div className="voices">
+          <div className="voices" data-four={reviews.length === 4 || undefined}>
             <div className="score">
               <div>
                 <p className="text-[17px]">{t('googleReviewCount', { count: google.count })}</p>
