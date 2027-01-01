@@ -19,7 +19,7 @@ export default function MedicalCheckModal({
   onNext: () => void;
 }) {
   const t = useTranslations('medical');
-  // 안전 체크리스트 — 6개 그룹(번역 카탈로그). 펼쳐 읽고 그룹 단위로 '모두 맞습니다' 확인.
+  // 안전 체크리스트 — 6개 그룹(번역 카탈로그). 펼쳐 읽고 그룹 단위로 '이상 없습니다' 확인.
   const GROUPS = t.raw('groups') as Group[];
   const TOTAL = GROUPS.length;
 
@@ -35,7 +35,7 @@ export default function MedicalCheckModal({
 
   const toggleOpen = (i: number) => setOpenIndex((cur) => (cur === i ? null : i));
 
-  // '모두 맞습니다' 체크 시: 그룹을 확인 처리하고, 현재 아코디언을 닫은 뒤 다음 미확인 그룹을
+  // '이상 없습니다' 체크 시: 그룹을 확인 처리하고, 현재 아코디언을 닫은 뒤 다음 미확인 그룹을
   // 자동으로 펼친다(자연스러운 순차 진행). 체크 해제 시에는 전진하지 않고 펼침을 유지(수정 의도).
   const toggleConfirm = (i: number) => {
     const checking = !confirmed.has(i);

@@ -38,8 +38,10 @@ describe('메디컬 체크 — 항목이 "…없습니다"이니 단추는 "모�
     expect(items.length).toBeGreaterThan(15);
     for (const [k, v] of items) expect(v, k).toMatch(/(없습니다|않습니다)/);
     for (const k of ['noneApply', 'intro1', 'intro3']) expect(all.ko[`medical.${k}`], k).not.toMatch(/해당/);
-    expect(all.ko['medical.noneApply']).toMatch(/맞습니다/);
-    expect(all.ko['medical.intro3']).toContain(all.ko['medical.noneApply']);
+    // 원님이 고른 문구(2027-01-01). 무엇이 "이상 없다"는 것인지는 안내가 "사실"로 못 박는다
+    expect(all.ko['medical.noneApply']).toBe('모두 확인했고, 이상 없습니다');
+    expect(all.ko['medical.intro1']).toContain('사실과 다르면');
+    expect(all.ko['medical.intro3']).toContain('모두 사실이면');
   });
   it('영어·일본어 단추가 "해당 없음"이라고 말하지 않는다(뜻이 거꾸로 된다)', () => {
     for (const k of ['noneApply', 'intro1', 'intro3']) {
