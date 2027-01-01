@@ -33,6 +33,16 @@ describe('화면 문구 — 세 언어가 짝이 맞는다', () => {
 });
 
 describe('메디컬 체크 — 항목이 "…없습니다"이니 단추는 "모두 맞다"여야 한다', () => {
+  it('한국어도 "해당"으로 묻지 않는다 — "병력이 없습니다"에 "해당 없음"이면 병력이 있다는 말이 된다', () => {
+    const items = Object.entries(all.ko).filter(([k]) => /^medical\.groups\.\d+\.items/.test(k));
+    expect(items.length).toBeGreaterThan(15);
+    for (const [k, v] of items) expect(v, k).toMatch(/(없습니다|않습니다)/);
+    for (const k of ['noneApply', 'intro1', 'intro3']) expect(all.ko[`medical.${k}`], k).not.toMatch(/해당/);
+    // 원님이 고른 문구(2027-01-01). 무엇이 "이상 없다"는 것인지는 안내가 "사실"로 못 박는다
+    expect(all.ko['medical.noneApply']).toBe('모두 확인했고, 이상 없습니다');
+    expect(all.ko['medical.intro1']).toContain('사실과 다르면');
+    expect(all.ko['medical.intro3']).toContain('모두 사실이면');
+  });
   it('영어·일본어 단추가 "해당 없음"이라고 말하지 않는다(뜻이 거꾸로 된다)', () => {
     for (const k of ['noneApply', 'intro1', 'intro3']) {
       expect(all.en[`medical.${k}`]).not.toMatch(/none|do(es)? not apply|any item below applies/i);
