@@ -39,8 +39,11 @@ export type GoogleReviewsData = {
 /** 표시 최소 별점 — 이 값 미만 후기는 걸러진다(화면 공지 문구와 일치해야 함). */
 export const GOOGLE_REVIEW_MIN_RATING = 4;
 
-/** 홈에 보일 후기 수 — PC는 두 개씩 두 줄(site.css .voices[data-four]). 구글은 한 번에 5개까지만 준다. */
-export const GOOGLE_REVIEW_MAX = 4;
+/**
+ * 홈에 보일 후기 수(구글은 한 번에 5개까지만 준다). 한국어는 네 개 — PC는 두 개씩 두 줄(site.css .voices[data-four]).
+ * 영어·일본어는 셋: 구글 자동 번역이 엉뚱한 후기("개쩔었어요" → "개를 매달았습니다")가 뒤쪽에 있고, 글은 고칠 수 없다(정책).
+ */
+export const googleReviewMax = (locale: string): number => (locale === 'ko' ? 4 : 3);
 
 const LANG: Record<string, string> = { ko: 'ko', en: 'en', ja: 'ja' };
 
