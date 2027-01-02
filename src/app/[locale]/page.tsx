@@ -24,6 +24,9 @@ import {
 import { HOME_MOMENTS_KEY, parseHomeMoments } from '@/lib/home-moments';
 import OceanHome, { type HomeContent } from '@/components/OceanHome';
 import { cdnMedia, mediaKind } from '@/lib/media';
+import { EVENTS_KEY, liveEvents, parseEvents } from '@/lib/events';
+import { jstDateKey } from '@/lib/visit-key';
+import { LiveEvents } from '@/components/event/live-events';
 
 // 어드민 편집(블로그·일정)을 즉시 반영하기 위해 동적 렌더링.
 // (Supabase 미설정 시에도 오버라이드 조회는 빈 객체라 비용 거의 없음)
@@ -176,8 +179,11 @@ export default async function HomePage({
   // 구글맵 후기 — 별점 높은 순으로. 키 미설정/실패 시 null(기존 후기 표시).
   const googleReviews = await getGoogleReviews(locale, googleReviewMax(locale));
 
+  // 시즌 행사는 한국어 화면에만
+  const events = locale === 'ko' ? liveEvents(parseEvents(overrides[EVENTS_KEY]), jstDateKey()) : [];
+
   return (
-    <>
+    <LiveEvents events={events}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
@@ -193,6 +199,6 @@ export default async function HomePage({
         tourTimes={tourTimes}
         tourOptions={tourOptions}
       />
-    </>
+    </LiveEvents>
   );
 }

@@ -224,15 +224,16 @@ export function infoCards(items: FaqItem[], photos: string[]): Card[] {
 
 // ── 행사 → 카드 ───────────────────────────────────────────────────────
 
-/** 행사 카드 — 혜택까지만. 할인 금액은 싣지 않는다(투어 상세에서만). */
+/** 행사 카드 — 초대장처럼 혜택이 가장 크다. 혜택까지만 말하고 할인 금액은 싣지 않는다(투어 상세에서만). */
 export function eventCard(e: SeaEvent, photos: string[]): Card | null {
   const cover = e.photo || photos[0];
   if (!cover) return null;
   const names = tourNames(e.tours);
   const who = names.length ? `${names.slice(0, 3).join(', ')}에 오시는 분께` : '이 기간에 오시는 모든 분께';
-  const rest = photos.filter((p) => p !== cover);
+  const file = (u: string) => u.split('/').at(-1); // 같은 사진이 주소만 다를 수 있다
+  const rest = photos.filter((p) => file(p) !== file(cover));
   return {
-    code: cardCode('event', e.id), kind: 'event', from: e.id, title: e.title, sub: e.benefit,
+    code: cardCode('event', e.id), kind: 'event', from: e.id, title: e.benefit, sub: e.title,
     shots: [
       { url: cover, head: '', line: '' },
       { url: rest[0] ?? cover, head: '', line: `${periodText(e.from, e.to)}\n${who}` }

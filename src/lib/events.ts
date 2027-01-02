@@ -65,6 +65,16 @@ export function eventForBooking<T extends SeaEvent>(live: T[], slug: string, dat
   return eventForTour(date ? live.filter((e) => e.from <= date && date <= e.to) : live, slug);
 }
 
+/**
+ * 손님 화면이 보낸 행사를 서버가 다시 확인한다 — 열려 있고, 이 투어·날짜에 해당할 때만.
+ * 어제까지 열려 있던 것도 받는다: 화면을 열어 둔 사이 자정이 지난 손님이 본 혜택을 잃지 않게.
+ */
+export function bookedEvent(items: SeaEvent[], q: { id: string; slug: string; date?: string; today: string }): SeaEvent | undefined {
+  const yesterday = new Date(Date.parse(`${q.today}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+  const live = items.filter((e) => e.id === q.id && [q.today, yesterday].some((d) => eventState(e, d) === 'live'));
+  return eventForBooking(live, q.slug, q.date);
+}
+
 const md = (key: string) => `${Number(key.slice(5, 7))}월 ${Number(key.slice(8, 10))}일`;
 /** "1월 2일부터 31일까지" · "12월 20일부터 1월 5일까지" · 하루면 "1월 2일" */
 export function periodText(from: string, to: string): string {

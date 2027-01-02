@@ -10,22 +10,24 @@ export type InquiryStatus = (typeof INQUIRY_STATUSES)[number];
  */
 export const MEDICAL_MARKER = '[메디컬 체크 완료 · 전 항목 확인]';
 
-/** 어느 행사를 보고 신청했는지 — 서버가 그날 열린 행사를 확인해 붙이는 한 줄. 손님이 적은 같은 모양의 글은 떼어 낸다. */
-const EVENT_LINE = /^\[행사: ([^\]\n]{1,120})\][ \t]*(?:\n|$)/;
-const oneLine = (v: string) => v.replace(/[\[\]\s]+/g, ' ').trim().slice(0, 120);
+/** 어느 행사로 신청했는지 — 서버가 그날 열린 행사를 확인해 붙이는 한 줄. 끝의 번호로 행사 이름을 고쳐도 이어진다. 손님이 적은 같은 모양의 글은 떼어 낸다. */
+const EVENT_LINE = /^\[행사: ([^\]\n]{1,120}?)(?: #(e[a-z0-9]{4,11}))?\][ \t]*(?:\n|$)/;
+const oneLine = (v: string) => v.replace(/[\[\]\s]+/g, ' ').trim().slice(0, 105);
+
+export type MessageParts = { medicalChecked: boolean; /** 신청한 행사(사람이 읽는 글) */ event: string; eventId: string; request: string };
 
 /** 저장된 메시지를 나눈다 → 메디컬 완료 여부, 신청한 행사, 순수 요청사항. */
-export function splitMedical(message?: string): { medicalChecked: boolean; event: string; request: string } {
+export function splitMedical(message?: string): MessageParts {
   let m = (message ?? '').trim();
   const medicalChecked = m.startsWith(MEDICAL_MARKER);
   if (medicalChecked) m = m.slice(MEDICAL_MARKER.length).trim();
-  const event = EVENT_LINE.exec(m)?.[1] ?? '';
-  return { medicalChecked, event, request: event ? m.replace(EVENT_LINE, '').trim() : m };
+  const hit = EVENT_LINE.exec(m);
+  return { medicalChecked, event: hit?.[1] ?? '', eventId: hit?.[2] ?? '', request: hit ? m.replace(EVENT_LINE, '').trim() : m };
 }
 
 /** 나눈 것을 저장하는 모양으로 되돌린다(splitMedical 의 반대). */
-export function joinMessage({ medicalChecked, event, request }: { medicalChecked: boolean; event?: string; request: string }): string {
-  return [medicalChecked ? MEDICAL_MARKER : '', event ? `[행사: ${oneLine(event)}]` : '', request.trim()].filter(Boolean).join('\n');
+export function joinMessage({ medicalChecked, event, eventId, request }: { medicalChecked: boolean; event?: string; eventId?: string; request: string }): string {
+  return [medicalChecked ? MEDICAL_MARKER : '', event ? `[행사: ${oneLine(event)}${eventId ? ` #${eventId}` : ''}]` : '', request.trim()].filter(Boolean).join('\n');
 }
 
 /** 폼이 비워 보낸 값('' · null)은 입력하지 않은 것으로 — 선택 칸을 비워도 접수가 실패하지 않게. */

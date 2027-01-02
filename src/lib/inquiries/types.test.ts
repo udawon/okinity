@@ -26,15 +26,15 @@ describe('NewInquirySchema — 예약 폼이 보낸 값', () => {
 
 describe('신청한 행사 — 예약에 어느 행사인지 남는다', () => {
   it('메디컬·행사·요청사항을 나누고 다시 합쳐도 그대로다', () => {
-    const parts = { medicalChecked: true, event: '새해 첫 바다 — 수중 사진 더', request: '둘 다 처음이에요' };
+    const parts = { medicalChecked: true, event: '새해 첫 바다 — 수중 사진 더', eventId: 'e7k2m9a', request: '둘 다 처음이에요' };
     expect(splitMedical(joinMessage(parts))).toEqual(parts);
     expect(splitMedical(joinMessage({ ...parts, medicalChecked: false }))).toEqual({ ...parts, medicalChecked: false });
     expect(joinMessage(parts).startsWith(MEDICAL_MARKER)).toBe(true);
   });
   it('행사가 없던 예전 글은 그대로 읽힌다', () => {
-    expect(splitMedical(`${MEDICAL_MARKER}\n안녕하세요`)).toEqual({ medicalChecked: true, event: '', request: '안녕하세요' });
-    expect(splitMedical('사진 많이요')).toEqual({ medicalChecked: false, event: '', request: '사진 많이요' });
-    expect(splitMedical(undefined)).toEqual({ medicalChecked: false, event: '', request: '' });
+    expect(splitMedical(`${MEDICAL_MARKER}\n안녕하세요`)).toEqual({ medicalChecked: true, event: '', eventId: '', request: '안녕하세요' });
+    expect(splitMedical('사진 많이요')).toEqual({ medicalChecked: false, event: '', eventId: '', request: '사진 많이요' });
+    expect(splitMedical(undefined)).toEqual({ medicalChecked: false, event: '', eventId: '', request: '' });
   });
   it('이름에 괄호나 줄바꿈이 있어도 한 줄로 남는다', () => {
     expect(splitMedical(joinMessage({ medicalChecked: false, event: '가을 [한정]\n행사', request: '' })).event).toBe('가을 한정 행사');

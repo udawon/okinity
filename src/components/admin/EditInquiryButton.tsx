@@ -29,7 +29,8 @@ export default function EditInquiryButton({ inquiry }: { inquiry: Inquiry }) {
   const cat = ACTIVITIES.find((a) => a.id === catId);
 
   // 메디컬 표식을 요청사항과 분리 — textarea엔 순수 요청만, 메디컬은 읽기전용 배지로.
-  const { medicalChecked, event, request } = splitMedical(inquiry.message);
+  const { request, ...parts } = splitMedical(inquiry.message);
+  const { medicalChecked, event } = parts;
 
   function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -39,7 +40,7 @@ export default function EditInquiryButton({ inquiry }: { inquiry: Inquiry }) {
     const product = cat ? buildProduct(cat.title, tourName, tourName ? String(fd.get('extra') || '') : '') : '';
     // 요청사항만 편집하고, 메디컬 표식과 신청한 행사는 그대로 둔다.
     const reqMsg = String(fd.get('message') || '').trim();
-    const message = joinMessage({ medicalChecked, event, request: reqMsg });
+    const message = joinMessage({ ...parts, request: reqMsg });
     start(async () => {
       try {
         await updateInquiry(inquiry.id, {

@@ -6,6 +6,9 @@ import { getSiteContent, getSiteContentMap, localizedContentKey, tourDocsIn, CON
 import { parseTourTimes } from '@/lib/tour-times';
 import { TOUR_CATALOG, reserveOptionsFor } from '@/lib/tour';
 import { localeAlternates } from '@/lib/seo';
+import { EVENTS_KEY, liveEvents, parseEvents } from '@/lib/events';
+import { jstDateKey } from '@/lib/visit-key';
+import { LiveEvents } from '@/components/event/live-events';
 import ReservePlanner from '@/components/ReservePlanner';
 
 export const dynamic = 'force-dynamic';
@@ -52,6 +55,8 @@ export default async function ReservePage({
   });
   const tourOptions = reserveOptionsFor(tourDocsIn(await getSiteContentMap(Array.from(new Set(tourKeys))), locale));
 
+  const events = locale === 'ko' ? liveEvents(parseEvents(await getSiteContent(EVENTS_KEY)), jstDateKey()) : [];
+
   const statusLabel: Record<ScheduleItem['status'], string> = {
     tour: t('kindTour'),
     special: t('kindSpecial'),
@@ -64,13 +69,15 @@ export default async function ReservePage({
         <h1>{tr('heading')}</h1>
         <p className="lead">{tr('intro')}</p>
       </header>
-      <ReservePlanner
-        items={items}
-        locale={locale}
-        statusLabel={statusLabel}
-        tourTimes={tourTimes}
-        tourOptions={tourOptions}
-      />
+      <LiveEvents events={events}>
+        <ReservePlanner
+          items={items}
+          locale={locale}
+          statusLabel={statusLabel}
+          tourTimes={tourTimes}
+          tourOptions={tourOptions}
+        />
+      </LiveEvents>
     </section>
   );
 }

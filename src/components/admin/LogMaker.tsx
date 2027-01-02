@@ -477,6 +477,18 @@ export default function LogMaker({
         <textarea id="words" className="box" rows={4} value={log.words} onChange={(e) => set({ words: e.target.value })} placeholder="예) 물을 무서워하던 분이 마지막엔 먼저 들어가셨어요." />
       </section>
 
+      {shots.length > 0 && (
+        <section>
+          <h2 className="q">사진을 SNS에도 써도 되나요?</h2>
+          <div className="chips">
+            <Chip on={log.snsOk} onClick={() => set({ snsOk: !log.snsOk })}>
+              손님이 써도 된다고 하셨어요
+            </Chip>
+          </div>
+          <p className="note mt-3">누르면 이 기록으로 카드뉴스 초안이 생겨요. 안 누르면 사진은 블로그에만 올라가요.</p>
+        </section>
+      )}
+
       {/* 사진을 고르기 전에는 노란 단추가 "사진 고르기" 하나뿐이게 */}
       <div className="final" data-idle={shots.length ? undefined : ''}>
         <button type="button" className={shots.length ? 'act' : 'act2'} onClick={read} disabled={!log.slug}>

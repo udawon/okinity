@@ -14,6 +14,8 @@ import MedicalCheckModal from './MedicalCheckModal';
 import BookingConfirmModal from './BookingConfirmModal';
 import { site } from '@/config/site.config';
 import { readSourceMemory } from '@/lib/source-memory';
+import { eventForBooking, eventForTour, offText, periodText } from '@/lib/events';
+import { useLiveEvents } from './event/live-events';
 
 // 문의 내역(product)에 실리는 클래스 표기 — 운영자가 읽는 한국어 고정값(표시 라벨만 i18n).
 const FISHING_CLASS_PRODUCT: Record<FishingClassKey, string> = {
@@ -132,6 +134,13 @@ export default function ReservationForm({
     if (r.kind === 'only') return t('optionOnlyHint', { name: option.label, n: r.n });
     return r.n > 1 ? t('optionMinHint', { name: option.label, n: r.n }) : '';
   })();
+  // 이 투어·이 날짜에 받는 행사. 날짜가 기간 밖이면 그렇다고 알린다
+  const live = useLiveEvents();
+  const [dateKey, setDateKey] = useState('');
+  const day = lockedDateKey ?? dateKey;
+  const event = eventForBooking(live, slug, day || undefined);
+  const missedEvent = !event && slug ? eventForTour(live, slug) : undefined;
+  const eventText = event && [event.benefit, offText(event.off)].filter(Boolean).join(', ');
   // 낚시·요트 크루징은 메디컬 체크 불필요(다이빙·스노클링·PADI만 필수).
   const needsMedical = !!cat && cat.id !== 'fishing' && cat.id !== 'yacht';
 
@@ -196,7 +205,7 @@ export default function ReservationForm({
     });
     setState('idle');
     setRangeError(null);
-    setConfirmRows(rows.map((r) => ({ label: t(SUMMARY_LABEL_KEY[r.field]), value: r.value })));
+    setConfirmRows([...rows.map((r) => ({ label: t(SUMMARY_LABEL_KEY[r.field]), value: r.value })), ...(event ? [{ label: '행사', value: `${event.title}: ${eventText}` }] : [])]);
   }
 
   async function doSubmit(medical: boolean) {
@@ -226,6 +235,7 @@ export default function ReservationForm({
           email: fd.get('email'),
           contact: fd.get('contact'),
           message,
+          event: event?.id, // 서버가 그날 열린 행사인지 다시 확인해 예약 기록에 붙인다
           ...readSourceMemory(), // 유입처(처음·마지막) — 어드민 예약 목록·알림 메일에 표시
           company: fd.get('company') // 허니팟
         })
@@ -320,7 +330,7 @@ export default function ReservationForm({
           <label htmlFor="rf-date" className={labelCls}>
             {t('dateOptional')}
           </label>
-          <input id="rf-date" name="date" type="date" min={todayKey} className={`mt-1.5 ${inputCls}`} />
+          <input id="rf-date" name="date" type="date" min={todayKey} onChange={(e) => setDateKey(e.target.value)} className={`mt-1.5 ${inputCls}`} />
         </div>
       )}
 
@@ -557,6 +567,16 @@ export default function ReservationForm({
           className={`mt-1.5 ${inputCls} min-h-[96px]`}
         />
       </div>
+
+      {(event || missedEvent) && (
+        <div className="mt-5 rounded-[10px] bg-rub px-4 py-3" role="status">
+          <p className="text-[14px] text-fog">{(event ?? missedEvent)!.title}</p>
+          <p className="user-text mt-0.5 text-[16px] font-extrabold leading-snug">
+            {event ? eventText : `${periodText(missedEvent!.from, missedEvent!.to)} 오시는 분께 드리는 행사라 고른 날짜에는 해당하지 않아요`}
+          </p>
+          {event && !day && <p className="mt-1 text-[14px] leading-snug text-fog">{periodText(event.from, event.to)} 오실 때 드려요</p>}
+        </div>
+      )}
 
       <button
         type="submit"

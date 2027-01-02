@@ -1,10 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { eventForBooking, eventForTour, eventLine, eventProblem, eventState, liveEvents, offText, offYen, parseEvents, periodText, putEvent, type SeaEvent } from './events';
+import { bookedEvent, eventForBooking, eventForTour, eventLine, eventProblem, eventState, liveEvents, offText, offYen, parseEvents, periodText, putEvent, type SeaEvent } from './events';
 
 const base: SeaEvent = {
   id: 'eab12', title: '새해 첫 바다', benefit: '수중 사진 열 장 더', body: '', photo: '', from: '2027-01-10', to: '2027-01-31',
   showFrom: '2027-01-05', tours: [], off: { kind: 'none', amount: 0 }, published: true
 };
+
+describe('예약에 붙는 행사 — 서버가 다시 확인한다', () => {
+  const ask = (over = {}) => bookedEvent([base], { id: 'eab12', slug: 'fun-dive', date: '2027-01-20', today: '2027-01-12', ...over })?.id;
+  it('열려 있고 투어와 날짜가 맞을 때만 붙는다', () => {
+    expect(ask()).toBe('eab12');
+    expect(ask({ id: 'ezzzz' })).toBeUndefined();
+    expect(ask({ date: '2027-02-03' })).toBeUndefined();
+    expect(ask({ today: '2027-01-04' })).toBeUndefined();
+    expect(bookedEvent([{ ...base, tours: ['kerama-dive'] }], { id: 'eab12', slug: 'fun-dive', today: '2027-01-12' })).toBeUndefined();
+    expect(bookedEvent([{ ...base, published: false }], { id: 'eab12', slug: 'fun-dive', today: '2027-01-12' })).toBeUndefined();
+  });
+  it('화면을 열어 둔 사이 자정이 지나 끝난 행사는 하루까지 받는다', () => {
+    expect(ask({ date: undefined, today: '2027-02-01' })).toBe('eab12');
+    expect(ask({ date: undefined, today: '2027-02-02' })).toBeUndefined();
+  });
+});
 
 describe('시즌 행사', () => {
   it('정한 기간에만 떠오르고, 끝나면 스스로 사라진다', () => {

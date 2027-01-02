@@ -29,7 +29,6 @@ const SEEDS: Record<string, PhotoSeed> = {
   '1785198236823-njrczd.webp': { fx: 0.75, fy: 0.4 }, // 산호 언덕
   '1784834436149-mjc9tt.webp': { fx: 0.5, fy: 0.5, wide: false }, // 바위틈
   '1784834415927-pjyunm.webp': { fx: 0.33, fy: 0.5, star: '거북이' }, // 거북이
-  '1783371098576-l6pqih.webp': { fx: 0.5, fy: 0.5, star: '거북이', wide: false }, // 거북이와 사람
   '1783371085747-4rg6ju.webp': { fx: 0.5, fy: 0.5 }, // 산호 위의 오리발
   '1783371043588-kcbh6u.webp': { fx: 0.42, fy: 0.5, star: '거북이' }, // 거북이
 };

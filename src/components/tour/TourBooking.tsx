@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { cdnMedia } from '@/lib/media';
+import { offText, offYen, periodText, type SeaEvent } from '@/lib/events';
 import { formatKrw, formatYen } from '@/lib/money';
 import {
   FISHING_CLASS_KEYS,
@@ -195,7 +196,7 @@ function AskedCell({ asked }: { asked: Asked[] }) {
 }
 
 /** 오른쪽(휴대폰은 본문 끝) 예약 카드 — 다이브 컴퓨터 한 대. */
-export function BookingCard({ info, asked = [] }: { info: BookingInfo; asked?: Asked[] }) {
+export function BookingCard({ info, asked = [], event }: { info: BookingInfo; asked?: Asked[]; event?: SeaEvent }) {
   const t = useTranslations('tourDetail');
   const { cls, setCls, option, selectOption, people, setPeople } = useBooking();
   const v = usePriceView(info);
@@ -203,6 +204,10 @@ export function BookingCard({ info, asked = [] }: { info: BookingInfo; asked?: A
   // 인원 상한 — 옵션 최대 인원이 있으면 그 이상 못 고름. 배 요금 구간은 초과 안내를 위해 +1까지.
   const cap = v.optionMax ?? (v.max != null ? v.max + 1 : 20);
   const over = v.calculable && v.total == null && v.max != null && people > v.max;
+
+  // 행사 할인 — 합계를 셀 수 있을 때만 빠진 금액까지 말한다
+  const sum = v.total ?? (people === 1 ? v.from : null);
+  const cut = event && v.calculable ? offYen(event.off, people, sum) : null;
 
   // 카드가 화면보다 길면 아래쪽(예약·질문·카카오톡)이 화면에 붙어 있게 — 높이를 알려 주면 .tour-book 이 맞춘다
   const box = useRef<HTMLDivElement>(null);
@@ -291,6 +296,15 @@ export function BookingCard({ info, asked = [] }: { info: BookingInfo; asked?: A
             </div>
           )}
 
+          {event && (
+            <div className="cell event-cell">
+              <b>{event.benefit}</b>
+              <p>
+                <Link href={`/events/${event.id}`}>{event.title}</Link>, {periodText(event.from, event.to)} 오시는 분께
+              </p>
+            </div>
+          )}
+
           {/* 요금은 고르고 난 다음에 차분하게 — 앞세우지 않는다(2026-12-26 원님 결정) */}
           <div className="cell fare">
             <span className="field-label">{v.label}</span>
@@ -310,6 +324,15 @@ export function BookingCard({ info, asked = [] }: { info: BookingInfo; asked?: A
                 <span className="field-label">{t('bookTotal')}</span>
                 <div className="price">
                   <Reading value={formatYen(v.total, v.locale)} />
+                </div>
+              </>
+            )}
+            {event && offText(event.off) && (
+              <>
+                <span className="field-label">{cut != null && sum != null ? '행사 기간에는' : event.title}</span>
+                <div className="price">
+                  {cut != null && sum != null ? <Reading value={formatYen(sum - cut, v.locale)} /> : <b>{offText(event.off)}</b>}
+                  {cut != null && sum != null && <span className="full">{offText(event.off)}</span>}
                 </div>
               </>
             )}

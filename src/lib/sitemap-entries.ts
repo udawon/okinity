@@ -8,7 +8,7 @@ export type SitemapPath = { path: string; locales: string[]; lastModified?: stri
 type Post = { id: string; date: string; published: boolean };
 
 export function sitemapPaths(
-  input: { tours: { slug: string; published: boolean }[]; blog: Post[]; notice: Post[]; faq?: boolean },
+  input: { tours: { slug: string; published: boolean }[]; blog: Post[]; notice: Post[]; faq?: boolean; /** 지금 열린 행사 */ events?: string[] },
   locales: string[] = ['ko', 'en', 'ja']
 ): SitemapPath[] {
   const ko = ['ko'];
@@ -20,6 +20,7 @@ export function sitemapPaths(
     { path: '/blog', locales: ko },
     { path: '/notice', locales: ko },
     ...(input.faq ? [{ path: '/faq', locales: ko }] : []),
+    ...(input.events ?? []).map((id) => ({ path: `/events/${id}`, locales: ko })),
     ...posts('/blog', input.blog),
     ...posts('/notice', input.notice)
   ];

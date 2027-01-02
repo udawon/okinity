@@ -237,7 +237,7 @@ export function paint(deck: Deck, size: Size, scale = 1): HTMLCanvasElement[] {
     const at = s.at ?? 'bottom';
     if (i === 0) {
       const lines = big(ruler, card.title, wide, info ? 136 : isTall ? 116 : 124);
-      return { at, lines: card.sub ? [...lines, { ...small(ruler, ' ', wide, 18, '#fff')[0] }, ...small(ruler, card.sub, wide, card.kind === 'event' ? 52 : 44, '#fff')] : lines };
+      return { at, lines: card.sub ? [...lines, { ...small(ruler, ' ', wide, 18, '#fff')[0] }, ...small(ruler, card.sub, wide, 44, '#fff')] : lines };
     }
     if (info) return { at: 'bottom', lines: [...big(ruler, s.head, wide, 70, BODY, 2), { ...small(ruler, ' ', wide, 18, '#fff')[0] }, ...small(ruler, s.line, wide, s.line.length > 84 ? 45 : 49, '#dcebf6', true)] };
     return s.line ? { at, lines: big(ruler, s.line, wide, 58, BODY, 3) } : null;

@@ -302,6 +302,7 @@ h1, h2, h3 { letter-spacing: -0.035em; }
   overflow-wrap: anywhere;
 }
 .now .facts { margin-top: 16px; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.5; font-weight: 800; letter-spacing: -0.03em; }
+.now .facts { text-wrap: pretty; }
 .now .facts span { display: inline-block; }
 .now .facts span:not(:last-child)::after { content: '·'; margin: 0 8px; }
 .now .say { margin-top: 10px; max-width: 40em; font-size: 18px; line-height: 1.6; color: var(--soft); }
@@ -669,3 +670,123 @@ h1, h2, h3 { letter-spacing: -0.035em; }
   .chip-s { padding: 1px 0 1px 3px; border-radius: 3px; font-size: 12.5px; letter-spacing: -0.06em; white-space: normal; word-break: break-all; }
   .floor .grid-cols-7 > * { padding: 3px !important; }
 }
+
+/* ── 마케팅: 카드 책상 ───────────────────────────────── */
+.desk { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 0 44px; align-items: start; }
+.desk-say { padding-top: 10px; }
+.desk-say .why { font-size: 18px; font-weight: 800; color: var(--blue); letter-spacing: -0.02em; }
+.desk-say h2 { margin-top: 6px; font: 700 clamp(30px, 3vw, 44px) / 1.18 var(--font-title); letter-spacing: -0.045em; text-wrap: balance; }
+.desk-say .say { margin-top: 12px; font-size: 18px; line-height: 1.6; color: var(--soft); }
+.desk-say .do { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.desk-say .do .act { min-height: 68px; padding: 0 30px; font-size: 21px; }
+/* 카드 띠 — 카드 사이를 띄우지 않는다. 넘기면 한 바다다 */
+.reel { display: flex; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #93a7b7 transparent; }
+.desk > .reel { margin-right: calc(var(--pad) * -1); padding-bottom: 12px; }
+.reel > li { flex: none; width: calc(min(100dvh - 250px, 620px) * 0.8); scroll-snap-align: start; }
+.reel > li:first-child :is(canvas, .blank) { border-radius: 16px 0 0 16px; }
+.reel::after { content: ''; flex: none; width: 14px; }
+.cover .reel::after { content: none; }
+.reel > li:last-child :is(canvas, .blank) { border-radius: 0 16px 16px 0; }
+.reel canvas, .blank { display: block; width: 100%; aspect-ratio: 4 / 5; background: #0b3a66; }
+.reel button { position: relative; display: block; width: 100%; }
+.reel button::after { content: '고치기'; position: absolute; right: 12px; bottom: 12px; padding: 7px 14px; border-radius: 99px; background: rgb(6 24 43 / 0.78); color: #fff; font-size: 15px; font-weight: 800; opacity: 0; transition: opacity 0.15s; }
+.reel button:is(:hover, :focus-visible)::after { opacity: 1; }
+.reel button[aria-pressed='true']::after { content: '고치는 중'; opacity: 1; background: var(--fin); color: var(--ink); }
+.reel button:focus-visible { outline-offset: -4px; outline-color: #fff; }
+.fix { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px 44px; margin-top: 30px; padding-top: 28px; border-top: 2px solid var(--ink); }
+.spot button { position: relative; display: block; width: fit-content; max-width: 100%; cursor: crosshair; }
+.spot img { display: block; width: auto; max-width: 100%; max-height: 440px; border-radius: 14px; background: #0b3a66; }
+.spot i { position: absolute; width: 54px; height: 54px; margin: -27px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px rgb(6 24 43 / 0.5), inset 0 0 0 2px rgb(6 24 43 / 0.35); pointer-events: none; }
+.spot figcaption { margin-top: 10px; font-size: 16px; color: var(--soft); }
+.box.caption { line-height: 1.75; }
+.shots.wide { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+button.shot[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--ink); }
+.shot .lead-in { position: absolute; left: 0; bottom: 0; padding: 7px 13px; border-radius: 0 12px 0 0; background: var(--ink); color: #fff; font-size: 14px; font-weight: 800; }
+.covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; margin-top: 14px; }
+.covers a { display: block; transition: transform 0.18s; }
+.covers a:hover { transform: translateY(-4px); }
+.cover .reel { overflow: hidden; }
+.cover .reel > li { width: 100%; padding: 0; }
+.cover :is(canvas, .blank) { border-radius: 12px !important; }
+.copyline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; align-items: start; padding: 12px 0; }
+.copyline p { max-height: 150px; overflow-y: auto; padding: 12px 14px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--seam); font-size: 16px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+a[aria-disabled] { opacity: 0.5; }
+.desk .lines .row { font-size: 18px; }
+.lines a.act2 { display: inline-flex; }
+.lines a.act2:hover { background: var(--ink); box-shadow: none; }
+.desk .lines .act2 { min-height: 48px; padding: 0 18px; font-size: 16px; }
+@media (max-width: 860px) {
+  .desk { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .desk > .reel { order: -1; margin: 0 calc(var(--pad) * -1); padding-left: var(--pad); scroll-padding-left: var(--pad); scrollbar-width: none; }
+  .reel > li { width: min(76vw, 340px); }
+  .desk-say .do .act { width: 100%; }
+  .desk-say .do .act2 { flex: 1 1 auto; }
+  .fix { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
+  .covers { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .shots.wide { grid-template-columns: 1fr 1fr; }
+  .copyline { grid-template-columns: minmax(0, 1fr); }
+}
+.post { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 44px; align-items: start; padding-top: 34px; border-top: 2px solid var(--ink); }
+.post:not(:has(.post-cover)) { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 860px) { .post { grid-template-columns: 132px minmax(0, 1fr); gap: 20px; } }
+
+/* ── 마케팅: 구글 검색 ───────────────────────────────── */
+.big2 { display: flex; flex-wrap: wrap; gap: 18px 72px; margin-top: 10px; }
+.big2 dt { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+.big2 dd { font: 700 clamp(46px, 5.4vw, 76px) / 1.1 var(--font-title); letter-spacing: -0.05em; }
+.big2 dd small { margin-left: 14px; font: 800 18px / 1.4 var(--font-sans); letter-spacing: -0.02em; vertical-align: 0.5em; white-space: nowrap; }
+.big2 .was { font: 500 16px / 1.6 var(--font-sans); letter-spacing: -0.01em; color: var(--soft); }
+.plot { position: relative; margin-top: 8px; touch-action: pan-y; }
+.plot svg { display: block; width: 100%; }
+.plot text { font-size: 14px; fill: var(--soft); font-variant-numeric: tabular-nums; }
+.plot .mark { font-size: 15px; font-weight: 800; fill: var(--ink); }
+.plot .tip { position: absolute; translate: -50% 0; width: max-content; max-width: 200px; padding: 9px 14px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 15px; line-height: 1.45; pointer-events: none; }
+.plot .tip :is(b, span) { display: block; }
+.plot .tip b { font-size: 17px; font-weight: 800; }
+.hits :is(th, td):first-child { width: 52%; }
+.hits :is(th, td):not(:first-child) { text-align: right; padding-right: 0; padding-left: 10px; }
+.hits td { font-weight: 800; }
+.hits td small { display: block; font-weight: 500; white-space: nowrap; }
+@media (max-width: 860px) {
+  .hits :is(th, td):first-child { width: 46%; }
+  .hits :is(th, td):nth-child(2) { width: auto; }
+}
+
+/* ── 마케팅: 행사 쓰기 ───────────────────────────────── */
+.ev { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 60px; align-items: start; }
+.ev-see { position: sticky; top: calc(var(--bar) + 20px); }
+.ev-sea { position: relative; display: grid; align-items: end; overflow: hidden; height: 430px; padding: 14px; border-radius: 22px; background: #0270bb; }
+.ev-sea .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.ev-days { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 14px; }
+.ev-days label { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; }
+.ev input[type='date'] { padding: 0 12px; }
+.ev-off { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; font-size: 19px; font-weight: 800; }
+.ev-off .box { width: 170px; margin: 0; text-align: right; font-size: 21px; font-weight: 800; }
+.ev-off small { width: 100%; font-weight: 500; }
+.ev .chip input[type='date'] { min-height: 40px; min-width: 0; color: var(--ink); }
+.ev .shots { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); max-height: 372px; overflow-y: auto; padding: 4px; margin-inline: -4px; }
+.ev-now { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.ev-now .ev-sea { height: 380px; padding: 22px; }
+.ev-now .ev-sea .invite { max-width: 470px; }
+.ev-now .act2 { min-height: 52px; }
+.link-steps { margin-top: 8px; border-top: 2px solid var(--ink); counter-reset: n; }
+.link-steps li { padding: 13px 0; border-bottom: 1px solid var(--seam); font-size: 17px; line-height: 1.6; }
+.link-steps a { display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0 -10px 10px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.link-steps code { display: block; font-size: 16px; color: var(--blue); user-select: all; }
+.links { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 64px; align-items: start; }
+@media (max-width: 860px) {
+  .ev, .ev-now, .links { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  /* 적는 동안에도 초대장이 보이게 위에 붙어 다닌다 */
+  .ev-see { z-index: 20; top: calc(var(--bar) + 6px); }
+  .ev-see .note { display: none; }
+  /* 붙어 다니는 초대장 뒤로 적는 칸이 비쳐 보이지 않게 */
+  .ev-see::before { content: ''; position: absolute; z-index: -1; inset: -74px calc(var(--pad) * -1) -14px; background: linear-gradient(#f5f9fc00, #f5f9fc 12%, #f5f9fc 92%, #f5f9fc00); opacity: 0; animation: ev-on linear both; animation-timeline: scroll(); animation-range: 120px 220px; }
+  @keyframes ev-on { to { opacity: 1; } }
+  .ev-sea { height: 164px; padding: 10px; border-radius: 20px; box-shadow: 0 12px 26px rgb(6 36 66 / 0.24); }
+  .ev-now .ev-sea { height: 250px; padding: 14px; }
+  .ev-days label { width: 100%; justify-content: space-between; }
+  .ev-days input { flex: 0 1 220px; }
+}
+/* 폰에서는 행사와 카드가 한참 아래에 있다 — 강사가 바로 들어가게 위에도 둔다 */
+.quick { display: none; }
+@media (max-width: 860px) { .quick { display: flex; gap: 10px; margin-top: 30px; } .quick .act2 { flex: 1 1 0; padding: 0 10px; } }

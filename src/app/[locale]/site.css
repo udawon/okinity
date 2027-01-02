@@ -1812,6 +1812,22 @@ h2.on-water {
 .meter .cell {
   padding: 13px 18px 14px;
 }
+.event-cell b {
+  display: block;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.event-cell p {
+  margin-top: 3px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--fog);
+}
+.event-cell a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 /* 요금 — 읽히되 앞서지 않게. 좁은 폰에서는 이름이 줄을 바꾸고 금액은 잘리지 않는다 */
 .meter .fare {
   display: grid;
@@ -3052,5 +3068,116 @@ h2.on-water {
   .go {
     transition: none;
     animation: none;
+  }
+}
+
+/* ── 행사 한 장·SNS 링크 모음 ─────────────────────────── */
+.event {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  min-height: calc(100svh - var(--bar));
+  margin-top: calc(var(--bar) * -1);
+  padding: calc(var(--bar) + 44px) var(--pad) 90px;
+}
+/* 첫 화면의 거북이와 같은 법 — 사진이 물에 녹아 글 뒤의 바다와 한 장면이 된다 */
+.event-photo {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 30%;
+  mask-image: linear-gradient(90deg, #0000, #000 46%), linear-gradient(#000 62%, #0000);
+  mask-composite: intersect;
+}
+.event-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.event-say {
+  max-width: 620px;
+}
+.event-say .name {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.event h1 {
+  margin-top: 8px;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: clamp(38px, min(4.4vw, 9svh), 74px);
+  line-height: 1.22;
+  letter-spacing: -0.045em;
+}
+.event .lead {
+  margin-top: 16px;
+  font-size: clamp(17px, 1.35vw, 20px);
+}
+.event .body-text {
+  margin-top: 22px;
+}
+.event-tours {
+  margin-top: 34px;
+}
+.event-tours h2 {
+  font-size: 17px;
+  font-weight: 800;
+}
+.event-tours ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.sns {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 26px 16px 110px;
+}
+.sns h1 {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: clamp(30px, 5vw, 42px);
+  line-height: 1.24;
+}
+.sns .grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 22px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.sns .grid-3 img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--rub2);
+}
+.sns .invite {
+  margin-top: 22px;
+}
+@media (max-width: 860px) {
+  .event {
+    align-content: start;
+    min-height: 0;
+    padding: 0 20px 110px;
+  }
+  .event-photo {
+    position: relative;
+    inset: auto;
+    height: 58svh;
+    margin: 0 -20px -96px;
+    mask-image: linear-gradient(#000 56%, #0000);
+    mask-composite: add;
+    overflow: hidden;
+  }
+  /* 사진 아래쪽의 서명이 혜택 글씨와 겹치지 않게 조금 잘라 낸다 */
+  .event-photo img {
+    height: 116%;
+  }
+  .event[data-plain] {
+    padding-top: calc(var(--bar) + 34px);
   }
 }

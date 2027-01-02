@@ -85,7 +85,8 @@ describe('행사 카드와 곳마다 다른 글', () => {
   it('행사 카드와 글에는 할인 금액이 없다', () => {
     const c = eventCard(event, ['a', 'b'])!;
     expect(JSON.stringify(c)).not.toMatch(/1,?000|할인|엔/);
-    expect(c.sub).toBe('수중 사진 열 장 더');
+    expect([c.title, c.sub]).toEqual(['수중 사진 열 장 더', '새해 첫 바다']); // 혜택이 먼저
+    expect(eventCard({ ...event, photo: '/cdn/a.webp' }, ['https://x/a.webp', 'https://x/b.webp'])!.shots[1].url).toBe('https://x/b.webp');
     expect(c.shots[1].line).toBe('1월 5일부터 31일까지\n케라마 보트 체험다이빙에 오시는 분께');
   });
   it('주소마다 어디의 어느 카드인지 꼬리표가 붙고, 코드는 언제 만들어도 같다', () => {

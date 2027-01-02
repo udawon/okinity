@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { parseCards } from './cards';
+import { parseEvents } from './events';
+import { splitMedical } from './inquiries/types';
+import { tagOf } from './traffic-source';
 import { mergeGeo, publicContent, seedPractice, withPractice } from './practice-state';
 import { faqForTour, parseFaq } from './faq';
 import { unreadStarters } from './faq-starters';
@@ -41,6 +45,21 @@ describe('연습판의 자주 묻는 질문', () => {
     const items = [{ question: 'a', ask: 'a', answer: 'b', published: true, publishedOn: '' }];
     expect(withPractice({ faq: { items } }, state, null).faq).toEqual({ items });
     expect(withPractice({}, { ...state, content: { faq: { items: [] } } }, null).faq).toEqual({ items: [] });
+  });
+});
+
+describe('연습판의 예시 행사와 카드', () => {
+  it('예시라고 밝히고, 가짜 손님의 예약과 이어진다', () => {
+    const map = withPractice({}, seed(), null);
+    const [e] = parseEvents(map.events);
+    const [c] = parseCards(map.sns_cards);
+    expect(e.title).toContain('예시');
+    expect(c.sent.instagram).toBeTruthy();
+    expect(seed().inquiries.some((q) => splitMedical(q.message).eventId === e.id)).toBe(true);
+    expect(seed().inquiries.some((q) => tagOf(q) === c.code)).toBe(true);
+  });
+  it('실제로 올린 행사가 있으면 예시는 나오지 않는다', () => {
+    expect(withPractice({ events: { items: [] } }, seed(), null).events).toEqual({ items: [] });
   });
 });
 
