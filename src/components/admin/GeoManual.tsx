@@ -1,7 +1,7 @@
 import { GEO_PLATFORM_GUIDE, GEO_PLATFORMS } from '@/lib/geo-checks';
 
 /**
- * AI 답변 기록 매뉴얼 — 어드민 "AI 노출" 화면에 접어 두는 안내(첫 기록 전에는 펼쳐 둠).
+ * AI 답변 기록 매뉴얼 — 어드민 "마케팅 · 이달 물어보기" 화면에 접어 두는 안내(첫 기록 전에는 펼쳐 둠).
  * 원님 요청(2026-11-18): "어드민에 뭐라고 질문하면 되는지 매뉴얼을 걸어놔줘".
  * 플랫폼별 방법은 lib/geo-checks GEO_PLATFORM_GUIDE 하나로 관리(기록 화면과 공유).
  */
