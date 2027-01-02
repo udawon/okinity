@@ -20,8 +20,8 @@ export type PracticeState = {
   geo: Record<string, GeoCheck[]>;
 };
 
-/** 실제 값을 연습판에 보이지 않을 키 — 손님·정산 금액 */
-const PRIVATE_KEYS = ['inquiry_settlement', 'tour_prices'] as const;
+/** 실제 값을 연습판에 보이지 않을 키 — 손님·정산 금액·인스타그램 열쇠 */
+const PRIVATE_KEYS = ['inquiry_settlement', 'tour_prices', 'sns_account'] as const;
 
 /** 실제 저장본에서 연습판에 내보낼 것만 — 비공개 초안과 정산은 뺀다. */
 export function publicContent(real: Record<string, Json>): Record<string, Json> {

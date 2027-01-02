@@ -5,6 +5,10 @@ import {
   normalizeSourceId,
   sourceLabel,
   sourceSummary,
+  splitSource,
+  bySite,
+  tagOf,
+  taggedUrl,
   summarizeInquirySources
 } from './traffic-source';
 
@@ -104,5 +108,36 @@ describe('summarizeInquirySources — 예약 문의 유입', () => {
       { source: 'naver', count: 2 },
       { source: 'chatgpt', count: 1 }
     ]);
+  });
+});
+
+describe('게시물 꼬리표 — 어느 글을 보고 왔는지', () => {
+  const at = (url: string, referrer = '') => classifySource({ url, referrer, host: SITE });
+  it('꼬리표가 붙은 주소로 들어오면 사이트와 게시물이 함께 남는다', () => {
+    expect(at('https://okinity.com/ko/tours/kerama-dive?from=instagram-c7k2', 'https://okinity.com/ko/sns')).toBe('instagram#c7k2');
+    expect(at('https://okinity.com/ko/sns?from=tiktok')).toBe('tiktok');
+    expect(splitSource('instagram#c7k2')).toEqual({ site: 'instagram', tag: 'c7k2' });
+    expect(taggedUrl('https://okinity.com/ko/tours/kerama-dive', 'naver', 'c7k2')).toBe('https://okinity.com/ko/tours/kerama-dive?from=naver-c7k2');
+  });
+  it('모르는 이름이나 이상한 값은 꼬리표로 치지 않는다', () => {
+    expect(at('https://okinity.com/ko?from=evil-abcd')).toBe('direct');
+    expect(at('https://okinity.com/ko?from=instagram-<b>x', 'https://l.instagram.com/')).toBe('instagram');
+    expect(normalizeSourceId('instagram#c7k2')).toBe('instagram#c7k2');
+    expect(normalizeSourceId('evil#c7k2')).toBeNull();
+    expect(normalizeSourceId('instagram#<b>')).toBeNull();
+  });
+  it('게시물 이름을 알면 이름으로, 지워졌으면 그렇다고 말한다', () => {
+    const q = { sourceFirst: 'google', sourceLast: 'instagram#c7k2' };
+    expect(sourceSummary(q, { c7k2: '8월 4일, 푸른동굴' })).toBe('처음 구글 · 마지막 인스타그램 “8월 4일, 푸른동굴”');
+    expect(sourceSummary({ sourceFirst: 'instagram#c7k2', sourceLast: 'instagram#c7k2' })).toBe('인스타그램 “지운 게시물”');
+    expect(tagOf(q)).toBe('c7k2');
+    expect(tagOf({ sourceFirst: 'google' })).toBe('');
+  });
+  it('모을 때는 꼬리표를 떼고 사이트별로', () => {
+    expect(bySite([{ source: 'instagram#a11', count: 2 }, { source: 'google', count: 3 }, { source: 'instagram', count: 2 }])).toEqual([
+      { source: 'instagram', count: 4 },
+      { source: 'google', count: 3 }
+    ]);
+    expect(summarizeInquirySources([{ sourceFirst: 'instagram#a11' }, { sourceFirst: 'instagram' }]).byFirst).toEqual([{ source: 'instagram', count: 2 }]);
   });
 });

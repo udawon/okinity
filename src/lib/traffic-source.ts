@@ -73,6 +73,32 @@ const UA_RULES: [RegExp, KnownSource][] = [
 
 const OTHER_RE = /^other:[a-z0-9.-]{1,70}$/;
 
+/** 우리가 올린 글·행사의 주소에 붙이는 꼬리표 — `?from=instagram-c7k2`. 유입처 id 는 `instagram#c7k2`. */
+const FROM_RE = /^([a-z]+)(?:-([a-z0-9]{3,12}))?$/;
+const TAG_RE = /^([a-z]+)#([a-z0-9]{3,12})$/;
+
+/** 유입처 id → 사이트와, 어느 게시물인지(없으면 빈 값). */
+export function splitSource(id: string): { site: string; tag: string } {
+  const m = TAG_RE.exec(id);
+  return m ? { site: m[1], tag: m[2] } : { site: id, tag: '' };
+}
+
+/** 게시물마다 다른 주소 — 이 주소로 들어온 손님은 어느 게시물을 보고 왔는지 남는다. */
+export function taggedUrl(url: string, site: string, tag = ''): string {
+  const u = new URL(url);
+  u.searchParams.set('from', tag ? `${site}-${tag}` : site);
+  return u.toString();
+}
+
+function fromOf(url: string): string | null {
+  try {
+    const m = FROM_RE.exec(new URL(url).searchParams.get('from')?.trim().toLowerCase() ?? '');
+    return m && m[1] in LABELS ? (m[2] ? `${m[1]}#${m[2]}` : m[1]) : null;
+  } catch {
+    return null;
+  }
+}
+
 function bareHost(host: string): string {
   return host.toLowerCase().replace(/^www\./, '');
 }
@@ -94,10 +120,12 @@ function utmOf(url: string): string | null {
 }
 
 /**
- * 유입처 분류 — utm_source(AI 답변 링크·구글 지도) > referrer 사이트 이름 > 앱 안 브라우저 > 직접 방문.
+ * 유입처 분류 — 우리가 붙인 꼬리표(from) > utm_source(AI 답변 링크·구글 지도) > referrer 사이트 이름 > 앱 안 브라우저 > 직접 방문.
  * host: 우리 사이트 호스트(같으면 'internal').
  */
 export function classifySource(input: { referrer?: string; url?: string; ua?: string; host: string }): string {
+  const from = input.url ? fromOf(input.url) : null;
+  if (from) return from;
   const utm = input.url ? utmOf(input.url) : null;
   if (utm) {
     const hit = UTM_RULES.find(([re]) => re.test(utm));
@@ -121,37 +149,54 @@ export function isAiSource(id: string): boolean {
   return AI_SOURCES.has(id);
 }
 
-/** 어드민 표시 이름. */
+/** 어드민 표시 이름. 꼬리표는 떼고 사이트 이름만. */
 export function sourceLabel(id: string): string {
-  if (id in LABELS) return LABELS[id as KnownSource];
-  return id.startsWith('other:') ? id.slice('other:'.length) : id;
+  const { site } = splitSource(id);
+  if (site in LABELS) return LABELS[site as KnownSource];
+  return site.startsWith('other:') ? site.slice('other:'.length) : site;
 }
 
-/** 브라우저가 보낸 값 검증 — 아는 이름이나 `other:사이트이름`만 통과, 아니면 null. */
+/** 브라우저가 보낸 값 검증 — 아는 이름(꼬리표 포함)이나 `other:사이트이름`만 통과, 아니면 null. */
 export function normalizeSourceId(v: unknown): string | null {
   if (typeof v !== 'string') return null;
-  if (v in LABELS) return v;
+  if (splitSource(v).site in LABELS) return v;
   return OTHER_RE.test(v) ? v : null;
 }
 
-/** 예약 문의 유입 표시 — "처음 ChatGPT · 마지막 네이버", 같으면 하나, 없으면 ''. */
-export function sourceSummary(s: { sourceFirst?: string; sourceLast?: string }): string {
-  const first = s.sourceFirst ? sourceLabel(s.sourceFirst) : '';
-  const last = s.sourceLast ? sourceLabel(s.sourceLast) : '';
-  if (first && last && first !== last) return `처음 ${first} · 마지막 ${last}`;
-  return first || last;
+/** 게시물 이름표 — 꼬리표(코드) → 게시물·행사 이름 */
+export type TagNames = Record<string, string>;
+
+/** 예약 문의 유입 표시 — "처음 ChatGPT · 마지막 네이버", 같으면 하나, 없으면 ''. 게시물을 알면 이름까지. */
+export function sourceSummary(s: { sourceFirst?: string; sourceLast?: string }, names: TagNames = {}): string {
+  const say = (id?: string) => {
+    if (!id) return '';
+    const { tag } = splitSource(id);
+    return tag ? `${sourceLabel(id)} “${names[tag] ?? '지운 게시물'}”` : sourceLabel(id);
+  };
+  const first = say(s.sourceFirst);
+  const last = say(s.sourceLast);
+  return first && last && first !== last ? `처음 ${first} · 마지막 ${last}` : first || last;
+}
+
+/** 이 문의가 보고 온 게시물·행사 코드 — 마지막으로 본 것이 먼저, 없으면 처음 본 것. 모르면 빈 값. */
+export const tagOf = (s: { sourceFirst?: string; sourceLast?: string }): string =>
+  splitSource(s.sourceLast ?? '').tag || splitSource(s.sourceFirst ?? '').tag;
+
+/** 꼬리표를 떼고 사이트별로 모은다(많은 순). */
+export function bySite(rows: { source: string; count: number }[]): { source: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const r of rows) counts.set(splitSource(r.source).site, (counts.get(splitSource(r.source).site) ?? 0) + r.count);
+  return [...counts].map(([source, count]) => ({ source, count })).sort((a, b) => b.count - a.count);
 }
 
 /** 예약 문의 유입 요약 — 처음 유입처별 수(많은 순), AI 가 처음이나 마지막인 문의. */
 export function summarizeInquirySources<T extends { sourceFirst?: string; sourceLast?: string }>(
   inquiries: T[]
 ): { total: number; tracked: number; ai: T[]; byFirst: { source: string; count: number }[] } {
-  const counts = new Map<string, number>();
-  for (const i of inquiries) if (i.sourceFirst) counts.set(i.sourceFirst, (counts.get(i.sourceFirst) ?? 0) + 1);
   return {
     total: inquiries.length,
     tracked: inquiries.filter((i) => i.sourceFirst || i.sourceLast).length,
     ai: inquiries.filter((i) => isAiSource(i.sourceFirst ?? '') || isAiSource(i.sourceLast ?? '')),
-    byFirst: [...counts].map(([source, count]) => ({ source, count })).sort((a, b) => b.count - a.count)
+    byFirst: bySite(inquiries.flatMap((i) => (i.sourceFirst ? [{ source: i.sourceFirst, count: 1 }] : [])))
   };
 }

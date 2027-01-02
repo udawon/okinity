@@ -6,7 +6,11 @@
  * 규칙은 순수 함수(nextSourceMemory)로 두고, 읽기·쓰기는 브라우저 전용 함수로 분리한다.
  */
 
+import { splitSource } from './traffic-source';
+
 export const FIRST_TOUCH_DAYS = 30;
+/** 인스타그램으로 들어와 링크 모음에서 게시물을 고른 것은 한 걸음으로 본다 */
+const SAME_STEP = 3_600_000;
 const KEY = 'okinity-src';
 
 export type SourceMemory = { first: { s: string; t: number }; last: string };
@@ -15,6 +19,9 @@ export function nextSourceMemory(prev: SourceMemory | null, current: string, now
   const fresh = prev && now - prev.first.t <= FIRST_TOUCH_DAYS * 86_400_000;
   if (current === 'internal' || current === 'direct')
     return fresh && prev ? prev : { first: { s: 'direct', t: now }, last: 'direct' };
+  const { site, tag } = splitSource(current);
+  if (fresh && prev && tag && prev.first.s === site && now - prev.first.t < SAME_STEP)
+    return { first: { s: current, t: prev.first.t }, last: current };
   return fresh && prev ? { first: prev.first, last: current } : { first: { s: current, t: now }, last: current };
 }
 

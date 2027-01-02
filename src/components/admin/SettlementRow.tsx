@@ -108,7 +108,7 @@ export default function SettlementRow({
   const [saved, setSaved] = useState(false);
 
   // 메디컬 체크 완료 표식을 요청사항(메시지)과 분리.
-  const { medicalChecked, request } = splitMedical(inquiry.message);
+  const { medicalChecked, event, request } = splitMedical(inquiry.message);
 
   const dirty = confirmedDate !== baseDate || jpy !== baseJpy || krw !== baseKrw;
 
@@ -275,8 +275,9 @@ export default function SettlementRow({
               )}
             </DetailField>
             <DetailField label="유입">
-              {sourceSummary(inquiry) || <span className="text-muted">기록 없음</span>}
+              {(inquiry.via ?? sourceSummary(inquiry)) || <span className="text-muted">기록 없음</span>}
             </DetailField>
+            {event && <DetailField label="신청한 행사">{event}</DetailField>}
           </dl>
 
           {/* 요청사항 — 메디컬 표식을 제외한 고객 메시지만 */}

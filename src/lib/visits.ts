@@ -4,6 +4,7 @@ import { addDays } from './admin-dashboard';
 import { isMissingSchemaError } from './db-errors';
 import { fetchAllPages } from './db-paging';
 import { SOURCE_SINCE, isPersonVisit } from './visit-key';
+import { splitSource } from './traffic-source';
 
 /**
  * 방문자 카운터 저장소 — Supabase `site_visits` 테이블(docs/supabase-site-visits.sql).
@@ -23,6 +24,9 @@ export async function recordVisit(day: string, visitor: string, source?: string)
   const opts = { onConflict: 'day,visitor', ignoreDuplicates: true } as const;
   const { error } = await sb.from(TABLE).upsert({ day, visitor, ...(source ? { source } : {}) }, opts);
   if (error && source && isMissingSchemaError(error)) await sb.from(TABLE).upsert({ day, visitor }, opts);
+  // 인스타그램으로 들어온 뒤 링크 모음에서 게시물을 고르면, 그날 기록에 어느 게시물인지 채워 넣는다(사람 수는 그대로)
+  const { site, tag } = splitSource(source ?? '');
+  if (!error && tag) await sb.from(TABLE).update({ source }).eq('day', day).eq('visitor', visitor).eq('source', site);
 }
 
 export type SourceStats = {

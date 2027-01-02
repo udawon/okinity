@@ -34,12 +34,15 @@ export const ADMIN_MENU: MenuGroup[] = [
     ]
   },
   {
-    label: 'AI 노출',
-    short: 'AI',
+    label: '마케팅',
     pages: [
-      { href: '/admin/geo', label: '빠진 질문' },
+      { href: '/admin/marketing', label: '지금 할 일' },
+      { href: '/admin/marketing/search', label: '구글 검색' },
+      { href: '/admin/geo', label: 'AI가 못 찾은 질문' },
       { href: '/admin/geo/check', label: '이달 물어보기' },
-      { href: '/admin/geo/traffic', label: 'AI에서 온 손님' }
+      { href: '/admin/geo/traffic', label: 'AI에서 온 손님' },
+      { href: '/admin/marketing/cards', label: '카드뉴스' },
+      { href: '/admin/marketing/events', label: '행사 · 할인' }
     ]
   }
 ];
