@@ -134,12 +134,11 @@ export function placeAndKind(post: BlogPost): { place: string; kind: string } {
   };
 }
 
-const TAGS: Record<string, string[]> = {
-  snorkeling: ['오키나와스노클링', '푸른동굴'], diving: ['오키나와다이빙', '체험다이빙'], padi: ['오키나와다이빙', '오픈워터'], fishing: ['오키나와낚시', '선상낚시'], yacht: ['오키나와요트', '케라마']
-};
-function tags(slug: string, place: string): string {
-  const own = TAGS[getTourCatalogEntry(slug)?.categoryId ?? ''] ?? [];
-  return [...new Set(['오키나와', '오키나와여행', ...own, place.replace(/\s/g, ''), '오키니티'])].filter(Boolean).slice(0, 7).map((t) => `#${t}`).join(' ');
+/** 묶음마다 늘 맞는 말만. 장소와 종류는 그 카드의 것을 붙인다 */
+const TAGS: Record<string, string> = { snorkeling: '오키나와스노클링', diving: '오키나와다이빙', padi: '오키나와다이빙', fishing: '오키나와낚시', yacht: '오키나와요트' };
+function tags(slug: string, place: string, kind = ''): string {
+  const own = TAGS[getTourCatalogEntry(slug)?.categoryId ?? ''] ?? '';
+  return [...new Set(['오키나와', '오키나와여행', own, place.replace(/\s/g, ''), kind, '오키니티'])].filter(Boolean).map((t) => `#${t}`).join(' ');
 }
 const WAY = '투어와 예약은 프로필 링크에 있어요.';
 
@@ -176,7 +175,7 @@ export function logCard(post: BlogPost, marks: string[]): Card | null {
   const first = `${md(post.date)}, ${[place, kind].filter(Boolean).join(' ')}.`;
   return {
     code: cardCode('log', post.id), kind: 'log', from: post.id, title, sub, shots, slug,
-    caption: [first, clip(text, 1200), WAY, tags(slug, place)].filter(Boolean).join('\n\n'),
+    caption: [first, clip(text, 1200), WAY, tags(slug, place, kind)].filter(Boolean).join('\n\n'),
     state: 'draft', on: '', cover: '', sent: {}
   };
 }

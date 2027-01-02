@@ -17,6 +17,17 @@ const event: SeaEvent = { id: 'eab12', title: '새해 첫 바다', benefit: '수
 const SITE = 'https://okinity.com';
 
 describe('투어 기록 → 카드', () => {
+  it('해시태그에는 그날의 장소와 종류만 — 펀다이빙에 체험다이빙을, 못 간 푸른동굴을 적지 않는다', () => {
+    const hash = (title: string) => logCard(post({ title }), [])!.caption.split('\n\n').at(-1)!;
+    const fun = hash('케라마 펀다이빙');
+    expect(fun).toContain('#펀다이빙');
+    expect(fun).toContain('#케라마');
+    expect(fun).not.toContain('체험다이빙');
+    const beach = hash('마에다비치 스노클링');
+    expect(beach).toContain('#마에다비치');
+    expect(beach).not.toContain('푸른동굴');
+  });
+
   it('강사가 적은 문장만 그대로 얹고, 못 본 것이나 앞말이 있어야 통하는 문장은 얹지 않는다', () => {
     const c = logCard(post(), [])!;
     const lines = c.shots.map((s) => s.line).filter(Boolean);
