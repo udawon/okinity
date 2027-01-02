@@ -2487,12 +2487,6 @@ h2.on-water {
   transform: none;
   transition-delay: 0s;
 }
-@starting-style {
-  .tour-sheet[data-open] {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
 .tour-sheet {
   left: 10px;
   right: 10px;

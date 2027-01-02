@@ -12,6 +12,7 @@ const LABELS = {
   gemini: 'Gemini',
   copilot: 'Copilot',
   google: '구글',
+  googlemaps: '구글 지도',
   naver: '네이버',
   daum: '다음',
   bing: 'Bing',
@@ -51,13 +52,14 @@ const HOST_RULES: [RegExp, KnownSource][] = [
   [/(^|\.)tiktok\.com$/, 'tiktok']
 ];
 
-/** AI 답변 링크에 붙는 utm_source 값 → 유입처. */
+/** 주소에 붙은 utm_source 값 → 유입처. AI 답변 링크와, 구글 비즈니스 프로필에 적어 둔 웹사이트 주소(?utm_source=google-maps). */
 const UTM_RULES: [RegExp, KnownSource][] = [
   [/^(chatgpt(\.com)?|openai)$/, 'chatgpt'],
   [/^(claude(\.ai)?|anthropic)$/, 'claude'],
   [/^perplexity(\.ai)?$/, 'perplexity'],
   [/^gemini$/, 'gemini'],
-  [/^copilot$/, 'copilot']
+  [/^copilot$/, 'copilot'],
+  [/^google[-_]?maps?$/, 'googlemaps']
 ];
 
 /** referrer 가 없을 때 — 앱 안 브라우저(UA)로. */
@@ -92,7 +94,7 @@ function utmOf(url: string): string | null {
 }
 
 /**
- * 유입처 분류 — utm_source(AI 답변 링크) > referrer 사이트 이름 > 앱 안 브라우저 > 직접 방문.
+ * 유입처 분류 — utm_source(AI 답변 링크·구글 지도) > referrer 사이트 이름 > 앱 안 브라우저 > 직접 방문.
  * host: 우리 사이트 호스트(같으면 'internal').
  */
 export function classifySource(input: { referrer?: string; url?: string; ua?: string; host: string }): string {

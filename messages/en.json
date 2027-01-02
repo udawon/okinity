@@ -282,6 +282,8 @@
     "classMiddle": "Middle Class",
     "classLuxury": "Luxury Class",
     "classPreparing": "Details for this class are on the way. Please ask us using the button below.",
+    "metaTitle": "Okinawa {name}",
+    "metaTitleYacht": "Okinawa Private Yacht {name}",
     "metaFallback": "{name} with OKINITY, a local tour shop in Okinawa. Schedule, prices, and booking.",
     "crumbLabel": "Breadcrumb",
     "tocLabel": "Jump to section",
