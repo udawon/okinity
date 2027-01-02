@@ -145,6 +145,16 @@ export default function BlogEditor({
             />
             공개 (체크 해제 시 숨김/초안)
           </label>
+          <label className="flex items-center gap-2 pt-5 text-sm text-ink">
+            <input
+              type="checkbox"
+              checked={Boolean(post.snsOk)}
+              onChange={(e) => set({ snsOk: e.target.checked })}
+              disabled={disabled}
+              className="h-4 w-4"
+            />
+            손님이 사진을 SNS에 써도 된다고 하셨어요 (카드뉴스에 쓰여요)
+          </label>
         </div>
       </div>
 

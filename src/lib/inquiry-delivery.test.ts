@@ -68,6 +68,15 @@ describe('buildInquiryEmail — 유입 표시', () => {
     const n = buildInquiryEmail(data, { stored: true, source: { sourceFirst: 'chatgpt', sourceLast: 'naver' } });
     expect(n.text).toContain('유입: 처음 ChatGPT · 마지막 네이버');
   });
+  it('게시물을 보고 왔으면 그 게시물 이름까지', () => {
+    const n = buildInquiryEmail(data, { stored: true, source: { sourceFirst: 'instagram#c7k2' }, names: { c7k2: '치비시에서 만난 거북이' } });
+    expect(n.text).toContain('유입: 인스타그램 “치비시에서 만난 거북이”');
+  });
+  it('신청한 행사는 따로 한 줄이고, 메시지에는 손님의 말만', () => {
+    const n = buildInquiryEmail({ ...data, message: '[행사: 새해 첫 바다 — 사진 더 #e7k2m9a]\n둘 다 처음이에요' }, { stored: true });
+    expect(n.text).toContain('행사: 새해 첫 바다 — 사진 더\n메시지: 둘 다 처음이에요');
+    expect(n.text).not.toContain('e7k2m9a');
+  });
   it('없으면 줄 자체를 넣지 않는다', () => {
     expect(buildInquiryEmail(data, { stored: true }).text).not.toContain('유입');
   });

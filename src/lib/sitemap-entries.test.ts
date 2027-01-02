@@ -11,7 +11,8 @@ describe('sitemapPaths — 검색엔진에 알릴 주소', () => {
       { id: 'b-1', date: '2026-09-20', published: true },
       { id: 'b-2', date: '2026-09-21', published: false }
     ],
-    notice: [{ id: 'n-1', date: '2026-09-01', published: true }]
+    notice: [{ id: 'n-1', date: '2026-09-01', published: true }],
+    events: ['eab12']
   });
   const urls = paths.map((p) => p.path);
 
@@ -21,6 +22,9 @@ describe('sitemapPaths — 검색엔진에 알릴 주소', () => {
     expect(urls).toContain('/blog/b-1');
     expect(urls).toContain('/notice/n-1');
     expect(paths.find((p) => p.path === '/blog/b-1')).toMatchObject({ locales: ['ko'], lastModified: '2026-09-20' });
+  });
+  it('열려 있는 행사는 한국어만', () => {
+    expect(paths.find((p) => p.path === '/events/eab12')?.locales).toEqual(['ko']);
   });
   it('비공개 글·비공개 투어는 넣지 않는다', () => {
     expect(urls).not.toContain('/blog/b-2');

@@ -15,6 +15,8 @@ import type { ReserveOption } from '@/lib/tour-options';
 import LogRow from './LogRow';
 import ReservePlanner from './ReservePlanner';
 import PhotoWall from './PhotoWall';
+import HomeInvite from './event/HomeInvite';
+import { useLiveEvents } from './event/live-events';
 import HeroFilm from './home/HeroFilm';
 import Moments, { type FreePhotos } from './home/Moments';
 import TourBelt, { type BeltRow } from './home/TourBelt';
@@ -74,6 +76,7 @@ function Hero({
   media?: HomeMedia['hero'];
 }) {
   const t = useTranslations('ocean');
+  const [event] = useLiveEvents();
   const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean);
   const title = lines(text?.title?.trim() || `${t('heroTitle1')}\n${t('heroTitle2')}`);
   const subtitle = lines(text?.subtitle?.trim() || `${t('heroSubtitle1')}\n${t('heroSubtitle2')}`);
@@ -117,6 +120,7 @@ function Hero({
           {extra?.ctaExplore?.trim() || t('ctaExplore')}
         </a>
       </div>
+      {event && <HomeInvite event={event} />}
     </section>
   );
 }

@@ -3,7 +3,7 @@
 import { useState, useTransition, type FormEvent } from 'react';
 import { updateInquiry } from '@/app/admin/actions';
 import { ACTIVITIES } from '@/components/ocean-home-data';
-import { splitMedical, MEDICAL_MARKER, type Inquiry } from '@/lib/inquiries/types';
+import { joinMessage, splitMedical, type Inquiry } from '@/lib/inquiries/types';
 import { buildProduct, parseProduct } from '@/lib/inquiry-product';
 
 // 자유 입력 보조 제안 목록 — 과거 표준 옵션 + 투어 시간대 미설정 시 기본값('개별 문의').
@@ -29,7 +29,8 @@ export default function EditInquiryButton({ inquiry }: { inquiry: Inquiry }) {
   const cat = ACTIVITIES.find((a) => a.id === catId);
 
   // 메디컬 표식을 요청사항과 분리 — textarea엔 순수 요청만, 메디컬은 읽기전용 배지로.
-  const { medicalChecked, request } = splitMedical(inquiry.message);
+  const { request, ...parts } = splitMedical(inquiry.message);
+  const { medicalChecked, event } = parts;
 
   function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -37,11 +38,9 @@ export default function EditInquiryButton({ inquiry }: { inquiry: Inquiry }) {
     const tourName = cat?.tours.find((t) => t.slug === slug)?.name ?? '';
     // 옵션·클래스는 세부 프로그램이 있을 때만 붙인다(투어 없이 옵션만 남지 않게).
     const product = cat ? buildProduct(cat.title, tourName, tourName ? String(fd.get('extra') || '') : '') : '';
-    // 요청사항만 편집하고, 메디컬 표식은 보존(완료였던 건 다시 앞에 붙여 저장).
+    // 요청사항만 편집하고, 메디컬 표식과 신청한 행사는 그대로 둔다.
     const reqMsg = String(fd.get('message') || '').trim();
-    const message = medicalChecked
-      ? `${MEDICAL_MARKER}${reqMsg ? '\n' + reqMsg : ''}`
-      : reqMsg;
+    const message = joinMessage({ ...parts, request: reqMsg });
     start(async () => {
       try {
         await updateInquiry(inquiry.id, {
@@ -257,6 +256,13 @@ export default function EditInquiryButton({ inquiry }: { inquiry: Inquiry }) {
                   )}
                 </div>
               </div>
+
+              {event && (
+                <div>
+                  <span className={labelCls}>신청한 행사</span>
+                  <p className="mt-1 text-sm font-semibold text-ink">{event} (수정해도 유지됩니다)</p>
+                </div>
+              )}
 
               <div>
                 <label htmlFor="ei-message" className={labelCls}>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { classifySource } from '@/lib/traffic-source';
+import { classifySource, splitSource } from '@/lib/traffic-source';
 import { rememberSource } from '@/lib/source-memory';
 
 /**
@@ -24,9 +24,12 @@ export default function VisitBeacon() {
 
     const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(new Date());
     const key = 'okinity-visit-day';
+    // 게시물을 고르고 들어온 것은 같은 날이라도 한 번 더 알린다(서버가 그날 기록에 게시물만 채운다)
+    const mark = splitSource(source).tag ? `${day} ${source}` : day;
     try {
-      if (localStorage.getItem(key) === day) return;
-      localStorage.setItem(key, day);
+      const old = localStorage.getItem(key) ?? '';
+      if (old === mark || (mark === day && old.startsWith(day))) return;
+      localStorage.setItem(key, mark);
     } catch {
       // 저장소를 막은 브라우저 — 매 페이지 전송해도 서버가 같은 날 중복을 거른다
     }

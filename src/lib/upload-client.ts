@@ -122,7 +122,8 @@ export async function uploadMediaFile(
 
 // ── 내부 헬퍼 ────────────────────────────────────────────────────────
 
-async function putFile(
+/** 이미 만들어 둔 파일을 그대로 올린다 — 카드 그림처럼 더 줄이면 안 되는 것 */
+export async function putFile(
   file: File,
   prefix: string,
   onProgress?: (ratio: number) => void

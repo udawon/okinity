@@ -29,3 +29,14 @@ describe('nextSourceMemory — 처음(30일)·마지막 유입처', () => {
     expect(nextSourceMemory(prev, 'instagram', later)).toEqual({ first: { s: 'instagram', t: later }, last: 'instagram' });
   });
 });
+
+describe('링크 모음에서 게시물을 고르면', () => {
+  it('인스타그램으로 들어온 처음 기록도 그 게시물로 또렷해진다', () => {
+    const first = nextSourceMemory(null, 'instagram', 1_000);
+    expect(nextSourceMemory(first, 'instagram#c7k2', 61_000)).toEqual({ first: { s: 'instagram#c7k2', t: 1_000 }, last: 'instagram#c7k2' });
+  });
+  it('며칠 뒤 다른 게시물로 다시 오면 처음은 그대로 둔다', () => {
+    const first = nextSourceMemory(null, 'instagram', 1_000);
+    expect(nextSourceMemory(first, 'instagram#c7k2', 3 * 86_400_000).first.s).toBe('instagram');
+  });
+});

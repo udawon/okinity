@@ -1,4 +1,6 @@
+import { readTagNames } from '@/lib/card-data';
 import { getInquiryStore } from '@/lib/inquiries';
+import { sourceSummary } from '@/lib/traffic-source';
 import { getSiteContent, CONTENT_KEYS } from '@/lib/site-content';
 import { parseSettlementMap } from '@/lib/inquiry-settlement';
 import { getJpyKrwRate } from '@/lib/exchange-rate';
@@ -11,7 +13,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminReservationsPage() {
   const store = await getInquiryStore();
-  const inquiries = await store.list();
+  const [list, names] = await Promise.all([store.list(), readTagNames()]);
+  const inquiries = list.map((q) => ({ ...q, via: sourceSummary(q, names) }));
   const enabled = isSupabaseEnabled();
   const settlements = enabled
     ? parseSettlementMap(await getSiteContent(CONTENT_KEYS.inquirySettlement))

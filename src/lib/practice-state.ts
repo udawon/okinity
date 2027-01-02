@@ -5,7 +5,11 @@ import type { SettlementMap } from './inquiry-settlement';
 import { addDays } from './admin-dashboard';
 import { FAQ_KEY, type FaqItem } from './faq';
 import { STARTERS } from './faq-starters';
+import { CARDS_KEY, type Card } from './cards';
+import { EVENTS_KEY, eventLine, type SeaEvent } from './events';
+import { joinMessage } from './inquiries/types';
 import { buildProduct } from './inquiry-product';
+import { okinawaTodayKey } from './okinawa-date';
 import { TOUR_CATALOG } from './tour';
 
 /**
@@ -20,8 +24,8 @@ export type PracticeState = {
   geo: Record<string, GeoCheck[]>;
 };
 
-/** 실제 값을 연습판에 보이지 않을 키 — 손님·정산 금액 */
-const PRIVATE_KEYS = ['inquiry_settlement', 'tour_prices'] as const;
+/** 실제 값을 연습판에 보이지 않을 키 — 손님·정산 금액·인스타그램 열쇠 */
+const PRIVATE_KEYS = ['inquiry_settlement', 'tour_prices', 'sns_account'] as const;
 
 /** 실제 저장본에서 연습판에 내보낼 것만 — 비공개 초안과 정산은 뺀다. */
 export function publicContent(real: Record<string, Json>): Record<string, Json> {
@@ -44,6 +48,26 @@ const seedFaq = (): Json => ({
   )
 });
 
+/** 연습판의 예시 행사 — 실제 행사가 아니다. 이름에도 그렇게 적는다. */
+const SEED_EVENT = 'e0sample';
+const seedEvent = (today: string): SeaEvent => ({
+  id: SEED_EVENT, title: '예시 행사', benefit: '수중 사진 원본을 모두 드려요',
+  body: '시안에서만 보이는 예시예요. 실제로 하는 행사가 아니에요.',
+  photo: '/cdn/media/blog/1794521104713-k5njpx.webp', from: today, to: addDays(today, 29), showFrom: today, tours: [], off: { kind: 'person', amount: 1000 }, published: true
+});
+/** 연습판에 이미 올린 것으로 둔 카드 — 실제 기록(5월 30일 치비시)에서 만든 그대로다. 가짜 손님 한 명이 이 카드를 보고 왔다 */
+const SEED_CARD = 'ckwigmn';
+function seedCard(today: string): Card {
+  const on = addDays(today, -6);
+  const shot = (name: string, fx: number) => ({ url: `/cdn/media/blog/${name}.webp`, head: '', line: '', fx, fy: 0.5, at: undefined });
+  const shots = [shot('1783371043588-kcbh6u', 0.42), shot('1783371085747-4rg6ju', 0.5)];
+  return {
+    code: SEED_CARD, kind: 'log', from: 'b-mr9ommeo-57c4', title: '치비시에서 만난 거북이', sub: '5월 30일 · 체험다이빙', slug: 'kerama-dive', shots,
+    caption: '5월 30일, 치비시 체험다이빙.\n\n투어와 예약은 프로필 링크에 있어요.\n\n#오키나와 #오키나와여행 #오키나와다이빙 #체험다이빙 #치비시 #오키니티',
+    state: 'approved', on, cover: shots[0].url, sent: { instagram: { on, url: '', id: 'practice' }, kakao: { on, url: '', id: '' } }
+  };
+}
+
 /** 실제 글 위에 연습으로 저장한 글을 덮는다. keys 를 주면 그 키만. */
 export function withPractice(
   real: Record<string, Json>,
@@ -52,6 +76,9 @@ export function withPractice(
 ): Record<string, Json> {
   const out = publicContent(real);
   if (!out[FAQ_KEY] && (!keys || keys.includes(FAQ_KEY))) out[FAQ_KEY] = seedFaq();
+  const today = okinawaTodayKey();
+  if (!out[EVENTS_KEY] && (!keys || keys.includes(EVENTS_KEY))) out[EVENTS_KEY] = { items: [seedEvent(today)] };
+  if (!out[CARDS_KEY] && (!keys || keys.includes(CARDS_KEY))) out[CARDS_KEY] = { items: [seedCard(today)] };
   for (const [key, value] of Object.entries(state.content)) if (!keys || keys.includes(key)) out[key] = value;
   return out;
 }
@@ -78,8 +105,8 @@ type Seed = Omit<Inquiry, 'id' | 'createdAt' | 'contact' | 'email' | 'name'> & {
 export function seedPractice(today: string, now: Date): PracticeState {
   const day = (n: number) => addDays(today, n);
   const seeds: Seed[] = [
-    { name: '연습 김파도', hoursAgo: 3, product: product('kerama-dive'), date: day(9), time: '09:00', people: 2, status: 'tentative', message: '둘 다 수영을 못 해요. 사진 많이 남기고 싶어요!' },
-    { name: '연습 이산호', hoursAgo: 60, product: product('blue-cave-snorkeling', '프라이빗'), date: day(-1), time: '10:00', people: 3, status: 'confirmed', scheduledTime: '10:00' },
+    { name: '연습 김파도', hoursAgo: 3, product: product('kerama-dive'), date: day(9), time: '09:00', people: 2, status: 'tentative', message: joinMessage({ medicalChecked: true, event: eventLine(seedEvent(today)), eventId: SEED_EVENT, request: '둘 다 수영을 못 해요. 사진 많이 남기고 싶어요!' }), sourceFirst: 'google', sourceLast: 'google' },
+    { name: '연습 이산호', hoursAgo: 60, product: product('blue-cave-snorkeling', '프라이빗'), date: day(-1), time: '10:00', people: 3, status: 'confirmed', scheduledTime: '10:00', sourceFirst: `instagram#${SEED_CARD}`, sourceLast: `instagram#${SEED_CARD}` },
     { name: '연습 박거북', hoursAgo: 90, product: product('blue-cave-dive'), date: day(1), time: '08:00', people: 2, status: 'confirmed', scheduledTime: '08:30' },
     { name: '연습 최물결', hoursAgo: 120, product: product('fishing-5species-6h', '미들 클래스'), date: day(4), time: '', people: 4, status: 'confirmed', note: '아이스박스 가져오신대요' },
     { name: '연습 정노을', hoursAgo: 200, product: product('ow-course'), date: day(16), people: 1, status: 'confirmed' },

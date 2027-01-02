@@ -10,7 +10,7 @@ import { FAQ_KEY, liveFaq, parseFaq } from '@/lib/faq';
 import { practiceMode } from '@/lib/practice-mode';
 import { CONTENT_KEYS, getSiteContentMap } from '@/lib/site-content';
 import { TOUR_CATALOG, isTourPublished, resolveTourDetail } from '@/lib/tour';
-import { isAiSource, sourceLabel, sourceSummary, summarizeInquirySources } from '@/lib/traffic-source';
+import { bySite, isAiSource, sourceLabel, sourceSummary, summarizeInquirySources } from '@/lib/traffic-source';
 import AdminShell from '@/components/admin/AdminShell';
 import GeoSetup from '@/components/admin/GeoSetup';
 
@@ -81,7 +81,8 @@ export default async function AdminGeoTrafficPage() {
   // 덜 읽힌 글이 위로 — 같으면 화면 차례(홈·투어·최근 글)
   const reads = pages.map((p) => ({ ...p, by: lastReads(crawlers.rows, [p.path]) })).sort((a, b) => Object.keys(a.by).length - Object.keys(b.by).length);
   const aiVisits = sources.rows.filter((r) => isAiSource(r.source)).reduce((n, r) => n + r.count, 0);
-  const max = Math.max(1, ...sources.rows.map((r) => r.count));
+  const sites = bySite(sources.rows);
+  const max = Math.max(1, ...sites.map((r) => r.count));
 
   return (
     <AdminShell title="AI에서 온 손님">
@@ -120,9 +121,9 @@ export default async function AdminGeoTrafficPage() {
         <h2 className="q">
           어디서 왔나요 <small>최근 30일, 하루 한 명으로 센 첫 유입처</small>
         </h2>
-        {sources.rows.length ? (
+        {sites.length ? (
           <ul className="bars">
-            {sources.rows.map((r) => (
+            {sites.map((r) => (
               <li key={r.source} data-ai={isAiSource(r.source) || undefined}>
                 <span>
                   {sourceLabel(r.source)}

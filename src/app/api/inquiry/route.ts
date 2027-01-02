@@ -6,6 +6,10 @@ import { parseProduct } from '@/lib/inquiry-product';
 import { normalizeSourceId } from '@/lib/traffic-source';
 import { optionPeopleViolation } from '@/lib/inquiry-rules';
 import { getSiteContent, CONTENT_KEYS } from '@/lib/site-content';
+import { joinMessage, splitMedical } from '@/lib/inquiries/types';
+import { bookedEvent, eventLine, EVENTS_KEY, parseEvents } from '@/lib/events';
+import { jstDateKey } from '@/lib/visit-key';
+import { readTagNames } from '@/lib/card-data';
 
 /**
  * 예약 문의 처리.
@@ -100,8 +104,13 @@ export async function POST(req: Request) {
     if (range) return NextResponse.json({ error: 'people_range', ...range }, { status: 400 });
   }
 
+  // 신청한 행사 — 그날 정말 열려 있고 이 투어·날짜에 해당할 때만 붙인다. 손님이 적은 같은 모양의 글은 뗀다
+  const parts = splitMedical(data.message);
+  const event = typeof body.event === 'string' && slug ? bookedEvent(parseEvents(await getSiteContent(EVENTS_KEY)), { id: body.event, slug, date: data.date, today: jstDateKey() }) : undefined;
+  data.message = joinMessage({ ...parts, event: event && eventLine(event), eventId: event?.id }) || undefined;
+
   // 시안에서 눌러 본 예약 — 여기까지의 검사는 똑같이 하고, 저장·메일은 하지 않는다
-  if (isDryRun(process.env)) return NextResponse.json({ ok: true, delivery: 'dry_run' });
+  if (isDryRun(process.env)) return NextResponse.json({ ok: true, delivery: 'dry_run', ...(event ? { event: eventLine(event) } : {}) });
 
   // 유입처(처음·마지막, 사이트 이름만) — 모르는 값은 버린다(lib/traffic-source)
   const source = {
@@ -122,7 +131,8 @@ export async function POST(req: Request) {
   // 2) 이메일 알림 — 저장 실패여도 보낸다(운영자가 메일로 처리)
   let email: EmailResult;
   try {
-    email = await sendEmail(buildInquiryEmail(data, { stored, source }));
+    const names = await readTagNames().catch(() => ({}));
+    email = await sendEmail(buildInquiryEmail(data, { stored, source, names }));
   } catch (err) {
     console.error(`[inquiry] email failed (저장 ${stored ? '완료' : '실패'})`, err);
     email = 'failed';

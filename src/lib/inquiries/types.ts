@@ -10,13 +10,24 @@ export type InquiryStatus = (typeof INQUIRY_STATUSES)[number];
  */
 export const MEDICAL_MARKER = '[메디컬 체크 완료 · 전 항목 확인]';
 
-/** 저장된 메시지에서 메디컬 표식을 분리 → { 메디컬 완료 여부, 순수 요청사항 }. */
-export function splitMedical(message?: string): { medicalChecked: boolean; request: string } {
-  const m = (message ?? '').trim();
-  if (m.startsWith(MEDICAL_MARKER)) {
-    return { medicalChecked: true, request: m.slice(MEDICAL_MARKER.length).trim() };
-  }
-  return { medicalChecked: false, request: m };
+/** 어느 행사로 신청했는지 — 서버가 그날 열린 행사를 확인해 붙이는 한 줄. 끝의 번호로 행사 이름을 고쳐도 이어진다. 손님이 적은 같은 모양의 글은 떼어 낸다. */
+const EVENT_LINE = /^\[행사: ([^\]\n]{1,120}?)(?: #(e[a-z0-9]{4,11}))?\][ \t]*(?:\n|$)/;
+const oneLine = (v: string) => v.replace(/[\[\]\s]+/g, ' ').trim().slice(0, 105);
+
+export type MessageParts = { medicalChecked: boolean; /** 신청한 행사(사람이 읽는 글) */ event: string; eventId: string; request: string };
+
+/** 저장된 메시지를 나눈다 → 메디컬 완료 여부, 신청한 행사, 순수 요청사항. */
+export function splitMedical(message?: string): MessageParts {
+  let m = (message ?? '').trim();
+  const medicalChecked = m.startsWith(MEDICAL_MARKER);
+  if (medicalChecked) m = m.slice(MEDICAL_MARKER.length).trim();
+  const hit = EVENT_LINE.exec(m);
+  return { medicalChecked, event: hit?.[1] ?? '', eventId: hit?.[2] ?? '', request: hit ? m.replace(EVENT_LINE, '').trim() : m };
+}
+
+/** 나눈 것을 저장하는 모양으로 되돌린다(splitMedical 의 반대). */
+export function joinMessage({ medicalChecked, event, eventId, request }: { medicalChecked: boolean; event?: string; eventId?: string; request: string }): string {
+  return [medicalChecked ? MEDICAL_MARKER : '', event ? `[행사: ${oneLine(event)}${eventId ? ` #${eventId}` : ''}]` : '', request.trim()].filter(Boolean).join('\n');
 }
 
 /** 폼이 비워 보낸 값('' · null)은 입력하지 않은 것으로 — 선택 칸을 비워도 접수가 실패하지 않게. */
@@ -50,6 +61,8 @@ export interface Inquiry extends NewInquiry, InquirySource {
   status: InquiryStatus;
   /** 운영자 내부 메모(통화 결과·특이사항). 고객에게 노출되지 않음. */
   note?: string;
+  /** 어디서 왔는지 사람 말로(게시물 이름까지) — 화면이 그릴 때 붙이고 저장하지 않는다. */
+  via?: string;
   /** 운영자가 배정한 실제 시각(HH:MM). 방문자 희망 time과 별개. 운영 보드 타임라인 배치용. */
   scheduledTime?: string;
 }

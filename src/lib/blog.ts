@@ -35,7 +35,9 @@ export const BlogPostSchema = z.object({
   published: z.boolean().default(false),
   blocks: z.array(BlogBlockSchema).default([]),
   /** 이 글이 기록한 투어(slug). 빈 값 = 제목으로 자동 추론, 'none' = 연결 안 함. */
-  tourSlug: z.string().default('').catch('')
+  tourSlug: z.string().default('').catch(''),
+  /** 손님이 SNS에 써도 된다고 하셨는지 — 얼굴이 나오는 사진은 이 표시가 있어야 카드뉴스에 쓴다 */
+  snsOk: z.boolean().optional().catch(undefined)
 });
 export type BlogPost = z.infer<typeof BlogPostSchema>;
 
@@ -54,7 +56,8 @@ export function newBlogPost(): BlogPost {
     date: todayISO(),
     published: false,
     blocks: [{ type: 'text', value: '' }],
-    tourSlug: ''
+    tourSlug: '',
+    snsOk: false
   };
 }
 

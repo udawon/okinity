@@ -26,7 +26,9 @@ import {
 import { hideFromSearch, tourTitleKey } from '@/lib/tour-title';
 import { parseTourBody, isRuleSection, withoutFlowBlocks, type BodyBlock, type ParsedBody } from '@/lib/tour-body';
 import { activeNoticeIds, parseTourNotices, sectionCoveredByNotice } from '@/lib/tour-notices';
+import { EVENTS_KEY, eventForTour, liveEvents, parseEvents } from '@/lib/events';
 import { FAQ_KEY, faqForTour, parseFaq } from '@/lib/faq';
+import { jstDateKey } from '@/lib/visit-key';
 import { parseTourTimes } from '@/lib/tour-times';
 import { getJpyKrwRate } from '@/lib/exchange-rate';
 import { cdnMedia } from '@/lib/media';
@@ -122,7 +124,7 @@ export default async function TourDetailPage({
   const localizedKey = localizedContentKey(tourKey, locale);
   const noticesKey = localizedContentKey(CONTENT_KEYS.tourNotices, locale);
   const contentMap = await getSiteContentMap(
-    Array.from(new Set([tourKey, localizedKey, CONTENT_KEYS.tourTimes, noticesKey, ...(locale === 'ko' ? [FAQ_KEY] : [])]))
+    Array.from(new Set([tourKey, localizedKey, CONTENT_KEYS.tourTimes, noticesKey, ...(locale === 'ko' ? [FAQ_KEY, EVENTS_KEY] : [])]))
   );
   // 텍스트는 로케일 우선(없으면 ko 폴백). 사진·요금 숫자·공통 안내 켜기는 언어 중립이라 항상 ko 키 값.
   const detail = resolveTourDetail(slug, contentMap[localizedKey] ?? contentMap[tourKey] ?? null);
@@ -163,6 +165,9 @@ export default async function TourDetailPage({
 
   // 어드민이 답을 올린 물음 — 한국어만(lib/faq). 카카오톡 단추 바로 위에 놓는다. 전체는 /ko/faq
   const asked = showDetail && locale === 'ko' ? faqForTour(parseFaq(contentMap[FAQ_KEY]), slug) : [];
+
+  // 이 투어에 걸린 행사 — 할인 금액은 여기와 예약에서만 보인다(2027-01-02 원님 결정)
+  const event = locale === 'ko' ? eventForTour(liveEvents(parseEvents(contentMap[EVENTS_KEY]), jstDateKey()), slug) : undefined;
 
   // ── 요약 타일(값이 있는 것만) ──
   const age = detail.age.trim() || (() => {
@@ -337,7 +342,7 @@ export default async function TourDetailPage({
           </div>
 
           <aside id="book" aria-label={t('bookAside')} className="tour-book" data-edit={`tour/${slug}:#price`}>
-            <BookingCard info={booking} asked={asked.map(({ ask, answer }) => ({ ask, answer }))} />
+            <BookingCard info={booking} event={event} asked={asked.map(({ ask, answer }) => ({ ask, answer }))} />
           </aside>
         </div>
         <MobileBookBar info={booking} />

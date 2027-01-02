@@ -169,8 +169,11 @@ export default function InquiryTable({
                   </td>
                   <td data-l="상품" className="whitespace-nowrap px-4 py-3 text-ink">
                     {q.product ?? '-'}
-                    {sourceSummary(q) && (
-                      <span className="mt-0.5 block text-xs font-medium text-sky-700">유입: {sourceSummary(q)}</span>
+                    {splitMedical(q.message).event && (
+                      <span className="mt-0.5 block text-xs font-extrabold text-ink">행사: {splitMedical(q.message).event}</span>
+                    )}
+                    {(q.via ?? sourceSummary(q)) && (
+                      <span className="mt-0.5 block text-xs font-medium text-sky-700">유입: {q.via ?? sourceSummary(q)}</span>
                     )}
                   </td>
                   <td data-l="희망일" className="whitespace-nowrap px-4 py-3 text-ink">{q.date ?? '-'}</td>

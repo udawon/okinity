@@ -27,12 +27,14 @@ export const TourLogSchema = z.object({
   words: z.string().max(3000),
   photos: z
     .array(z.object({ url: z.string().min(1).max(500), poster: z.string().max(500).optional(), kind: z.enum(['image', 'video']) }))
-    .max(40)
+    .max(40),
+  /** 손님이 SNS에 써도 된다고 하셨는지 */
+  snsOk: z.boolean().default(false)
 });
 export type TourLog = z.infer<typeof TourLogSchema>;
 
 export function emptyLog(date: string, slug = ''): TourLog {
-  return { date, slug, places: [], wave: '', sight: null, temp: null, met: [], words: '', photos: [] };
+  return { date, slug, places: [], wave: '', sight: null, temp: null, met: [], words: '', photos: [], snsOk: false };
 }
 
 /** 받침 있는 글자로 끝나는지 — 조사(을/를, 와/과…)를 고른다. 한글이 아니면 받침 없음으로 본다. */
@@ -112,6 +114,7 @@ export function logPost(id: string, log: TourLog, title: string, text: string, p
     title: title.trim(),
     date: log.date,
     tourSlug: log.slug,
+    snsOk: log.snsOk,
     thumbnail: cover,
     published,
     blocks: [
