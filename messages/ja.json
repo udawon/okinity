@@ -282,6 +282,8 @@
     "classMiddle": "ミドルクラス",
     "classLuxury": "ラグジュアリークラス",
     "classPreparing": "このクラスの詳細は準備中です。下のボタンからお問い合わせください。",
+    "metaTitle": "沖縄 {name}",
+    "metaTitleYacht": "沖縄 プライベートヨット {name}",
     "metaFallback": "{name}。沖縄のツアーショップOKINITY(オキニティ)がご案内します。日程・料金・ご予約はこちら。",
     "crumbLabel": "現在地",
     "tocLabel": "このページの項目",

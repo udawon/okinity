@@ -282,6 +282,8 @@
     "classMiddle": "미들 클래스",
     "classLuxury": "럭셔리 클래스",
     "classPreparing": "이 클래스의 상세 정보를 준비 중입니다. 아래 버튼으로 문의해 주세요.",
+    "metaTitle": "오키나와 {name}",
+    "metaTitleYacht": "오키나와 프라이빗 요트 {name}",
     "metaFallback": "{name} — 오키나와 현지 OKINITY 투어. 일정·가격·예약 안내.",
     "crumbLabel": "위치",
     "tocLabel": "이 페이지 바로가기",

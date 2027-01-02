@@ -16,6 +16,15 @@ describe('classifySource — 유입처 분류', () => {
     expect(classifySource({ url: 'https://okinity.com/ko?utm_source=perplexity', host: SITE })).toBe('perplexity');
   });
 
+  it('구글 지도(비즈니스 프로필의 웹사이트 주소)에서 온 손님은 구글 검색과 따로 센다', () => {
+    const r = (url: string) => classifySource({ url, referrer: 'https://www.google.com/', host: SITE });
+    expect(r('https://okinity.com/ko?utm_source=google-maps')).toBe('googlemaps');
+    expect(r('https://okinity.com/ja?utm_source=Google_Maps')).toBe('googlemaps');
+    expect(r('https://okinity.com/ko')).toBe('google');
+    expect(normalizeSourceId('googlemaps')).toBe('googlemaps');
+    expect(sourceLabel('googlemaps')).toBe('구글 지도');
+  });
+
   it('referrer 사이트 이름으로', () => {
     const r = (referrer: string) => classifySource({ referrer, url: 'https://okinity.com/ko', host: SITE });
     expect(r('https://chatgpt.com/')).toBe('chatgpt');

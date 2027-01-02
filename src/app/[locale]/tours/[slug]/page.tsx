@@ -23,6 +23,7 @@ import {
   tourImages,
   TOUR_NAME_NAV_KEY
 } from '@/lib/tour';
+import { hideFromSearch, tourTitleKey } from '@/lib/tour-title';
 import { parseTourBody, isRuleSection, withoutFlowBlocks, type BodyBlock, type ParsedBody } from '@/lib/tour-body';
 import { activeNoticeIds, parseTourNotices, sectionCoveredByNotice } from '@/lib/tour-notices';
 import { FAQ_KEY, faqForTour, parseFaq } from '@/lib/faq';
@@ -61,15 +62,22 @@ export async function generateMetadata({
   const tNav = await getTranslations({ locale, namespace: 'nav' });
   const navKey = TOUR_NAME_NAV_KEY[slug];
   const tourName = navKey ? tNav(navKey) : entry.name;
-  const detail = resolveTourDetail(
-    slug,
-    await getLocalizedSiteContent(CONTENT_KEYS.tour(slug), locale)
-  );
+  const key = CONTENT_KEYS.tour(slug);
+  const [localized, map] = await Promise.all([
+    getLocalizedSiteContent(key, locale),
+    getSiteContentMap([key, CONTENT_KEYS.tourNotices])
+  ]);
+  const detail = resolveTourDetail(slug, localized);
   const t = await getTranslations({ locale, namespace: 'tourDetail' });
   const description = detail.summary?.trim() || t('metaFallback', { name: tourName });
+  const hidden = hideFromSearch({
+    published: isTourPublished(resolveTourDetail(slug, map[key] ?? null)), // 공개 여부는 언어 공통(한국어 저장본)
+    storeRead: Object.keys(map).length > 0
+  });
   return {
-    title: tourName,
+    title: t(tourTitleKey(slug), { name: tourName }),
     description,
+    ...(hidden ? { robots: { index: false, follow: true } } : {}),
     alternates: localeAlternates(locale, `/tours/${slug}`)
   };
 }

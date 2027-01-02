@@ -21,7 +21,7 @@ export default function SiteNav({ current, hasFaq, children }: { current: Locale
   const { isPending, select } = useLocaleSwitch();
   const [open, setOpen] = useState<BarMenu | null>(null);
   const [mark, setMark] = useState<string | null>(null);
-  // 투어 판은 처음 펼칠 때 붙인다 — 안 펼친 손님에게 투어 14개 화면을 미리 받게 하지 않는다
+  // 투어 판의 링크는 처음부터 HTML에 있다(검색엔진은 펼치지 못한다). 대신 펼치기 전에는 투어 14개 화면을 미리 받지 않는다
   const [met, setMet] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const byMouse = useRef(false);
@@ -146,30 +146,28 @@ export default function SiteNav({ current, hasFaq, children }: { current: Locale
           )}
         </ul>
 
-        {met && (
-          <div id={`${id}-tours`} className="tour-sheet" data-open={open === 'tours' || undefined} data-nosnippet {...stay}>
-            {tours.map((item) => (
-              <div key={item.key} data-key={item.key} data-on={mark === item.key || undefined} onPointerEnter={(e) => e.pointerType === 'mouse' && open === 'tours' && mark !== 'all' && setMark(item.key)}>
-                <b>{t(item.key)}</b>
-                <ul>
-                  {item.children!.map((leaf) => (
-                    <li key={leaf.tKey}>
-                      <Link href={leaf.href} onClick={close}>
-                        {t(leaf.tKey)}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            <Link href="/reserve" onClick={close} className="go narrow">
-              <span>
-                {t('contact')}
-                <small>{tr('menuCtaSub')}</small>
-              </span>
-            </Link>
-          </div>
-        )}
+        <div id={`${id}-tours`} className="tour-sheet" data-open={open === 'tours' || undefined} data-nosnippet {...stay}>
+          {tours.map((item) => (
+            <div key={item.key} data-key={item.key} data-on={mark === item.key || undefined} onPointerEnter={(e) => e.pointerType === 'mouse' && open === 'tours' && mark !== 'all' && setMark(item.key)}>
+              <b>{t(item.key)}</b>
+              <ul>
+                {item.children!.map((leaf) => (
+                  <li key={leaf.tKey}>
+                    <Link href={leaf.href} prefetch={met ? undefined : false} onClick={close}>
+                      {t(leaf.tKey)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <Link href="/reserve" prefetch={met ? undefined : false} onClick={close} className="go narrow">
+            <span>
+              {t('contact')}
+              <small>{tr('menuCtaSub')}</small>
+            </span>
+          </Link>
+        </div>
       </nav>
 
       <div className="bar-side">
